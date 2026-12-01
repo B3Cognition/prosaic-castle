@@ -4,13 +4,18 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "b3-prosaic-memory-castle"
-version = "0.1.0"
+version = "0.1.1"
 description = "Optional scoped Castle memory reads for Prosaic Runtime"
 requires-python = ">=3.11"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "NOTICE.md"]
 dependencies = ["b3-prosaic-runtime>=0.9.3,<0.10"]
+
+[project.urls]
+Repository = "https://github.com/B3Cognition/prosaic-castle"
+Documentation = "https://github.com/B3Cognition/prosaic-castle/tree/main/adapters/prosaic"
+Issues = "https://github.com/B3Cognition/prosaic-castle/issues"
 
 [project.optional-dependencies]
 test = ["pytest>=8", "build>=1.2", "setuptools>=77", "wheel", "b3-prosaic-harness>=0.8.2,<0.10"]

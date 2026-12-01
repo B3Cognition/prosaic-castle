@@ -1,6 +1,6 @@
 """Optional read-only Castle provider. Imports never load or start Castle."""
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 from .client import CastleMemoryProvider
 from .transport import MemoryProviderError, WorkerCommand

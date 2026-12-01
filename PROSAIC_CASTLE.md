@@ -1,13 +1,20 @@
 # Prosaic Castle
 
+Prosaic Castle provides scoped, read-only memory backed by LanceDB. For the
+Python API and CLI changes in 4.0.0, see
+[Import namespace compatibility](#import-namespace-compatibility). The optional
+Lab host adapter is `b3-prosaic-memory-castle`. See the Integration Lab's
+[pipeline walkthrough](https://github.com/B3Cognition/prosaic-integration-lab/blob/main/docs/castle-pipeline-patterns.md)
+for an end-to-end example using separate worker and host environments.
+
 ## Repository and unpublished pilot
 
-The independent repository is `B3Cognition/prosaic-castle`. Package candidates
-are built by CI and retained as workflow artifacts; **nothing is published to
-PyPI by this repository**. Memory and SUE are independently disabled in the
-consumer by default. SUE remains experimental; it cannot replace the protected
-canonical critic review. The latest opt-in cycle guard is included without
-changing the default legacy engine behavior.
+CI retains pilot builds as workflow artifacts. The pilot remains unpublished.
+The [release guide](https://github.com/B3Cognition/prosaic-castle/blob/main/docs/RELEASING.md)
+covers PyPI releases of the worker and host adapter. Memory and SUE are
+independently disabled in the consumer by default. SUE remains experimental and
+cannot replace the protected canonical critic review. The latest cycle guard
+is opt-in.
 
 The pinned pilot bundle below predates the namespace migration. For current
 builds, see [Install and run](#install-and-run). Keep the pinned worker in its
@@ -102,7 +109,7 @@ Install the locally built wheel in a Python environment:
 
 ```sh
 python -m venv .venv
-.venv/bin/python -m pip install /absolute/path/to/prosaic_castle-3.4.2-py3-none-any.whl
+.venv/bin/python -m pip install /absolute/path/to/prosaic_castle-4.0.0-py3-none-any.whl
 .venv/bin/prosaic-castle --help
 .venv/bin/prosaic-castle-provider --help
 ```
