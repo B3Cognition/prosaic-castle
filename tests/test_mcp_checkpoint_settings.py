@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 
-from cognitive_castle import mcp_server
+from prosaic_castle import mcp_server
 
 
 def test_checkpoint_is_consumed_once(tmp_path, monkeypatch):
@@ -30,7 +30,7 @@ def test_invalid_checkpoint_does_not_claim_a_successful_save(tmp_path, monkeypat
 
 
 def test_hook_settings_persist_without_changing_other_config(tmp_path, monkeypatch):
-    from cognitive_castle import config
+    from prosaic_castle import config
 
     real_config = config.CognitiveCastleConfig
     path = tmp_path / "config"
@@ -47,7 +47,7 @@ def test_hook_settings_persist_without_changing_other_config(tmp_path, monkeypat
 
 
 def test_hook_settings_report_config_read_error(monkeypatch):
-    from cognitive_castle import config
+    from prosaic_castle import config
 
     def unavailable():
         raise OSError("unreadable settings")

@@ -1,4 +1,4 @@
-"""Tests for cognitive_castle.miner.add_to_known_entities.
+"""Tests for prosaic_castle.miner.add_to_known_entities.
 
 Covers the init → miner wire-up: init's confirmed entities merged into
 ``~/.mempalace/known_entities.json`` so the miner's drawer-tagging path
@@ -12,7 +12,7 @@ import json
 
 import pytest
 
-from cognitive_castle import miner
+from prosaic_castle import miner
 
 
 @pytest.fixture

@@ -1,4 +1,4 @@
-"""Tests for cognitive_castle.quality_rerank (Stage 6 of mine())."""
+"""Tests for prosaic_castle.quality_rerank (Stage 6 of mine())."""
 
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ def _mock_cfg(
 
 
 def test_classify_tier_score_above_high_threshold():
-    from cognitive_castle.quality_rerank import _classify_tier
+    from prosaic_castle.quality_rerank import _classify_tier
 
     tier, multiplier = _classify_tier(0.75, _mock_cfg())
     assert tier == "high"
@@ -40,7 +40,7 @@ def test_classify_tier_score_above_high_threshold():
 
 
 def test_classify_tier_score_at_high_threshold_boundary_inclusive():
-    from cognitive_castle.quality_rerank import _classify_tier
+    from prosaic_castle.quality_rerank import _classify_tier
 
     tier, multiplier = _classify_tier(0.60, _mock_cfg())
     assert tier == "high"
@@ -48,7 +48,7 @@ def test_classify_tier_score_at_high_threshold_boundary_inclusive():
 
 
 def test_classify_tier_score_in_medium_range():
-    from cognitive_castle.quality_rerank import _classify_tier
+    from prosaic_castle.quality_rerank import _classify_tier
 
     tier, multiplier = _classify_tier(0.55, _mock_cfg())
     assert tier == "medium"
@@ -56,7 +56,7 @@ def test_classify_tier_score_in_medium_range():
 
 
 def test_classify_tier_score_at_medium_threshold_boundary_inclusive():
-    from cognitive_castle.quality_rerank import _classify_tier
+    from prosaic_castle.quality_rerank import _classify_tier
 
     tier, multiplier = _classify_tier(0.53, _mock_cfg())
     assert tier == "medium"
@@ -64,7 +64,7 @@ def test_classify_tier_score_at_medium_threshold_boundary_inclusive():
 
 
 def test_classify_tier_score_below_medium_threshold():
-    from cognitive_castle.quality_rerank import _classify_tier
+    from prosaic_castle.quality_rerank import _classify_tier
 
     tier, multiplier = _classify_tier(0.40, _mock_cfg())
     assert tier is None
@@ -72,7 +72,7 @@ def test_classify_tier_score_below_medium_threshold():
 
 
 def test_classify_tier_non_default_thresholds():
-    from cognitive_castle.quality_rerank import _classify_tier
+    from prosaic_castle.quality_rerank import _classify_tier
 
     cfg = _mock_cfg(threshold_medium=0.30, threshold_high=0.70)
     assert _classify_tier(0.75, cfg) == ("high", 1.25)
@@ -85,7 +85,7 @@ def test_classify_tier_non_default_thresholds():
 
 def test_apply_quality_rerank_empty_input(monkeypatch):
     """Empty input → empty output, no crash."""
-    from cognitive_castle import quality_rerank as qr
+    from prosaic_castle import quality_rerank as qr
 
     qr._reset_for_test()
 
@@ -95,13 +95,13 @@ def test_apply_quality_rerank_empty_input(monkeypatch):
 
 def test_apply_quality_rerank_all_high_tier(monkeypatch):
     """All hits above high threshold → all ×1.25, all "high"."""
-    from cognitive_castle import quality_rerank as qr
+    from prosaic_castle import quality_rerank as qr
 
     qr._reset_for_test()
 
     # Stub the metric function to always return high score
     monkeypatch.setattr(
-        "cognitive_castle.understanding.analyze_with_enhanced_metrics",
+        "prosaic_castle.understanding.analyze_with_enhanced_metrics",
         lambda text, **kwargs: {"enhanced_metrics": {"overall_weighted_average": 0.75}},
     )
 
@@ -142,12 +142,12 @@ def test_apply_quality_rerank_all_high_tier(monkeypatch):
 def test_apply_quality_rerank_all_below_medium(monkeypatch):
     """All hits below medium → all tier=None, quality_score set, boost=1.0,
     score_pre_quality == original score."""
-    from cognitive_castle import quality_rerank as qr
+    from prosaic_castle import quality_rerank as qr
 
     qr._reset_for_test()
 
     monkeypatch.setattr(
-        "cognitive_castle.understanding.analyze_with_enhanced_metrics",
+        "prosaic_castle.understanding.analyze_with_enhanced_metrics",
         lambda text, **kwargs: {"enhanced_metrics": {"overall_weighted_average": 0.40}},
     )
 
@@ -184,7 +184,7 @@ def test_apply_quality_rerank_all_below_medium(monkeypatch):
 
 def test_apply_quality_rerank_mixed_tiers(monkeypatch):
     """Mixed input → correct tier per hit."""
-    from cognitive_castle import quality_rerank as qr
+    from prosaic_castle import quality_rerank as qr
 
     qr._reset_for_test()
 
@@ -200,7 +200,7 @@ def test_apply_quality_rerank_mixed_tiers(monkeypatch):
         return {"enhanced_metrics": {"overall_weighted_average": 0.5}}
 
     monkeypatch.setattr(
-        "cognitive_castle.understanding.analyze_with_enhanced_metrics",
+        "prosaic_castle.understanding.analyze_with_enhanced_metrics",
         fake_analyze,
     )
 
@@ -246,12 +246,12 @@ def test_apply_quality_rerank_mixed_tiers(monkeypatch):
 
 def test_apply_quality_rerank_all_fields_always_present(monkeypatch):
     """Every hit dict has all 4 quality_* fields regardless of tier."""
-    from cognitive_castle import quality_rerank as qr
+    from prosaic_castle import quality_rerank as qr
 
     qr._reset_for_test()
 
     monkeypatch.setattr(
-        "cognitive_castle.understanding.analyze_with_enhanced_metrics",
+        "prosaic_castle.understanding.analyze_with_enhanced_metrics",
         lambda text, **kwargs: {"enhanced_metrics": {"overall_weighted_average": 0.30}},
     )
 
@@ -278,12 +278,12 @@ def test_apply_quality_rerank_all_fields_always_present(monkeypatch):
 
 def test_apply_quality_rerank_score_equals_pre_times_boost(monkeypatch):
     """hit["score"] (in output tuple) == score_pre_quality × quality_boost."""
-    from cognitive_castle import quality_rerank as qr
+    from prosaic_castle import quality_rerank as qr
 
     qr._reset_for_test()
 
     monkeypatch.setattr(
-        "cognitive_castle.understanding.analyze_with_enhanced_metrics",
+        "prosaic_castle.understanding.analyze_with_enhanced_metrics",
         lambda text, **kwargs: {"enhanced_metrics": {"overall_weighted_average": 0.75}},
     )
 
@@ -309,7 +309,7 @@ def test_apply_quality_rerank_score_equals_pre_times_boost(monkeypatch):
 
 def test_apply_quality_rerank_sorted_descending(monkeypatch):
     """Output sorted by boosted score descending — re-rank may reorder."""
-    from cognitive_castle import quality_rerank as qr
+    from prosaic_castle import quality_rerank as qr
 
     qr._reset_for_test()
 
@@ -324,7 +324,7 @@ def test_apply_quality_rerank_sorted_descending(monkeypatch):
         return {"enhanced_metrics": {"overall_weighted_average": 0.5}}
 
     monkeypatch.setattr(
-        "cognitive_castle.understanding.analyze_with_enhanced_metrics",
+        "prosaic_castle.understanding.analyze_with_enhanced_metrics",
         fake_analyze,
     )
 
@@ -365,14 +365,14 @@ def test_apply_quality_rerank_sorted_descending(monkeypatch):
 
 def test_apply_quality_rerank_import_fails(monkeypatch, capsys):
     """understanding import fails → all hits get default fields, warn once."""
-    from cognitive_castle import quality_rerank as qr
+    from prosaic_castle import quality_rerank as qr
 
     qr._reset_for_test()
 
     # Stub the import to raise
     import sys
 
-    monkeypatch.setitem(sys.modules, "cognitive_castle.understanding", None)
+    monkeypatch.setitem(sys.modules, "prosaic_castle.understanding", None)
 
     hits = [
         (
@@ -412,7 +412,7 @@ def test_apply_quality_rerank_import_fails(monkeypatch, capsys):
 def test_apply_quality_rerank_per_hit_failure(monkeypatch, capsys):
     """analyze_with_enhanced_metrics raises on a hit → that hit defaults,
     others continue. Warning printed once per exception class."""
-    from cognitive_castle import quality_rerank as qr
+    from prosaic_castle import quality_rerank as qr
 
     qr._reset_for_test()
 
@@ -423,7 +423,7 @@ def test_apply_quality_rerank_per_hit_failure(monkeypatch, capsys):
         return {"enhanced_metrics": {"overall_weighted_average": 0.75}}
 
     monkeypatch.setattr(
-        "cognitive_castle.understanding.analyze_with_enhanced_metrics",
+        "prosaic_castle.understanding.analyze_with_enhanced_metrics",
         fake_analyze,
     )
 
@@ -470,12 +470,12 @@ def test_apply_quality_rerank_per_hit_failure(monkeypatch, capsys):
 
 def test_apply_quality_rerank_missing_enhanced_metrics_key(monkeypatch):
     """Result missing 'enhanced_metrics' key → per-hit skip with defaults."""
-    from cognitive_castle import quality_rerank as qr
+    from prosaic_castle import quality_rerank as qr
 
     qr._reset_for_test()
 
     monkeypatch.setattr(
-        "cognitive_castle.understanding.analyze_with_enhanced_metrics",
+        "prosaic_castle.understanding.analyze_with_enhanced_metrics",
         lambda text, **kwargs: {"some_other_key": "value"},
     )
 
@@ -501,12 +501,12 @@ def test_apply_quality_rerank_missing_enhanced_metrics_key(monkeypatch):
 
 def test_apply_quality_rerank_missing_overall_weighted_average_key(monkeypatch):
     """Result missing 'overall_weighted_average' key → per-hit skip."""
-    from cognitive_castle import quality_rerank as qr
+    from prosaic_castle import quality_rerank as qr
 
     qr._reset_for_test()
 
     monkeypatch.setattr(
-        "cognitive_castle.understanding.analyze_with_enhanced_metrics",
+        "prosaic_castle.understanding.analyze_with_enhanced_metrics",
         lambda text, **kwargs: {"enhanced_metrics": {"some_other": 0.5}},
     )
 
@@ -530,12 +530,12 @@ def test_apply_quality_rerank_missing_overall_weighted_average_key(monkeypatch):
 
 def test_apply_quality_rerank_nan_overall_weighted_average(monkeypatch):
     """overall_weighted_average is NaN → per-hit skip."""
-    from cognitive_castle import quality_rerank as qr
+    from prosaic_castle import quality_rerank as qr
 
     qr._reset_for_test()
 
     monkeypatch.setattr(
-        "cognitive_castle.understanding.analyze_with_enhanced_metrics",
+        "prosaic_castle.understanding.analyze_with_enhanced_metrics",
         lambda text, **kwargs: {"enhanced_metrics": {"overall_weighted_average": float("nan")}},
     )
 
@@ -560,7 +560,7 @@ def test_apply_quality_rerank_nan_overall_weighted_average(monkeypatch):
 
 def test_apply_quality_rerank_keyboard_interrupt_propagates(monkeypatch):
     """KeyboardInterrupt must propagate, NOT be swallowed."""
-    from cognitive_castle import quality_rerank as qr
+    from prosaic_castle import quality_rerank as qr
 
     qr._reset_for_test()
 
@@ -568,7 +568,7 @@ def test_apply_quality_rerank_keyboard_interrupt_propagates(monkeypatch):
         raise KeyboardInterrupt()
 
     monkeypatch.setattr(
-        "cognitive_castle.understanding.analyze_with_enhanced_metrics",
+        "prosaic_castle.understanding.analyze_with_enhanced_metrics",
         raising_analyze,
     )
 
@@ -594,7 +594,7 @@ def test_apply_quality_rerank_keyboard_interrupt_propagates(monkeypatch):
 def test_apply_quality_rerank_smoke():
     """Real understanding package + real apply_quality_rerank on fixture
     prose. Catches vendored import-graph + wiring regressions."""
-    from cognitive_castle import quality_rerank as qr
+    from prosaic_castle import quality_rerank as qr
 
     qr._reset_for_test()
 
@@ -633,7 +633,7 @@ def test_apply_quality_rerank_smoke():
 
 
 def test_mixed_profiles_only_explicit_requirements_receive_existing_boost(monkeypatch):
-    from cognitive_castle import quality_rerank as qr
+    from prosaic_castle import quality_rerank as qr
 
     def requirements_only(text, *, use_spacy):
         assert text == "Selected requirements."
@@ -641,7 +641,7 @@ def test_mixed_profiles_only_explicit_requirements_receive_existing_boost(monkey
         return {"enhanced_metrics": {"overall_weighted_average": 0.75}}
 
     monkeypatch.setattr(
-        "cognitive_castle.understanding.analyze_with_enhanced_metrics", requirements_only
+        "prosaic_castle.understanding.analyze_with_enhanced_metrics", requirements_only
     )
     hits = [
         (0.9, {"id": "legacy", "text": "Conversation with shall and must."}),
@@ -675,9 +675,9 @@ def test_mixed_profiles_only_explicit_requirements_receive_existing_boost(monkey
 
 def test_untyped_drawers_do_not_even_import_analyzers(monkeypatch):
     import sys
-    from cognitive_castle import quality_rerank as qr
+    from prosaic_castle import quality_rerank as qr
 
-    monkeypatch.setitem(sys.modules, "cognitive_castle.understanding", None)
+    monkeypatch.setitem(sys.modules, "prosaic_castle.understanding", None)
     result = qr.apply_quality_rerank(
         [(0.7, {"text": "FR-001: must not imply a profile"})], _mock_cfg()
     )
@@ -688,10 +688,10 @@ def test_untyped_drawers_do_not_even_import_analyzers(monkeypatch):
 
 @pytest.mark.parametrize("score", [float("inf"), -0.1, 1.1, True])
 def test_invalid_requirement_score_never_boosts(score, monkeypatch):
-    from cognitive_castle import quality_rerank as qr
+    from prosaic_castle import quality_rerank as qr
 
     monkeypatch.setattr(
-        "cognitive_castle.understanding.analyze_with_enhanced_metrics",
+        "prosaic_castle.understanding.analyze_with_enhanced_metrics",
         lambda text, **kwargs: {"enhanced_metrics": {"overall_weighted_average": score}},
     )
     result = qr.apply_quality_rerank(
@@ -704,7 +704,7 @@ def test_invalid_requirement_score_never_boosts(score, monkeypatch):
 
 @pytest.mark.parametrize("profile", [[], {}, 7, True])
 def test_malformed_profile_metadata_stays_unassessed(profile):
-    from cognitive_castle import quality_rerank as qr
+    from prosaic_castle import quality_rerank as qr
 
     result = qr.apply_quality_rerank(
         [(0.5, {"text": "Some text.", "quality_profile": profile})], _mock_cfg()
@@ -714,7 +714,7 @@ def test_malformed_profile_metadata_stays_unassessed(profile):
 
 
 def test_requirement_profile_is_available_after_prior_assessment():
-    from cognitive_castle import quality_rerank as qr
+    from prosaic_castle import quality_rerank as qr
 
     row = {
         "text": "The system must keep the original audit record.",
@@ -727,7 +727,7 @@ def test_requirement_profile_is_available_after_prior_assessment():
 
 
 def test_explicit_profile_reads_lancedb_metadata_json():
-    from cognitive_castle import quality_rerank as qr
+    from prosaic_castle import quality_rerank as qr
 
     row = {
         "text": "The system must keep the audit record.",
@@ -748,7 +748,7 @@ def test_explicit_profile_reads_lancedb_metadata_json():
     ],
 )
 def test_malformed_or_oversized_lancedb_metadata_cannot_select_profile(metadata):
-    from cognitive_castle import quality_rerank as qr
+    from prosaic_castle import quality_rerank as qr
 
     result = qr.apply_quality_rerank(
         [(0.5, {"text": "Some text.", "metadata_json": metadata})], _mock_cfg()

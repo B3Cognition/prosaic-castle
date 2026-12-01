@@ -1,29 +1,30 @@
-# Connect Cognitive Castle to Codex
+# Connect Prosaic Castle to Codex
 
-The `cognitive-castle` plugin provides local `castle_*` MCP tools, the `castle`
-skill, and background capture of Codex conversations. The setup below was
-verified with Codex CLI **0.156.1** on Linux. Shell examples use Bash; `/hooks`
-and `/mcp` are commands inside the interactive Codex CLI.
+The `prosaic-castle` plugin provides local `castle_*` MCP tools, the
+`prosaic-castle` skill, and background capture of Codex conversations. The
+original setup was verified with Codex CLI **0.156.1** on Linux. Shell examples
+use Bash. Run `/hooks` and `/mcp` inside the interactive Codex CLI.
 
 ## 1. Install the Python runtime
 
 For a new checkout:
 
 ```bash
-git clone --branch develop https://github.com/B3Cognition/cognitive-castle.git
-cd cognitive-castle
+git clone https://github.com/B3Cognition/prosaic-castle.git
+cd prosaic-castle
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e .
-castle --version
-command -v castle
-command -v castle-mcp
+python -m pip install -e ".[legacy]"
+prosaic-castle --version
+command -v prosaic-castle
+command -v prosaic-castle-mcp
 codex --version
 ```
 
 If you already have the checkout and a Python environment, run
-`python -m pip install -e .` there instead. Both `castle` and `castle-mcp` must
-be on the PATH inherited by Codex. Launch `codex` from the activated terminal.
+`python -m pip install -e ".[legacy]"` there. Both `prosaic-castle` and
+`prosaic-castle-mcp` must be on the PATH inherited by Codex. Launch `codex` from
+the activated terminal.
 A desktop application may inherit a different PATH.
 
 The plugin does not install Python dependencies or download embedding models.
@@ -32,7 +33,7 @@ external API key; optional LLM processing uses your existing provider settings.
 
 If you already use Castle with Claude, keep the existing palace and model
 configuration. The default palace is `~/.castle/palace`; both clients can use it.
-For first-time project setup, run `castle init /path/to/project --no-llm` and
+For first-time project setup, run `prosaic-castle init /path/to/project --no-llm` and
 follow the prompts. Project-file import is separate from conversation capture.
 
 ## 2. Install the personal plugin
@@ -47,12 +48,12 @@ For the first installation, run from the repository root:
 
 ```bash
 python ~/.codex/skills/.system/plugin-creator/scripts/create_basic_plugin.py \
-  cognitive-castle --with-skills --with-hooks --with-mcp --with-marketplace
-cp -R .codex-plugin .mcp.json hooks skills ~/plugins/cognitive-castle/
+  prosaic-castle --with-skills --with-hooks --with-mcp --with-marketplace
+cp -R .codex-plugin .mcp.json hooks skills ~/plugins/prosaic-castle/
 python ~/.codex/skills/.system/plugin-creator/scripts/validate_plugin.py \
-  ~/plugins/cognitive-castle
+  ~/plugins/prosaic-castle
 python ~/.codex/skills/.system/plugin-creator/scripts/read_marketplace_name.py
-codex plugin add cognitive-castle@personal
+codex plugin add prosaic-castle@personal
 codex plugin list --marketplace personal --json
 ```
 
@@ -62,7 +63,7 @@ steps below instead of scaffolding again.
 
 Check that the list reports `installed: true` and `enabled: true`. The personal
 catalog is `~/.agents/plugins/marketplace.json`, its source package is
-`~/plugins/cognitive-castle`, and Codex installs a cached copy. Editing a source
+`~/plugins/prosaic-castle`, and Codex installs a cached copy. Editing a source
 file in the checkout does not automatically refresh that cached plugin.
 
 Fully exit and reopen Codex, then start a new thread to load the plugin.
@@ -77,12 +78,12 @@ Inside Codex CLI:
 
 1. Enter `/hooks`.
 2. Select **PreCompact**, then press **Enter**.
-3. Check `Source: Plugin - cognitive-castle@personal` and the command
-   `castle hook run --hook precompact --harness codex`.
+3. Check `Source: Plugin - prosaic-castle@personal` and the command
+   `prosaic-castle hook run --hook precompact --harness codex`.
 4. Press **t** to trust that hook.
 5. Repeat for **SessionStart** and **Stop**.
 
-The first screen lists **event names**, not a row named Cognitive Castle. Scroll
+The first screen lists **event names**, not a row named Prosaic Castle. Scroll
 down to find **Stop**. When these are the only hooks for each event, the expected
 state is:
 
@@ -97,8 +98,8 @@ details to check trust or disabled state. Additional plugins can increase counts
 
 ## 4. Verify tools and an actual save
 
-Enter `/mcp` and check that `castle` connected. This checkout exposes 34 tools,
-including `castle_search`, `castle_get_drawer`, `castle_add_drawer`,
+Enter `/mcp` and check that `prosaic-castle` connected. Its tools include
+`castle_search`, `castle_get_drawer`, `castle_add_drawer`,
 `castle_sue_review`, and `castle_sue_status`. Restart an existing MCP connection
 after updating the editable Castle installation to refresh its tool list.
 
@@ -121,7 +122,7 @@ subsequent turn, ask:
 > Use castle_search in fast mode to find my copper owl sentence, then retrieve
 > the original drawer and show its wing and source. Do not file it manually.
 
-For this repository, the expected wing is `codex_cognitive_castle`. Other
+For this repository, the expected wing is `codex_prosaic_castle`. Other
 workspaces use `codex_` followed by a normalized directory name. A retrieved
 drawer containing the sentence and the correct transcript source confirms a
 save. An active hook, a successful MCP connection, or a completed answer alone
@@ -145,7 +146,7 @@ needed, rather than loading the entire palace into every new conversation.
 | Information | How it reaches Castle |
 |---|---|
 | Your prompts and the assistant's text replies | Stop captures the current transcript after a turn; PreCompact also attempts capture before compaction. This includes requirements, decisions, explanations, and code pasted into those messages. |
-| Source code, README, specifications, and other project files | Explicit `castle mine` import, described below. The Codex capture hook does not scan the repository or watch file edits. |
+| Source code, README, specifications, and other project files | Explicit `prosaic-castle mine` import, described below. The Codex capture hook does not scan the repository or watch file edits. |
 | Tool calls/results, internal reasoning records, image/audio payloads, and system/developer-role instructions | The current Codex transcript parser does not import these record types. Text repeated in an ordinary user/assistant message is part of that message. |
 | Entity references | After mining, local extraction can add names and `mentioned_in` links to the SQLite graph. These are source references, not verified facts. |
 | SUE questions and findings | An explicitly requested review selects requirement drawers; results are stored separately under `<palace>/.sue/runs/`. Chat capture does not invoke SUE automatically. |
@@ -173,12 +174,12 @@ verify a completed save by retrieving its drawer and source. See the official
 Project files are imported separately:
 
 ```bash
-castle mine /path/to/project
+prosaic-castle mine /path/to/project
 ```
 
 The project miner selects supported text/code formats and respects `.gitignore`
 by default. To file project sources alongside the example conversation wing,
-use `castle mine /work/my-app --wing codex_my_app`. This is a one-time import;
+use `prosaic-castle mine /work/my-app --wing codex_my_app`. This is a one-time import;
 rerun it when you want to capture subsequent file revisions.
 
 The importer supports Codex rollouts using canonical `event_msg` turns or newer
@@ -189,8 +190,8 @@ between Codex versions, and background work can be interrupted.
 To retry a specific transcript manually, use its actual path:
 
 ```bash
-castle mine /absolute/path/to/rollout.jsonl --mode convos \
-  --wing codex_cognitive_castle --agent codex
+prosaic-castle mine /absolute/path/to/rollout.jsonl --mode convos \
+  --wing codex_prosaic_castle --agent codex
 ```
 
 This confirms manual import, not automatic hook execution. Choose the wing for
@@ -202,14 +203,14 @@ unless you intend to import all of it.
 After updating your checkout, run from its root:
 
 ```bash
-python -m pip install -e .
+python -m pip install -e ".[legacy]"
 python ~/.codex/skills/.system/plugin-creator/scripts/read_marketplace_name.py
-cp -R .codex-plugin .mcp.json hooks skills ~/plugins/cognitive-castle/
+cp -R .codex-plugin .mcp.json hooks skills ~/plugins/prosaic-castle/
 python ~/.codex/skills/.system/plugin-creator/scripts/update_plugin_cachebuster.py \
-  ~/plugins/cognitive-castle
+  ~/plugins/prosaic-castle
 python ~/.codex/skills/.system/plugin-creator/scripts/validate_plugin.py \
-  ~/plugins/cognitive-castle
-codex plugin add cognitive-castle@personal
+  ~/plugins/prosaic-castle
+codex plugin add prosaic-castle@personal
 ```
 
 Use the marketplace name printed by the helper. The cachebuster refreshes the
@@ -222,16 +223,16 @@ manifest, skill, and hook definitions still require the reinstall step.
 
 | Symptom | Check or action |
 |---|---|
-| No `cognitive-castle` row in `/hooks` | Open `PreCompact`, `SessionStart`, or `Stop`; the plugin name appears under `Source` in the details. |
+| No `prosaic-castle` row in `/hooks` | Open `PreCompact`, `SessionStart`, or `Stop`; the plugin name appears under `Source` in the details. |
 | Plugin installed but no automatic save | Verify all three hooks are active, then check for the actual drawer after a completed turn. |
-| No `castle` entry in `/mcp` | Check `codex plugin list --marketplace personal --json`, then restart Codex with the plugin enabled. |
-| `castle-mcp` not found | Activate the environment containing this checkout before starting Codex; inspect `command -v castle-mcp`. |
+| No `prosaic-castle` entry in `/mcp` | Check `codex plugin list --marketplace personal --json`, then restart Codex with the plugin enabled. |
+| `prosaic-castle-mcp` not found | Activate the environment containing this checkout before starting Codex; inspect `command -v prosaic-castle-mcp`. |
 | MCP startup timed out after 30 seconds | Update the Python runtime from this checkout and restart Codex. Older code scanned the entire palace during the handshake; initialization now leaves statistics to `castle_status`. |
-| MCP works, capture fails | Confirm `castle` is also on PATH. Inspect hook details/output and `~/.castle/hook_state/hook.log` for capture errors. Legacy installations may use `~/.mempalace/hook_state/`. |
+| MCP works, capture fails | Confirm `prosaic-castle` is also on PATH. Inspect hook details/output and `~/.castle/hook_state/hook.log` for capture errors. Legacy installations may use `~/.mempalace/hook_state/`. |
 | Hook files changed but behavior did not | Copy the files, run the cachebuster, reinstall, and start a new thread. |
 | No `/hooks` command | Check `codex --version` and use a CLI version supporting lifecycle hooks. These instructions describe the CLI, not a desktop menu. |
 
-`castle-mcp` waits for JSON-RPC on stdin; running it alone and seeing a startup
+`prosaic-castle-mcp` waits for JSON-RPC on stdin; running it alone and seeing a startup
 message is not a complete connection test. An old `last_checkpoint` file or the
 `castle_memories_filed_away` tool reflects the diary checkpoint mechanism and is
 not proof that the Codex transcript hook completed.
@@ -242,19 +243,19 @@ To expose memory tools without installing the plugin, add this to
 `~/.codex/config.toml`:
 
 ```toml
-[mcp_servers.castle]
-command = "castle-mcp"
+[mcp_servers.prosaic-castle]
+command = "prosaic-castle-mcp"
 ```
 
 Restart Codex and check `/mcp`. Use an absolute executable path if needed. This
 configuration supplies tools only; it does not install the skill or capture
 hooks. Use either this registration or the plugin's bundled MCP registration
-for `castle` to keep configuration unambiguous.
+for `prosaic-castle` to keep configuration unambiguous.
 
 ## Package layout and developer checks
 
 The repository bundles `.codex-plugin/plugin.json`, `.mcp.json`,
-`skills/castle/`, and `hooks/hooks.json`. Claude's separate `.claude-plugin/`
+`skills/prosaic-castle/`, and `hooks/hooks.json`. Claude's separate `.claude-plugin/`
 integration remains available. See the official
 [plugin packaging guide](https://developers.openai.com/plugins/build/plugins).
 

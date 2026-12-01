@@ -7,11 +7,11 @@ import subprocess
 import sys
 from types import SimpleNamespace
 
-from cognitive_castle.kg_enricher import enrich_palace as real_enrich_palace
+from prosaic_castle.kg_enricher import enrich_palace as real_enrich_palace
 
 
 def _seed_registry(root, person):
-    from cognitive_castle.entity_registry import EntityRegistry
+    from prosaic_castle.entity_registry import EntityRegistry
 
     registry = EntityRegistry.load(root / ".castle")
     registry._data["people"][person] = {
@@ -25,9 +25,9 @@ def _seed_registry(root, person):
 
 
 def test_custom_palace_cli_mcp_search_share_graph(synthetic_palace, tmp_path, monkeypatch):
-    from cognitive_castle import cli, kg_enricher, palace
-    from cognitive_castle.config import CognitiveCastleConfig
-    from cognitive_castle.searcher import search_memories
+    from prosaic_castle import cli, kg_enricher, palace
+    from prosaic_castle.config import CognitiveCastleConfig
+    from prosaic_castle.searcher import search_memories
 
     root = synthetic_palace.root
 
@@ -67,7 +67,7 @@ def test_custom_palace_cli_mcp_search_share_graph(synthetic_palace, tmp_path, mo
     assert not (root.parent / "knowledge_graph.sqlite3").exists()
     code = """
 import json
-from cognitive_castle import mcp_server
+from prosaic_castle import mcp_server
 result = {'path': mcp_server._kg.db_path, 'facts': mcp_server._kg.query_entity('Alice')}
 mcp_server._restore_stdout()
 print(json.dumps(result))
@@ -84,7 +84,7 @@ print(json.dumps(result))
     assert mcp["facts"]
     monkeypatch.setattr(synthetic_palace.drawers, "vector_search", lambda *a, **kw: [])
     monkeypatch.setattr(synthetic_palace.drawers, "fts_search", lambda *a, **kw: [])
-    monkeypatch.setattr("cognitive_castle.reranker.rerank", lambda q, docs, **kw: [1.0] * len(docs))
+    monkeypatch.setattr("prosaic_castle.reranker.rerank", lambda q, docs, **kw: [1.0] * len(docs))
     # The fixture stores four-dimensional synthetic vectors. Explicit search
     # config must describe those vectors rather than relying on a patched global
     # collection getter to bypass the embedder-identity check.
@@ -98,11 +98,11 @@ print(json.dumps(result))
 
 
 def test_sibling_custom_enrichment_keeps_graphs_and_registries_private(tmp_path, monkeypatch):
-    from cognitive_castle import kg_enricher, palace
-    from cognitive_castle.backends.lancedb_backend import LanceDBBackend
-    from cognitive_castle.config import CognitiveCastleConfig
-    from cognitive_castle.context import PalacePaths
-    from cognitive_castle.knowledge_graph import KnowledgeGraph
+    from prosaic_castle import kg_enricher, palace
+    from prosaic_castle.backends.lancedb_backend import LanceDBBackend
+    from prosaic_castle.config import CognitiveCastleConfig
+    from prosaic_castle.context import PalacePaths
+    from prosaic_castle.knowledge_graph import KnowledgeGraph
 
     config = SimpleNamespace(embedder_dim=4, embedder_identity="test")
     backend = LanceDBBackend(cfg=config)

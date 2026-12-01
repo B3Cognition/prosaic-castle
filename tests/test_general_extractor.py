@@ -1,6 +1,6 @@
-"""Tests for cognitive_castle.general_extractor."""
+"""Tests for prosaic_castle.general_extractor."""
 
-from cognitive_castle.general_extractor import (
+from prosaic_castle.general_extractor import (
     ALL_MARKERS,
     NEGATIVE_WORDS,
     POSITIVE_WORDS,

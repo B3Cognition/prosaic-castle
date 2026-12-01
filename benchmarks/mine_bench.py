@@ -72,8 +72,8 @@ def _process_file_unbatched(filepath, project_path, collection, wing, rooms, age
     Reproduces the exact loop shape the miner used before this PR so the
     comparison is apples-to-apples; only the upsert granularity differs.
     """
-    from cognitive_castle import miner
-    from cognitive_castle.palace import (
+    from prosaic_castle import miner
+    from prosaic_castle.palace import (
         build_closet_lines,
         file_already_mined,
         mine_lock,
@@ -139,9 +139,9 @@ def _process_file_unbatched(filepath, project_path, collection, wing, rooms, age
 
 def mine_once(project_dir: str, palace_path: str, batched: bool) -> tuple[int, float]:
     """Mine a project dir with either the batched (new) or per-chunk (old) path."""
-    from cognitive_castle import miner
-    from cognitive_castle.miner import load_config, scan_project
-    from cognitive_castle.palace import get_closets_collection, get_collection
+    from prosaic_castle import miner
+    from prosaic_castle.miner import load_config, scan_project
+    from prosaic_castle.palace import get_closets_collection, get_collection
 
     project_path = Path(project_dir).resolve()
     config = load_config(project_dir)
@@ -175,7 +175,7 @@ def mine_once(project_dir: str, palace_path: str, batched: bool) -> tuple[int, f
 
 def _reset_backend_caches() -> None:
     """Drop the in-process client cache so each run pays cold-open cost equally."""
-    from cognitive_castle.palace import _DEFAULT_BACKEND
+    from prosaic_castle.palace import _DEFAULT_BACKEND
 
     _DEFAULT_BACKEND._clients.clear()
     _DEFAULT_BACKEND._freshness.clear()
@@ -266,7 +266,7 @@ def main() -> None:
     if args.device:
         os.environ["MEMPALACE_EMBEDDING_DEVICE"] = args.device
 
-    from cognitive_castle.embedding import describe_device, get_embedding_function
+    from prosaic_castle.embedding import describe_device, get_embedding_function
 
     device_label = describe_device()
     print(f"Warming up ONNX model on device={device_label}...")

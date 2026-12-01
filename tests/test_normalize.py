@@ -1,7 +1,7 @@
 import json
 from unittest.mock import patch
 
-from cognitive_castle.normalize import (
+from prosaic_castle.normalize import (
     _SLACK_PROVENANCE_FOOTER,
     _extract_content,
     _format_tool_result,
@@ -1034,7 +1034,7 @@ def test_try_normalize_json_valid_but_unknown_schema():
 def test_messages_to_transcript_basic():
     msgs = [("user", "Q"), ("assistant", "A")]
     with patch(
-        "cognitive_castle.normalize.spellcheck_user_text", side_effect=lambda x: x, create=True
+        "prosaic_castle.normalize.spellcheck_user_text", side_effect=lambda x: x, create=True
     ):
         result = _messages_to_transcript(msgs, spellcheck=False)
     assert "> Q" in result
@@ -1258,7 +1258,7 @@ def test_claude_code_jsonl_thinking_blocks_ignored():
 
 def test_normalize_rejects_large_file():
     """Files over 500 MB should raise IOError before reading."""
-    with patch("cognitive_castle.normalize.os.path.getsize", return_value=600 * 1024 * 1024):
+    with patch("prosaic_castle.normalize.os.path.getsize", return_value=600 * 1024 * 1024):
         try:
             normalize("/fake/huge_file.txt")
             assert False, "Should have raised IOError"

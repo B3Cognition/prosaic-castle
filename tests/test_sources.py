@@ -1,8 +1,11 @@
 """Tests for the RFC 002 source-adapter scaffolding."""
 
+from types import SimpleNamespace
+from unittest.mock import Mock
+
 import pytest
 
-from cognitive_castle.sources import (
+from prosaic_castle.sources import (
     AdapterSchema,
     BaseSourceAdapter,
     DrawerRecord,
@@ -20,7 +23,7 @@ from cognitive_castle.sources import (
     resolve_adapter_for_source,
     unregister,
 )
-from cognitive_castle.sources.transforms import (
+from prosaic_castle.sources.transforms import (
     RESERVED_TRANSFORMATIONS,
     blank_line_drop,
     get_transformation,
@@ -288,7 +291,7 @@ def test_palace_context_drawer_id_is_sha256_prefix_not_sha1():
     """
     import hashlib
 
-    from cognitive_castle.sources.context import _build_drawer_id
+    from prosaic_castle.sources.context import _build_drawer_id
 
     src = "/an/absolute/path/to/a/file.txt"
     record = DrawerRecord(content="x", source_file=src, chunk_index=3)
@@ -347,7 +350,7 @@ def test_palace_context_uses_route_hint_when_present():
 
 
 def test_knowledge_graph_add_triple_accepts_source_drawer_id_and_adapter_name(tmp_path):
-    from cognitive_castle.knowledge_graph import KnowledgeGraph
+    from prosaic_castle.knowledge_graph import KnowledgeGraph
 
     kg = KnowledgeGraph(db_path=str(tmp_path / "kg.sqlite3"))
     try:
@@ -382,7 +385,7 @@ def test_knowledge_graph_fresh_schema_includes_new_columns(tmp_path):
     for legacy palaces."""
     import sqlite3
 
-    from cognitive_castle.knowledge_graph import KnowledgeGraph
+    from prosaic_castle.knowledge_graph import KnowledgeGraph
 
     kg = KnowledgeGraph(db_path=str(tmp_path / "fresh.sqlite3"))
     try:
@@ -425,7 +428,7 @@ def test_knowledge_graph_migration_adds_missing_columns_to_old_schema(tmp_path):
     conn.commit()
     conn.close()
 
-    from cognitive_castle.knowledge_graph import KnowledgeGraph
+    from prosaic_castle.knowledge_graph import KnowledgeGraph
 
     kg = KnowledgeGraph(db_path=str(db_path))
     try:
@@ -444,7 +447,7 @@ def test_knowledge_graph_migration_adds_missing_columns_to_old_schema(tmp_path):
 
 def test_knowledge_graph_add_triple_backwards_compatible_without_new_kwargs(tmp_path):
     """Existing callers that omit the RFC 002 kwargs keep working unchanged."""
-    from cognitive_castle.knowledge_graph import KnowledgeGraph
+    from prosaic_castle.knowledge_graph import KnowledgeGraph
 
     kg = KnowledgeGraph(db_path=str(tmp_path / "kg.sqlite3"))
     try:
@@ -459,9 +462,12 @@ def test_knowledge_graph_add_triple_backwards_compatible_without_new_kwargs(tmp_
 # ---------------------------------------------------------------------------
 
 
-def test_entry_point_group_exists_and_returns_zero_or_more_adapters():
-    # No in-tree first-party adapters yet (miners migrate in a follow-up PR),
-    # but the ``mempalace.sources`` entry-point group is declared so third-
-    # party packages can register. ``available_adapters`` MUST NOT raise.
+def test_source_discovery_uses_the_fork_entry_point_group(monkeypatch):
+    from prosaic_castle.sources import registry
+
+    select = Mock(return_value=[])
+    monkeypatch.setattr(registry, "_discovered", False)
+    monkeypatch.setattr(registry.metadata, "entry_points", lambda: SimpleNamespace(select=select))
     adapters = available_adapters()
     assert isinstance(adapters, list)
+    select.assert_called_once_with(group="prosaic_castle.sources")

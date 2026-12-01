@@ -10,10 +10,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from cognitive_castle import sue, sue_worker
-from cognitive_castle._vendor.sue import sue_dialectic as engine
-from cognitive_castle.backends.base import GetResult
-from cognitive_castle.llm_client import LLMError, LLMResponse
+from prosaic_castle import sue, sue_worker
+from prosaic_castle._vendor.sue import sue_dialectic as engine
+from prosaic_castle.backends.base import GetResult
+from prosaic_castle.llm_client import LLMError, LLMResponse
 
 
 SOURCE = "Enabled means the switch is on.\r\nEvery enabled deployment records an audit event.\nŽádné zkrácení.  "
@@ -342,7 +342,7 @@ def test_paths_cannot_escape_palace(tmp_path):
 
 
 def test_mcp_palace_roundtrip(monkeypatch, collection, palace_path, config):
-    from cognitive_castle import mcp_server as mcp
+    from prosaic_castle import mcp_server as mcp
 
     collection.add(
         ids=["requirement"],
@@ -388,9 +388,9 @@ def test_mcp_palace_roundtrip(monkeypatch, collection, palace_path, config):
 
 
 def test_cli_dispatch(monkeypatch, tmp_path, capsys):
-    from cognitive_castle import cli
+    from prosaic_castle import cli
 
-    monkeypatch.setattr("sys.argv", ["castle", "--palace", str(tmp_path), "sue", "status"])
+    monkeypatch.setattr("sys.argv", ["prosaic-castle", "--palace", str(tmp_path), "sue", "status"])
     cli.main()
     assert json.loads(capsys.readouterr().out)["runs"] == []
     monkeypatch.setattr(

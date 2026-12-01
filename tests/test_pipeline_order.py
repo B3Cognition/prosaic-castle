@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-import cognitive_castle.searcher as searcher_mod
+import prosaic_castle.searcher as searcher_mod
 
 
 @pytest.mark.parametrize(
@@ -21,9 +21,9 @@ def test_apply_optional_stages_dispatches_by_mode(
     from unittest.mock import patch
 
     with (
-        patch("cognitive_castle.searcher._stage_4_judge", side_effect=lambda q, r, c: r) as j,
-        patch("cognitive_castle.searcher._stage_5_soar", side_effect=lambda r, c, query="": r) as s,
-        patch("cognitive_castle.searcher._stage_6_quality", side_effect=lambda r, c: r) as q,
+        patch("prosaic_castle.searcher._stage_4_judge", side_effect=lambda q, r, c: r) as j,
+        patch("prosaic_castle.searcher._stage_5_soar", side_effect=lambda r, c, query="": r) as s,
+        patch("prosaic_castle.searcher._stage_6_quality", side_effect=lambda r, c: r) as q,
     ):
         searcher_mod._apply_optional_stages("q", [(1.0, {"text": "x"})], _mock_cfg, mode)
     assert j.called is expect_judge
@@ -37,15 +37,15 @@ def test_max_mode_calls_stages_in_order_5_6_4(_mock_cfg):
     calls = []
     with (
         patch(
-            "cognitive_castle.searcher._stage_4_judge",
+            "prosaic_castle.searcher._stage_4_judge",
             side_effect=lambda q, r, c: calls.append("4") or r,
         ),
         patch(
-            "cognitive_castle.searcher._stage_5_soar",
+            "prosaic_castle.searcher._stage_5_soar",
             side_effect=lambda r, c, query="": calls.append("5") or r,
         ),
         patch(
-            "cognitive_castle.searcher._stage_6_quality",
+            "prosaic_castle.searcher._stage_6_quality",
             side_effect=lambda r, c: calls.append("6") or r,
         ),
     ):
@@ -55,7 +55,7 @@ def test_max_mode_calls_stages_in_order_5_6_4(_mock_cfg):
 
 def test_stage_4_judge_helper_exists_and_reorders(monkeypatch):
     """_stage_4_judge takes (query, reranked, cfg) and returns reordered top-N tuples."""
-    from cognitive_castle.searcher import _stage_4_judge
+    from prosaic_castle.searcher import _stage_4_judge
 
     # Build a fake reranked list: 5 (score, row) tuples
     reranked = [
@@ -73,7 +73,7 @@ def test_stage_4_judge_helper_exists_and_reorders(monkeypatch):
         llm_model = "qwen3.5:latest"
 
     # Monkeypatch judge() to return a fixed permutation [2, 0, 1]
-    import cognitive_castle.judge as judge_mod
+    import prosaic_castle.judge as judge_mod
 
     monkeypatch.setattr(judge_mod, "judge", lambda q, docs, cfg: [2, 0, 1])
 
@@ -89,7 +89,7 @@ def test_stage_4_judge_helper_exists_and_reorders(monkeypatch):
 
 def test_stage_5_soar_helper_exists_and_applies_boosts(tmp_path, monkeypatch):
     """_stage_5_soar(reranked, cfg) calls _apply_soar_to_reranked and returns the result."""
-    from cognitive_castle.searcher import _stage_5_soar
+    from prosaic_castle.searcher import _stage_5_soar
 
     reranked = [
         (0.9, {"id": "a", "score": 0.9, "wing": "x", "room": "r", "source_file": "f"}),
@@ -114,7 +114,7 @@ def test_search_memories_threads_mode_through_pipeline(tmp_path, monkeypatch):
     We don't need a real palace — just verify that _new_pipeline_search receives
     and propagates the mode param. Use a stub to intercept.
     """
-    import cognitive_castle.searcher as searcher_mod
+    import prosaic_castle.searcher as searcher_mod
 
     soar_calls = []
 
@@ -146,7 +146,7 @@ def test_search_memories_threads_mode_through_pipeline(tmp_path, monkeypatch):
 
 def test_default_path_runs_soar_then_judge(monkeypatch, tmp_path):
     """mode='max': judge preserves the final permutation after adjustment."""
-    import cognitive_castle.searcher as searcher_mod
+    import prosaic_castle.searcher as searcher_mod
 
     call_order = []
 
@@ -162,7 +162,7 @@ def test_default_path_runs_soar_then_judge(monkeypatch, tmp_path):
     monkeypatch.setattr(searcher_mod, "_stage_5_soar", fake_stage_5)
     monkeypatch.setattr(searcher_mod, "_stage_6_quality", lambda r, c: r)
 
-    from cognitive_castle.searcher import _apply_optional_stages
+    from prosaic_castle.searcher import _apply_optional_stages
 
     reranked = [(0.9, {"id": "a", "score": 0.9})]
     cfg_obj = type(
@@ -181,7 +181,7 @@ def test_default_path_runs_soar_then_judge(monkeypatch, tmp_path):
 
 def test_boosted_mode_runs_soar_not_judge(monkeypatch, tmp_path):
     """mode='boosted': Stage 5 (SOAR) fires, Stage 4 (judge) does not."""
-    import cognitive_castle.searcher as searcher_mod
+    import prosaic_castle.searcher as searcher_mod
 
     call_order = []
     monkeypatch.setattr(
@@ -192,7 +192,7 @@ def test_boosted_mode_runs_soar_not_judge(monkeypatch, tmp_path):
     )
     monkeypatch.setattr(searcher_mod, "_stage_6_quality", lambda r, c: r)
 
-    from cognitive_castle.searcher import _apply_optional_stages
+    from prosaic_castle.searcher import _apply_optional_stages
 
     cfg_obj = type(
         "C",
@@ -215,7 +215,7 @@ def test_entity_match_flag_attaches_to_kg_hop_rows(monkeypatch, tmp_path):
     which ids. Stub col.get_by_ids to return matching row dicts. Run _new_pipeline_search.
     Inspect the final hit dicts.
     """
-    import cognitive_castle.searcher as searcher_mod
+    import prosaic_castle.searcher as searcher_mod
 
     class FakeCollection:
         def vector_search(self, query_vec, n_results, where=None):
@@ -259,13 +259,13 @@ def test_entity_match_flag_attaches_to_kg_hop_rows(monkeypatch, tmp_path):
 
     # Stub get_collection used inside _new_pipeline_search
     monkeypatch.setattr(
-        "cognitive_castle.palace.get_collection",
+        "prosaic_castle.palace.get_collection",
         lambda *a, **kw: FakeCollection(),
     )
 
     # Stub the embedder to skip model loads
     monkeypatch.setattr(
-        "cognitive_castle.embedding.embed_texts",
+        "prosaic_castle.embedding.embed_texts",
         lambda texts: [[0.0] * 384 for _ in texts],
     )
 
@@ -279,7 +279,7 @@ def test_entity_match_flag_attaches_to_kg_hop_rows(monkeypatch, tmp_path):
     # lookup_in_text must return objects with .entity_id (production code does
     # [m.entity_id for m in matches]), so we use a simple namespace object.
     import types
-    import cognitive_castle.knowledge_graph as kg_mod
+    import prosaic_castle.knowledge_graph as kg_mod
 
     monkeypatch.setattr(
         kg_mod.KnowledgeGraph,
@@ -287,17 +287,17 @@ def test_entity_match_flag_attaches_to_kg_hop_rows(monkeypatch, tmp_path):
         lambda self, entities, **kwargs: ["kg-hit"],
     )
     monkeypatch.setattr(
-        "cognitive_castle.entity_registry.EntityRegistry.lookup_in_text",
+        "prosaic_castle.entity_registry.EntityRegistry.lookup_in_text",
         lambda self, text, **kwargs: [types.SimpleNamespace(entity_id="entity-1")],
     )
 
     # Stub cross-encoder rerank to preserve input order
     monkeypatch.setattr(
-        "cognitive_castle.reranker.rerank",
+        "prosaic_castle.reranker.rerank",
         lambda query, docs, cfg: [1.0 - i * 0.1 for i in range(len(docs))],
     )
 
-    from cognitive_castle.config import CognitiveCastleConfig
+    from prosaic_castle.config import CognitiveCastleConfig
 
     cfg = CognitiveCastleConfig()
 
@@ -324,7 +324,7 @@ def test_entity_match_flag_attaches_to_kg_hop_rows(monkeypatch, tmp_path):
 
 def test_query_threaded_through_to_stage_5_soar(monkeypatch, tmp_path):
     """_apply_optional_stages passes query=query to _stage_5_soar in boosted mode."""
-    import cognitive_castle.searcher as searcher_mod
+    import prosaic_castle.searcher as searcher_mod
 
     captured: dict = {}
 
@@ -362,7 +362,7 @@ def test_query_threaded_through_to_stage_5_soar(monkeypatch, tmp_path):
 
 def test_query_threaded_through_max_mode(monkeypatch, tmp_path):
     """mode='max': query is forwarded to _stage_5_soar via _apply_optional_stages."""
-    import cognitive_castle.searcher as searcher_mod
+    import prosaic_castle.searcher as searcher_mod
 
     captured: dict = {}
 
@@ -410,7 +410,7 @@ def test_search_memories_output_surfaces_soar_audit_fields(monkeypatch, tmp_path
     for the heavy I/O (collection, embedder, reranker). Assert the audit fields
     survive into the final output dict.
     """
-    import cognitive_castle.searcher as searcher_mod
+    import prosaic_castle.searcher as searcher_mod
 
     class FakeCollection:
         def vector_search(self, query_vec, n_results, where=None):
@@ -442,15 +442,15 @@ def test_search_memories_output_surfaces_soar_audit_fields(monkeypatch, tmp_path
             ]
 
     monkeypatch.setattr(
-        "cognitive_castle.palace.get_collection",
+        "prosaic_castle.palace.get_collection",
         lambda *a, **kw: FakeCollection(),
     )
     monkeypatch.setattr(
-        "cognitive_castle.embedding.embed_texts",
+        "prosaic_castle.embedding.embed_texts",
         lambda texts: [[0.0] * 384 for _ in texts],
     )
     monkeypatch.setattr(
-        "cognitive_castle.reranker.rerank",
+        "prosaic_castle.reranker.rerank",
         lambda query, docs, cfg: [1.0 for _ in docs],
     )
 
@@ -492,7 +492,7 @@ def test_search_memories_output_audit_fields_default_when_soar_off(monkeypatch, 
     Callers should be able to read hit['soar_tags'] without a KeyError regardless
     of whether SOAR ran. Defaults: empty list, 1.0 multiplier, score_pre_soar==score.
     """
-    import cognitive_castle.searcher as searcher_mod
+    import prosaic_castle.searcher as searcher_mod
 
     class FakeCollection:
         def vector_search(self, query_vec, n_results, where=None):
@@ -524,15 +524,15 @@ def test_search_memories_output_audit_fields_default_when_soar_off(monkeypatch, 
             ]
 
     monkeypatch.setattr(
-        "cognitive_castle.palace.get_collection",
+        "prosaic_castle.palace.get_collection",
         lambda *a, **kw: FakeCollection(),
     )
     monkeypatch.setattr(
-        "cognitive_castle.embedding.embed_texts",
+        "prosaic_castle.embedding.embed_texts",
         lambda texts: [[0.0] * 384 for _ in texts],
     )
     monkeypatch.setattr(
-        "cognitive_castle.reranker.rerank",
+        "prosaic_castle.reranker.rerank",
         lambda query, docs, cfg: [0.75 for _ in docs],
     )
 
@@ -560,7 +560,7 @@ def test_search_memories_output_audit_fields_default_when_soar_off(monkeypatch, 
 
 def test_quality_runs_in_standard_mode(monkeypatch, tmp_path):
     """mode='standard': _stage_6_quality is invoked."""
-    import cognitive_castle.searcher as searcher_mod
+    import prosaic_castle.searcher as searcher_mod
 
     invocations = []
 
@@ -589,7 +589,7 @@ def test_quality_runs_in_standard_mode(monkeypatch, tmp_path):
 
 def test_quality_skipped_in_fast_mode(monkeypatch, tmp_path):
     """mode='fast': _stage_6_quality is NOT invoked."""
-    import cognitive_castle.searcher as searcher_mod
+    import prosaic_castle.searcher as searcher_mod
 
     invocations = []
 
@@ -617,7 +617,7 @@ def test_quality_skipped_in_fast_mode(monkeypatch, tmp_path):
 
 def test_judge_soar_quality_compound_in_default_order(monkeypatch, tmp_path):
     """All three optional stages fire in order: 5 → 6 → 4."""
-    import cognitive_castle.searcher as searcher_mod
+    import prosaic_castle.searcher as searcher_mod
 
     call_order = []
 

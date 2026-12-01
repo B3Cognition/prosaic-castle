@@ -1,5 +1,5 @@
 {
-  "description": "Cognitive Castle auto-save and pre-compact hooks",
+  "description": "Prosaic Castle auto-save and pre-compact hooks",
   "hooks": {
     "Stop": [
       {

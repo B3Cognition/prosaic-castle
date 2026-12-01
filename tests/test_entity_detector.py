@@ -1,4 +1,4 @@
-"""Tests for cognitive_castle.entity_detector."""
+"""Tests for prosaic_castle.entity_detector."""
 
 import contextlib
 import json
@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 from unittest.mock import patch
 
-from cognitive_castle.entity_detector import (
+from prosaic_castle.entity_detector import (
     PROSE_EXTENSIONS,
     STOPWORDS,
     _print_entity_list,
@@ -415,18 +415,18 @@ def test_scan_for_detection_max_files(tmp_path):
 
 @contextlib.contextmanager
 def _temp_locale(locale_code: str, entity_section: dict):
-    """Context manager that drops a locale JSON into cognitive_castle/i18n/ for the test body.
+    """Context manager that drops a locale JSON into prosaic_castle/i18n/ for the test body.
 
     Cleans up the file and clears every cache that depends on locale data on exit,
     even if the test fails or the entity section is invalid.
 
-    Note: writes into the real cognitive_castle/i18n/ directory. If a test process is
+    Note: writes into the real prosaic_castle/i18n/ directory. If a test process is
     SIGKILLed mid-test the orphan zz-test-*.json file will break test_all_languages_load
     on the next run (the fixture lacks the required terms/cli/aaak sections).
-    Recover with `rm cognitive_castle/i18n/zz-test-*.json`.
+    Recover with `rm prosaic_castle/i18n/zz-test-*.json`.
     """
-    from cognitive_castle import i18n
-    from cognitive_castle import entity_detector
+    from prosaic_castle import i18n
+    from prosaic_castle import entity_detector
 
     locale_path = Path(i18n.__file__).parent / f"{locale_code}.json"
     if locale_path.exists():
@@ -529,7 +529,7 @@ def test_score_entity_unions_person_verbs_across_languages():
 
 def test_get_entity_patterns_unknown_lang_falls_back_to_english():
     """Asking for a non-existent language returns English defaults."""
-    from cognitive_castle.i18n import get_entity_patterns
+    from prosaic_castle.i18n import get_entity_patterns
 
     patterns = get_entity_patterns(("zz-does-not-exist",))
     assert len(patterns["stopwords"]) > 0
@@ -538,7 +538,7 @@ def test_get_entity_patterns_unknown_lang_falls_back_to_english():
 
 def test_get_entity_patterns_dedupes_across_overlapping_languages():
     """Loading ('en', 'en') doesn't double-count patterns or stopwords."""
-    from cognitive_castle.i18n import get_entity_patterns
+    from prosaic_castle.i18n import get_entity_patterns
 
     single = get_entity_patterns(("en",))
     doubled = get_entity_patterns(("en", "en"))
@@ -548,7 +548,7 @@ def test_get_entity_patterns_dedupes_across_overlapping_languages():
 
 def test_build_patterns_cache_is_keyed_by_language():
     """Same name with different language tuples yields different compiled sets."""
-    from cognitive_castle.entity_detector import _build_patterns
+    from prosaic_castle.entity_detector import _build_patterns
 
     locale = {
         "candidate_pattern": "[A-Z][a-z]+",
@@ -567,7 +567,7 @@ def test_build_patterns_cache_is_keyed_by_language():
 
 def test_normalize_langs_handles_string_input():
     """Passing a bare string instead of a tuple still works."""
-    from cognitive_castle.entity_detector import _normalize_langs
+    from prosaic_castle.entity_detector import _normalize_langs
 
     assert _normalize_langs("en") == ("en",)
     assert _normalize_langs(["en", "pt-br"]) == ("en", "pt-br")
@@ -577,7 +577,7 @@ def test_normalize_langs_handles_string_input():
 
 def test_config_entity_languages_defaults_to_english(tmp_path, monkeypatch):
     """CognitiveCastleConfig.entity_languages defaults to ['en'] with no config file."""
-    from cognitive_castle.config import CognitiveCastleConfig
+    from prosaic_castle.config import CognitiveCastleConfig
 
     monkeypatch.delenv("CASTLE_ENTITY_LANGUAGES", raising=False)
     monkeypatch.delenv("MEMPAL_ENTITY_LANGUAGES", raising=False)
@@ -587,7 +587,7 @@ def test_config_entity_languages_defaults_to_english(tmp_path, monkeypatch):
 
 def test_config_entity_languages_from_env(tmp_path, monkeypatch):
     """Env var overrides config file."""
-    from cognitive_castle.config import CognitiveCastleConfig
+    from prosaic_castle.config import CognitiveCastleConfig
 
     monkeypatch.setenv("CASTLE_ENTITY_LANGUAGES", "en,pt-br,ru")
     cfg = CognitiveCastleConfig(config_dir=str(tmp_path))
@@ -596,7 +596,7 @@ def test_config_entity_languages_from_env(tmp_path, monkeypatch):
 
 def test_config_set_entity_languages_persists(tmp_path, monkeypatch):
     """set_entity_languages writes to disk and is read back."""
-    from cognitive_castle.config import CognitiveCastleConfig
+    from prosaic_castle.config import CognitiveCastleConfig
 
     monkeypatch.delenv("CASTLE_ENTITY_LANGUAGES", raising=False)
     monkeypatch.delenv("MEMPAL_ENTITY_LANGUAGES", raising=False)
@@ -608,7 +608,7 @@ def test_config_set_entity_languages_persists(tmp_path, monkeypatch):
 
 def test_config_set_entity_languages_empty_falls_back_to_english(tmp_path, monkeypatch):
     """An empty list normalizes to ['en']."""
-    from cognitive_castle.config import CognitiveCastleConfig
+    from prosaic_castle.config import CognitiveCastleConfig
 
     monkeypatch.delenv("CASTLE_ENTITY_LANGUAGES", raising=False)
     monkeypatch.delenv("MEMPAL_ENTITY_LANGUAGES", raising=False)
@@ -733,7 +733,7 @@ def test_zh_tw_person_classification():
 def test_zh_tw_stopwords_filter_common_particles():
     """Common Chinese particles / pronouns should be stopword-filtered
     even if they happen to share a surname prefix like 甘 or 習."""
-    from cognitive_castle.i18n import get_entity_patterns
+    from prosaic_castle.i18n import get_entity_patterns
 
     patterns = get_entity_patterns(("zh-TW",))
     stopwords = set(patterns["stopwords"])

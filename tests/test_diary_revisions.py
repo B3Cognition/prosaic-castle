@@ -1,7 +1,7 @@
 """Diary correction and growth must preserve source history and every pointer."""
 
 import pytest
-from cognitive_castle.diary_ingest import ingest_diaries
+from prosaic_castle.diary_ingest import ingest_diaries
 
 
 @pytest.mark.parametrize("change", ["correction", "append"])

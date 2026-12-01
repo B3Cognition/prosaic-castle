@@ -1,11 +1,11 @@
 """
-conftest.py — Shared fixtures for Cognitive Castle tests.
+conftest.py — Shared fixtures for Prosaic Castle tests.
 
 Provides isolated palace and knowledge graph instances so tests never
 touch the user's real data or leak temp files on failure.
 
 HOME is redirected to a temp directory at module load time — before any
-cognitive_castle imports — so that module-level initialisations (e.g.
+prosaic_castle imports — so that module-level initialisations (e.g.
 ``_kg = KnowledgeGraph()`` in mcp_server) write to a throwaway location
 instead of the real user profile.
 """
@@ -15,7 +15,7 @@ import shutil
 import tempfile
 from unittest.mock import MagicMock
 
-# ── Isolate HOME before any cognitive_castle imports ──────────────────────────
+# ── Isolate HOME before any prosaic_castle imports ──────────────────────────
 _original_env = {}
 _session_tmp = tempfile.mkdtemp(prefix="castle_session_")
 
@@ -37,11 +37,11 @@ if _real_home:
         _real_home, ".cache/huggingface"
     )
 
-# Now it is safe to import mempalace modules that trigger initialisation.
+# It is now safe to import Castle modules that trigger initialisation.
 import pytest  # noqa: E402
 
-from cognitive_castle.config import CognitiveCastleConfig  # noqa: E402
-from cognitive_castle.knowledge_graph import KnowledgeGraph  # noqa: E402
+from prosaic_castle.config import CognitiveCastleConfig  # noqa: E402
+from prosaic_castle.knowledge_graph import KnowledgeGraph  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
@@ -50,7 +50,7 @@ def _reset_mcp_cache():
 
     def _clear_cache():
         try:
-            from cognitive_castle import mcp_server
+            from prosaic_castle import mcp_server
 
             mcp_server._collection_cache = None
             mcp_server._metadata_cache = None
@@ -111,7 +111,7 @@ def config(tmp_dir, palace_path):
 @pytest.fixture
 def collection(palace_path):
     """A LanceDB collection pre-seeded in the temp palace."""
-    from cognitive_castle.palace import get_collection
+    from prosaic_castle.palace import get_collection
 
     col = get_collection(palace_path, collection_name="castle_drawers", create=True)
     yield col
@@ -231,8 +231,8 @@ def synthetic_palace(tmp_path, monkeypatch):
     """Real storage with deterministic test encoders; no model/network side effects."""
     from types import SimpleNamespace
     import lancedb
-    from cognitive_castle import palace, miner, convo_miner, diary_ingest, sweeper
-    from cognitive_castle.backends.lancedb_backend import LanceCollection, _build_schema
+    from prosaic_castle import palace, miner, convo_miner, diary_ingest, sweeper
+    from prosaic_castle.backends.lancedb_backend import LanceCollection, _build_schema
 
     root = tmp_path / "palace"
     db = lancedb.connect(str(root / "lancedb"))
@@ -253,13 +253,13 @@ def synthetic_palace(tmp_path, monkeypatch):
         diary_ingest, "get_closets_collection", lambda *a, **kw: cols["castle_closets"]
     )
     monkeypatch.setattr(
-        "cognitive_castle.embedding.embed_texts",
+        "prosaic_castle.embedding.embed_texts",
         lambda texts, **kw: [[1.0, 0.0, 0.0, 0.0] for _ in texts],
     )
     monkeypatch.setattr(miner, "compute_novelty", lambda *a, **kw: None)
     monkeypatch.setattr(miner, "_extract_entities_for_metadata", lambda text: "")
     monkeypatch.setattr(diary_ingest, "_extract_entities_for_metadata", lambda text: "")
-    monkeypatch.setattr("cognitive_castle.kg_enricher.enrich_palace", lambda *a, **kw: {})
+    monkeypatch.setattr("prosaic_castle.kg_enricher.enrich_palace", lambda *a, **kw: {})
     return SimpleNamespace(
         root=root, drawers=cols["castle_drawers"], closets=cols["castle_closets"], get=get
     )

@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import pytest
 
-from cognitive_castle import prune_revisions as pr
+from prosaic_castle import prune_revisions as pr
 
 
 def _dim(collection) -> int:
@@ -171,13 +171,15 @@ def test_plan_as_dict_and_report(collection, palace_path, monkeypatch):
 
 
 def test_cli_prune_revisions_passes_flags_through(capsys):
-    from cognitive_castle import cli
+    from prosaic_castle import cli
 
     fake = pr.PrunePlan(
         palace="/p", sources=[], rows_total=0, superseded_rows=0, superseded_chars=0, by_wing={}
     )
-    with patch("cognitive_castle.prune_revisions.prune_revisions", return_value=fake) as run:
-        with patch("sys.argv", ["castle", "prune-revisions", "--apply", "--wing", "w", "--force"]):
+    with patch("prosaic_castle.prune_revisions.prune_revisions", return_value=fake) as run:
+        with patch(
+            "sys.argv", ["prosaic-castle", "prune-revisions", "--apply", "--wing", "w", "--force"]
+        ):
             cli.main()
 
     run.assert_called_once_with(None, apply=True, wing="w", force=True)

@@ -1,7 +1,7 @@
 import json
 import pytest
-from cognitive_castle.provider_protocol import decode_request, MAX_FRAME_BYTES
-from cognitive_castle.memory_types import MemoryError
+from prosaic_castle.provider_protocol import decode_request, MAX_FRAME_BYTES
+from prosaic_castle.memory_types import MemoryError
 
 
 @pytest.mark.parametrize(

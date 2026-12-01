@@ -2,7 +2,7 @@
 matches the palace's, with Castle-specific fields (wing, room, added_by)
 set to null.
 
-The chunker delegates to ``cognitive_castle.miner.chunk_text`` so research
+The chunker delegates to ``prosaic_castle.miner.chunk_text`` so research
 artefacts split LME sessions on the same boundaries the production palace
 would, keeping H3's downstream comparisons honest. Castle's miner exposes
 ``chunk_text(content, source_file) -> list[{"content", "chunk_index"}]``
@@ -18,7 +18,7 @@ from typing import Union
 
 import pyarrow as pa
 
-from cognitive_castle.miner import chunk_text
+from prosaic_castle.miner import chunk_text
 
 
 def load_longmemeval(source: Union[Path, str]) -> pa.Table:

@@ -29,15 +29,14 @@ dependencies = [
 ]
 
 [project.scripts]
-castle      = "cognitive_castle.cli:main"
-castle-mcp  = "cognitive_castle.mcp_server:main"
-castle-provider = "cognitive_castle.provider_worker:main"
+prosaic-castle = "prosaic_castle.cli:main"
+prosaic-castle-mcp = "prosaic_castle.mcp_server:main"
 prosaic-castle-provider = "prosaic_castle.provider_worker:main"
 
-[project.entry-points."cognitive_castle.backends"]
-lancedb = "cognitive_castle.backends.lancedb_backend:LanceDBBackend"
+[project.entry-points."prosaic_castle.backends"]
+lancedb = "prosaic_castle.backends.lancedb_backend:LanceDBBackend"
 
-[project.entry-points."cognitive_castle.sources"]
+[project.entry-points."prosaic_castle.sources"]
 
 [project.optional-dependencies]
 dense = ["sentence-transformers>=3.0"]
@@ -59,7 +58,7 @@ build-backend = "hatchling.build"
 allow-direct-references = true
 
 [tool.hatch.build.targets.wheel]
-packages = ["cognitive_castle", "prosaic_castle"]
+packages = ["prosaic_castle"]
 
 [tool.hatch.build.targets.sdist]
 # Bundle hashes live in the repository; embedding them would make the archive
@@ -70,7 +69,7 @@ exclude = ["/pilot/candidate.json"]
 required-version = "==0.15.12"
 line-length = 100
 target-version = "py39"
-extend-exclude = ["benchmarks", "cognitive_castle/understanding", "cognitive_castle/_vendor"]
+extend-exclude = ["benchmarks", "prosaic_castle/understanding", "prosaic_castle/_vendor"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "C901"]
@@ -94,10 +93,10 @@ markers = [
 ]
 
 [tool.coverage.run]
-source = ["cognitive_castle"]
+source = ["prosaic_castle"]
 relative_files = true
 # Vendored upstream package; Castle's adapter and integration tests remain measured.
-omit = ["cognitive_castle/understanding/*", "cognitive_castle/_vendor/*"]
+omit = ["prosaic_castle/understanding/*", "prosaic_castle/_vendor/*"]
 
 [tool.coverage.report]
 fail_under = 85

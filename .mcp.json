@@ -1,7 +1,7 @@
 {
   "mcpServers": {
-    "castle": {
-      "command": "castle-mcp"
+    "prosaic-castle": {
+      "command": "prosaic-castle-mcp"
     }
   }
 }

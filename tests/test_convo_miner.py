@@ -3,9 +3,9 @@ import tempfile
 import shutil
 from pathlib import Path
 
-from cognitive_castle.backends.lancedb_backend import LanceDBBackend
-from cognitive_castle.convo_miner import mine_convos
-from cognitive_castle.palace import file_already_mined, get_collection
+from prosaic_castle.backends.lancedb_backend import LanceDBBackend
+from prosaic_castle.convo_miner import mine_convos
+from prosaic_castle.palace import file_already_mined, get_collection
 
 
 def test_convo_mining():
@@ -75,7 +75,7 @@ def test_mine_convos_does_not_reprocess_empty_chunk_files(capsys):
 
 
 def test_schema_upgrade_preserves_previous_revision(tmp_path, monkeypatch):
-    from cognitive_castle import palace, convo_miner
+    from prosaic_castle import palace, convo_miner
 
     source = tmp_path / "source"
     source.mkdir()
@@ -115,7 +115,7 @@ def test_mine_convos_invokes_enrich_palace(tmp_path, monkeypatch):
             "elapsed_s": 0.01,
         }
 
-    monkeypatch.setattr("cognitive_castle.kg_enricher.enrich_palace", stub_enrich)
+    monkeypatch.setattr("prosaic_castle.kg_enricher.enrich_palace", stub_enrich)
 
     convos = tmp_path / "convos"
     convos.mkdir()
@@ -132,7 +132,7 @@ def test_mine_convos_skip_kg_leaves_enricher_alone(tmp_path, monkeypatch, capsys
     def stub_enrich(palace_path, cfg):
         raise AssertionError("enrich_palace must not run with skip_kg")
 
-    monkeypatch.setattr("cognitive_castle.kg_enricher.enrich_palace", stub_enrich)
+    monkeypatch.setattr("prosaic_castle.kg_enricher.enrich_palace", stub_enrich)
     convos = tmp_path / "convos"
     convos.mkdir()
 
@@ -148,7 +148,7 @@ def test_mine_convos_continues_when_enrich_palace_raises(tmp_path, monkeypatch, 
     def stub_enrich(palace_path, cfg):
         raise RuntimeError("simulated enrich failure")
 
-    monkeypatch.setattr("cognitive_castle.kg_enricher.enrich_palace", stub_enrich)
+    monkeypatch.setattr("prosaic_castle.kg_enricher.enrich_palace", stub_enrich)
 
     convos = tmp_path / "convos"
     convos.mkdir()

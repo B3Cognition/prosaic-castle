@@ -26,10 +26,10 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     attempts = _forbid_network_and_optional_engines(forbid_neural=True)
-    from cognitive_castle.backends.lancedb_backend import LanceDBBackend
-    from cognitive_castle.config import CognitiveCastleConfig
-    from cognitive_castle.context import CastleContext, PalacePaths
-    from cognitive_castle.memory import MemoryService
+    from prosaic_castle.backends.lancedb_backend import LanceDBBackend
+    from prosaic_castle.config import CognitiveCastleConfig
+    from prosaic_castle.context import CastleContext, PalacePaths
+    from prosaic_castle.memory import MemoryService
 
     fixture_path = ROOT / "tests/fixtures/memory_eval/coding_decisions_v1.json"
     fixture = json.loads(fixture_path.read_text())

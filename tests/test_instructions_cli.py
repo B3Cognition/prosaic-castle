@@ -1,10 +1,10 @@
-"""Tests for cognitive_castle.instructions_cli — instruction text output."""
+"""Tests for prosaic_castle.instructions_cli — instruction text output."""
 
 from unittest.mock import patch
 
 import pytest
 
-from cognitive_castle.instructions_cli import AVAILABLE, INSTRUCTIONS_DIR, run_instructions
+from prosaic_castle.instructions_cli import AVAILABLE, INSTRUCTIONS_DIR, run_instructions
 
 
 def test_run_instructions_valid_name(capsys):
@@ -24,6 +24,15 @@ def test_run_instructions_all_available(capsys):
         assert len(out) > 0
 
 
+def test_init_instructions_install_and_register_the_fork(capsys):
+    run_instructions("init")
+    output = capsys.readouterr().out
+    assert "pip show prosaic-castle" in output
+    assert "git clone https://github.com/B3Cognition/prosaic-castle.git" in output
+    assert "claude mcp add prosaic-castle -- prosaic-castle-mcp" in output
+    assert "/prosaic-castle:mine" in output
+
+
 def test_run_instructions_invalid_name(capsys):
     """Invalid name should sys.exit(1) and print error to stderr."""
     with pytest.raises(SystemExit) as exc_info:
@@ -36,8 +45,8 @@ def test_run_instructions_invalid_name(capsys):
 
 def test_run_instructions_missing_md_file(capsys, tmp_path):
     """If the .md file is missing on disk, should sys.exit(1)."""
-    with patch("cognitive_castle.instructions_cli.INSTRUCTIONS_DIR", tmp_path):
-        with patch("cognitive_castle.instructions_cli.AVAILABLE", ["fakecmd"]):
+    with patch("prosaic_castle.instructions_cli.INSTRUCTIONS_DIR", tmp_path):
+        with patch("prosaic_castle.instructions_cli.AVAILABLE", ["fakecmd"]):
             with pytest.raises(SystemExit) as exc_info:
                 run_instructions("fakecmd")
             assert exc_info.value.code == 1

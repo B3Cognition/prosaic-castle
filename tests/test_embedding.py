@@ -2,7 +2,7 @@ import pytest
 from types import SimpleNamespace
 from unittest.mock import Mock, call
 
-import cognitive_castle.embedding as embedding
+import prosaic_castle.embedding as embedding
 
 
 @pytest.fixture(autouse=True)
@@ -17,7 +17,7 @@ def isolate_embedding_state(monkeypatch):
 
 def test_embedding_uses_config_default_model_when_unspecified():
     """Without overrides, the embedder reads model name from config."""
-    from cognitive_castle.embedding import _resolve_model_name
+    from prosaic_castle.embedding import _resolve_model_name
 
     cfg = _make_default_cfg()
     assert _resolve_model_name(cfg) == cfg.embedder_model
@@ -26,7 +26,7 @@ def test_embedding_uses_config_default_model_when_unspecified():
 
 
 def test_embedding_respects_config_override():
-    from cognitive_castle.embedding import _resolve_model_name
+    from prosaic_castle.embedding import _resolve_model_name
     from unittest.mock import MagicMock
 
     cfg = MagicMock()
@@ -36,14 +36,14 @@ def test_embedding_respects_config_override():
 
 def _make_default_cfg():
     """Return an instance of the project's config class with all defaults."""
-    from cognitive_castle.config import CognitiveCastleConfig
+    from prosaic_castle.config import CognitiveCastleConfig
 
     return CognitiveCastleConfig()
 
 
 def test_is_cuda_oom_detects_oom_by_message():
     """CUDA OOM should be detected via exception message even without torch."""
-    from cognitive_castle.embedding import _is_cuda_oom
+    from prosaic_castle.embedding import _is_cuda_oom
 
     assert _is_cuda_oom(RuntimeError("CUDA error: out of memory"))
     assert _is_cuda_oom(Exception("cudaErrorMemoryAllocation occurred"))
@@ -51,7 +51,7 @@ def test_is_cuda_oom_detects_oom_by_message():
 
 def test_is_cuda_oom_returns_false_for_other_errors():
     """Non-OOM exceptions should not trigger the CPU fallback path."""
-    from cognitive_castle.embedding import _is_cuda_oom
+    from prosaic_castle.embedding import _is_cuda_oom
 
     assert not _is_cuda_oom(RuntimeError("some other error"))
     assert not _is_cuda_oom(ValueError("bad input"))
@@ -185,7 +185,7 @@ def test_bge_m3_loads_and_embeds_at_1024_dim():
     Default pytest config excludes -m slow tests.
     """
     from unittest.mock import MagicMock
-    import cognitive_castle.embedding as emb
+    import prosaic_castle.embedding as emb
 
     cfg = MagicMock()
     cfg.embedder_model = "BAAI/bge-m3"

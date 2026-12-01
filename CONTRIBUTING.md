@@ -1,14 +1,14 @@
-# Contributing to Cognitive Castle
+# Contributing to Prosaic Castle
 
-Thanks for wanting to help. Cognitive Castle is open source and we welcome contributions of all sizes — from typo fixes to new features.
+Thanks for wanting to help. Prosaic Castle is open source and we welcome contributions of all sizes — from typo fixes to new features.
 
 ## Getting Started
 
 ```bash
 # Fork the repo on GitHub first, then clone your fork
-git clone https://github.com/<your-username>/cognitive-castle.git
-cd cognitive-castle
-git remote add upstream https://github.com/B3Cognition/cognitive-castle.git
+git clone https://github.com/<your-username>/prosaic-castle.git
+cd prosaic-castle
+git remote add upstream https://github.com/B3Cognition/prosaic-castle.git
 
 pip install -e ".[dev]"    # installs with dev dependencies (pytest, build, twine)
 ```
@@ -22,12 +22,12 @@ pytest tests/ -v
 All tests must pass before submitting a PR. Tests should run without API keys or network access.
 
 CI measures Castle's own Python modules with an 85% coverage threshold from
-`pyproject.toml`. The vendored upstream package in `cognitive_castle/understanding/`
+`pyproject.toml`. The vendored upstream package in `prosaic_castle/understanding/`
 is excluded from that measurement; its integration tests still run, and Castle's
 `quality_rerank.py` adapter remains measured. Run the same coverage check locally:
 
 ```bash
-python -m pytest tests/ --ignore=tests/benchmarks --cov=cognitive_castle --cov-report=term-missing
+python -m pytest tests/ --ignore=tests/benchmarks --cov=prosaic_castle --cov-report=term-missing
 ```
 
 ## Running Benchmarks
@@ -45,7 +45,7 @@ See [benchmarks/README.md](benchmarks/README.md) for data download instructions 
 ## Project Structure
 
 ```
-cognitive_castle/   ← core package (see cognitive_castle/README.md for module guide)
+prosaic_castle/   ← core package (see prosaic_castle/README.md for module guide)
 benchmarks/         ← reproducible benchmark runners
 .claude-plugin/     ← Claude Code plugin (MCP server, hooks, skills, slash commands)
 examples/           ← usage examples
@@ -64,7 +64,7 @@ assets/             ← logo + brand
    - `fix: handle empty transcript files`
    - `docs: update MCP tool descriptions`
    - `bench: add LoCoMo turn-level metrics`
-6. Push to your fork and open a PR against `develop`
+6. Push to your fork and open a PR against `main`.
 
 ## Code Style
 
@@ -76,7 +76,7 @@ assets/             ← logo + brand
 
 ## Good First Issues
 
-Check the [Issues](https://github.com/B3Cognition/cognitive-castle/issues) tab. Great starting points:
+Check the [Issues](https://github.com/B3Cognition/prosaic-castle/issues) tab. Great starting points:
 
 - **New chat formats**: Add import support for Cursor, Copilot, or other AI tool exports
 - **Room detection**: Improve pattern matching in `room_detector_local.py`

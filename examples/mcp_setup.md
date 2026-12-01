@@ -5,18 +5,18 @@
 Run the MCP server:
 
 ```bash
-castle-mcp
+prosaic-castle-mcp
 ```
 
 Or add it to Claude Code:
 
 ```bash
-claude mcp add castle -- castle-mcp
+claude mcp add prosaic-castle -- prosaic-castle-mcp
 ```
 
 ## Available Tools
 
-The server exposes the full Cognitive Castle MCP toolset. Common entry points include:
+The server exposes the full Prosaic Castle MCP toolset. Common entry points include:
 
 - **castle_status** — palace stats (wings, rooms, drawer counts)
 - **castle_search** — semantic search across all memories

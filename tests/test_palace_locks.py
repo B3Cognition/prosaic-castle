@@ -15,7 +15,7 @@ import time
 
 import pytest
 
-from cognitive_castle.palace import (
+from prosaic_castle.palace import (
     MineAlreadyRunning,
     mine_global_lock,
     mine_palace_lock,

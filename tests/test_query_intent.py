@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 
-from cognitive_castle.query_intent import MEMORY_TYPES, classify_query
+from prosaic_castle.query_intent import MEMORY_TYPES, classify_query
 
 
 def test_classify_decision_query():

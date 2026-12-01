@@ -10,10 +10,10 @@ Find and inspect exact source drawers first. Then explicitly select the
 requirements and context you want examined:
 
 ```bash
-castle --palace /path/to/palace sue review \
+prosaic-castle --palace /path/to/palace sue review \
   --drawer REQUIREMENT_DRAWER_ID --drawer CONTEXT_DRAWER_ID \
   --decision "Does this interpretation preserve the stated exceptions?"
-castle --palace /path/to/palace sue status RUN_ID
+prosaic-castle --palace /path/to/palace sue status RUN_ID
 ```
 
 The default transport is separately provisioned local Ollama, using
@@ -47,13 +47,13 @@ See `docs/brain-loop.md` and `docs/sue-scope.md` for the standalone contracts.
 | Harness | Accepted state, bounded progression, validation retries, receipts, interruption and resume |
 | Prosaic Core | Canonical reviewer prose, packages, rendering and configuration |
 
-Use the existing pure reducer in `cognitive_castle/brain_engine.py` as the
+Use the existing pure reducer in `prosaic_castle/brain_engine.py` as the
 starting point. It already exposes incremental state/question/schema/advance
 operations over the pinned vendored engine, with cross-lens equivalence tests.
 The older optional review plan predates this upstream reducer; qualify and reuse
 it rather than implementing another interpretation of the policy.
 
-Do not wrap a whole `castle sue review` subprocess as one Runtime attempt. That
+Do not wrap a whole `prosaic-castle sue review` subprocess as one Runtime attempt. That
 would leave model dispatch, retries and run state in Castle while Harness also
 tries to own them. A full dialogue can involve many model calls. Instead:
 

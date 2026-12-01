@@ -11,9 +11,10 @@ Use the matching unpublished bundle identified by
 smoke instructions in [Prosaic Castle](../../PROSAIC_CASTLE.md). The manifest
 identifies artifacts; it does not grant source access or establish pilot quality.
 The [download walkthrough](get-bundle.md) obtains that exact bundle from GitHub.
-Do not substitute same-version wheels from historical bundles. Worker and host
-use separate environments; never coinstall `cognitive-castle` with
-`prosaic-castle`. This pilot does not publish packages to PyPI.
+Use the exact manifest hashes. Worker and host use separate environments.
+This worker predates the namespace migration and needs an environment free of
+the original `cognitive-castle` distribution. The current fork uses different
+commands documented in the [migration guide](../../PROSAIC_CASTLE.md#install-and-run).
 
 ## Prepare private inputs
 
@@ -55,8 +56,8 @@ its effect on recall. Do not add capture hooks or automatic collection.
    copy of the populated palace, config and prepared index for this pilot.
    Record their file identities after preparation, plus the worker fingerprint.
 
-Use explicit operator preparation on that private pilot palace, not a live
-working store. Replace the paths and namespace first:
+Prepare the private pilot palace with the `castle` command from the pinned
+worker. Replace the paths and namespace first:
 
 ```sh
 .venv-castle-worker/bin/castle provider prepare \

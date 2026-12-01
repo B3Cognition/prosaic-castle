@@ -1,8 +1,8 @@
 import io
 import json
 
-from cognitive_castle.memory_types import ProviderHealth
-from cognitive_castle.provider_worker import serve
+from prosaic_castle.memory_types import ProviderHealth
+from prosaic_castle.provider_worker import serve
 
 
 class Service:
@@ -31,7 +31,7 @@ def test_worker_closed_errors_and_orderly_close():
 
 
 def test_oversized_input_is_read_boundedly_and_terminates():
-    from cognitive_castle.provider_protocol import MAX_FRAME_BYTES
+    from prosaic_castle.provider_protocol import MAX_FRAME_BYTES
 
     source, output = io.BytesIO(b"x" * (MAX_FRAME_BYTES * 2)), io.BytesIO()
     serve(Service(), source, output)

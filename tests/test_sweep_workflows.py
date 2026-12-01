@@ -5,7 +5,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from cognitive_castle import cli, sweeper
+from prosaic_castle import cli, sweeper
 
 
 def test_directory_sweep_continues_after_one_file_fails(tmp_path, monkeypatch, capsys):

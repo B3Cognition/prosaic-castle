@@ -411,7 +411,7 @@ class PalaceDataGenerator:
         """
         n_drawers = n_drawers or self.cfg["drawers"]
         os.makedirs(palace_path, exist_ok=True)
-        from cognitive_castle.palace import get_collection
+        from prosaic_castle.palace import get_collection
 
         col = get_collection(palace_path, collection_name="castle_drawers", create=True)
         client = col  # kept for API compat — callers that do client, col, needles = ...

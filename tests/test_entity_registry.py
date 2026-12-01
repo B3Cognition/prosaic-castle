@@ -1,8 +1,8 @@
-"""Tests for cognitive_castle.entity_registry."""
+"""Tests for prosaic_castle.entity_registry."""
 
 from unittest.mock import patch
 
-from cognitive_castle.entity_registry import (
+from prosaic_castle.entity_registry import (
     COMMON_ENGLISH_WORDS,
     PERSON_CONTEXT_PATTERNS,
     EntityRegistry,
@@ -230,7 +230,7 @@ def test_research_local_only_by_default(tmp_path):
     registry.seed(mode="personal", people=[], projects=[])
 
     with patch(
-        "cognitive_castle.entity_registry._wikipedia_lookup",
+        "prosaic_castle.entity_registry._wikipedia_lookup",
         side_effect=AssertionError("network call should not happen"),
     ):
         result = registry.research("Saoirse")
@@ -247,7 +247,7 @@ def test_research_with_allow_network(tmp_path):
     registry.seed(mode="personal", people=[], projects=[])
 
     with patch(
-        "cognitive_castle.entity_registry._wikipedia_lookup",
+        "prosaic_castle.entity_registry._wikipedia_lookup",
         return_value=dict(_MOCK_SAOIRSE_PERSON),
     ):
         result = registry.research("Saoirse", auto_confirm=True, allow_network=True)
@@ -260,7 +260,7 @@ def test_research_caches_result(tmp_path):
     registry.seed(mode="personal", people=[], projects=[])
 
     with patch(
-        "cognitive_castle.entity_registry._wikipedia_lookup",
+        "prosaic_castle.entity_registry._wikipedia_lookup",
         return_value=dict(_MOCK_SAOIRSE_PERSON),
     ):
         result = registry.research("Saoirse", auto_confirm=True, allow_network=True)
@@ -268,7 +268,7 @@ def test_research_caches_result(tmp_path):
 
     # Second call should use cache, not call Wikipedia again
     with patch(
-        "cognitive_castle.entity_registry._wikipedia_lookup",
+        "prosaic_castle.entity_registry._wikipedia_lookup",
         side_effect=AssertionError("should not be called"),
     ):
         cached = registry.research("Saoirse")
@@ -289,7 +289,7 @@ def test_confirm_research_adds_to_people(tmp_path):
     registry.seed(mode="personal", people=[], projects=[])
 
     with patch(
-        "cognitive_castle.entity_registry._wikipedia_lookup",
+        "prosaic_castle.entity_registry._wikipedia_lookup",
         return_value=dict(_MOCK_SAOIRSE_PERSON),
     ):
         registry.research("Saoirse", auto_confirm=False, allow_network=True)
@@ -311,7 +311,7 @@ def test_wikipedia_404_returns_unknown(tmp_path):
         "wiki_title": None,
         "note": "not found in Wikipedia",
     }
-    with patch("cognitive_castle.entity_registry._wikipedia_lookup", return_value=mock_result):
+    with patch("prosaic_castle.entity_registry._wikipedia_lookup", return_value=mock_result):
         result = registry.research("Zzxqy", auto_confirm=False, allow_network=True)
 
     assert result["inferred_type"] == "unknown"

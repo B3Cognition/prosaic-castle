@@ -14,7 +14,7 @@ import pytest
 
 # Path to the live castle-boost.soar rule file used by integration tests.
 _RULES = str(
-    pathlib.Path(__file__).parent.parent / "cognitive_castle" / "rules" / "castle-boost.soar"
+    pathlib.Path(__file__).parent.parent / "prosaic_castle" / "rules" / "castle-boost.soar"
 )
 
 _SML_AVAILABLE = False
@@ -32,7 +32,7 @@ _requires_sml = pytest.mark.skipif(not _SML_AVAILABLE, reason="Soar 9.6+ SML not
 def reset_soar_state():
     """Clear singleton kernel + agent cache between tests so they don't share state."""
     yield
-    from cognitive_castle import soar_bridge
+    from prosaic_castle import soar_bridge
 
     soar_bridge._reset_for_test()
 
@@ -53,7 +53,7 @@ def test_apply_soar_boosts_no_op_when_sml_unavailable(monkeypatch, capsys):
     neutral audit fields (soar_boost=1.0, soar_tags=[], score_pre_soar=score)
     so downstream callers can always rely on the fields being present.
     Also emit the stderr warning exactly once."""
-    from cognitive_castle import soar_bridge
+    from prosaic_castle import soar_bridge
 
     monkeypatch.setattr(soar_bridge, "_load_sml", lambda: None)
     soar_bridge._WARNED.clear()
@@ -103,7 +103,7 @@ def _write_empty_rules(path):
 @_requires_sml
 def test_apply_soar_boosts_loads_rules_and_runs_decision_cycle(tmp_path):
     """Smoke: SOAR kernel + agent + rule file load + decision cycle completes."""
-    from cognitive_castle import soar_bridge
+    from prosaic_castle import soar_bridge
 
     rules = tmp_path / "rules.soar"
     _write_minimal_rules(rules)
@@ -123,7 +123,7 @@ def test_apply_soar_boosts_loads_rules_and_runs_decision_cycle(tmp_path):
 @_requires_sml
 def test_apply_soar_boosts_returns_hits_unchanged_when_no_tags_fire(tmp_path):
     """Empty rule file → hits returned with soar_boost=1.0, soar_tags=[]."""
-    from cognitive_castle import soar_bridge
+    from prosaic_castle import soar_bridge
 
     rules = tmp_path / "empty.soar"
     _write_empty_rules(rules)
@@ -140,7 +140,7 @@ def test_apply_soar_boosts_returns_hits_unchanged_when_no_tags_fire(tmp_path):
 @_requires_sml
 def test_apply_soar_boosts_multiplies_score_for_recency_tag(tmp_path):
     """A hit with recently-accessed=true → recency-boost tag → score × 1.25."""
-    from cognitive_castle import soar_bridge
+    from prosaic_castle import soar_bridge
 
     rules = tmp_path / "rules.soar"
     _write_minimal_rules(rules)
@@ -158,7 +158,7 @@ def test_apply_soar_boosts_multiplies_score_for_recency_tag(tmp_path):
 @_requires_sml
 def test_apply_soar_boosts_compounds_multiple_tags(tmp_path, monkeypatch):
     """A hit matching both rules → both tags fire → multipliers compound (1.25 × 1.15 = 1.4375)."""
-    from cognitive_castle import soar_bridge
+    from prosaic_castle import soar_bridge
 
     monkeypatch.setenv("CASTLE_PROJECT", "demo-project")
     rules = tmp_path / "rules.soar"
@@ -176,7 +176,7 @@ def test_apply_soar_boosts_compounds_multiple_tags(tmp_path, monkeypatch):
 @_requires_sml
 def test_apply_soar_boosts_clamps_to_range(tmp_path, monkeypatch):
     """Compounded multipliers > 10.0 → clamped to 10.0 upper bound."""
-    from cognitive_castle import soar_bridge
+    from prosaic_castle import soar_bridge
 
     # Inject extreme multipliers to test the clamp
     monkeypatch.setitem(soar_bridge.BOOST_MULTIPLIERS, "recency-boost", 100.0)
@@ -197,7 +197,7 @@ def test_apply_soar_boosts_clamps_to_range(tmp_path, monkeypatch):
 @_requires_sml
 def test_apply_soar_boosts_truncates_to_50_hits(tmp_path, capsys):
     """Input of 60 hits → WM populated with first 50; remaining 10 returned unboosted + stderr warning."""
-    from cognitive_castle import soar_bridge
+    from prosaic_castle import soar_bridge
 
     soar_bridge._WARNED.clear()
     rules = tmp_path / "rules.soar"
@@ -220,7 +220,7 @@ def test_apply_soar_boosts_truncates_to_50_hits(tmp_path, capsys):
 @_requires_sml
 def test_apply_soar_boosts_clears_wm_between_calls(tmp_path):
     """Two sequential calls don't leak boost-tags from the first call into the second."""
-    from cognitive_castle import soar_bridge
+    from prosaic_castle import soar_bridge
 
     rules = tmp_path / "rules.soar"
     _write_minimal_rules(rules)
@@ -244,7 +244,7 @@ def test_apply_soar_boosts_clears_wm_between_calls(tmp_path):
 @_requires_sml
 def test_apply_soar_boosts_unknown_tag_ignored_with_warning(tmp_path, capsys):
     """A rule that emits an unrecognized boost-tag → tag ignored, stderr warning once."""
-    from cognitive_castle import soar_bridge
+    from prosaic_castle import soar_bridge
 
     soar_bridge._WARNED.clear()
     rules = tmp_path / "rules.soar"
@@ -268,7 +268,7 @@ sp {castle-boost*custom-tag
 def test_apply_soar_to_reranked_tuple_parity(monkeypatch, tmp_path):
     """_apply_soar_to_reranked on tuples produces same boost decisions as
     apply_soar_boosts on the equivalent dict hits."""
-    from cognitive_castle import soar_bridge
+    from prosaic_castle import soar_bridge
 
     # Build paired inputs: same data in both shapes
     rows = [
@@ -304,7 +304,7 @@ def test_apply_soar_to_reranked_tuple_parity(monkeypatch, tmp_path):
 
 def test_apply_soar_to_reranked_missing_engine_preserves_tuples(tmp_path, monkeypatch):
     """An unavailable optional engine preserves the authoritative incoming order."""
-    from cognitive_castle import soar_bridge
+    from prosaic_castle import soar_bridge
 
     monkeypatch.setattr(soar_bridge, "_load_sml", lambda: None)
 
@@ -327,7 +327,7 @@ def test_extract_filed_at_parses_metadata_json():
     hoisted column). SOAR's recency rules need it at top-level created_at.
     """
     import json as _json
-    from cognitive_castle import soar_bridge
+    from prosaic_castle import soar_bridge
 
     row = {"metadata_json": _json.dumps({"filed_at": "2026-05-14T07:21:34"})}
     assert soar_bridge._extract_filed_at(row) == "2026-05-14T07:21:34"
@@ -350,7 +350,7 @@ def test_apply_soar_to_reranked_promotes_filed_at_for_recency(tmp_path):
     coming from get_by_ids).
     """
     import json as _json
-    from cognitive_castle import soar_bridge
+    from prosaic_castle import soar_bridge
 
     rules = tmp_path / "rules.soar"
     _write_minimal_rules(rules)
@@ -385,10 +385,10 @@ def test_entity_match_boost_applied_when_flag_true(tmp_path):
     fire the rule; on test environments without SML, the boost-tag never appears.
     """
     import pathlib
-    from cognitive_castle import soar_bridge
+    from prosaic_castle import soar_bridge
 
     _RULES = str(
-        pathlib.Path(__file__).parent.parent / "cognitive_castle" / "rules" / "castle-boost.soar"
+        pathlib.Path(__file__).parent.parent / "prosaic_castle" / "rules" / "castle-boost.soar"
     )
 
     hits = [
@@ -418,10 +418,10 @@ def test_entity_match_boost_applied_when_flag_true(tmp_path):
 def test_entity_match_boost_not_applied_when_flag_false(tmp_path):
     """A hit with entity_match=False does NOT fire the entity-match rule."""
     import pathlib
-    from cognitive_castle import soar_bridge
+    from prosaic_castle import soar_bridge
 
     _RULES_local = str(
-        pathlib.Path(__file__).parent.parent / "cognitive_castle" / "rules" / "castle-boost.soar"
+        pathlib.Path(__file__).parent.parent / "prosaic_castle" / "rules" / "castle-boost.soar"
     )
 
     hits = [
@@ -450,7 +450,7 @@ def test_type_match_boost_applied_when_types_match(tmp_path):
     Requires SML-available env to exercise the rule; assertions are skipped
     on environments without SML (same pattern as other soar_bridge tests).
     """
-    from cognitive_castle import soar_bridge
+    from prosaic_castle import soar_bridge
 
     hits = [
         {
@@ -478,7 +478,7 @@ def test_type_match_boost_applied_when_types_match(tmp_path):
 
 def test_type_match_boost_not_applied_when_types_differ(tmp_path):
     """Query classifies to 'decision', drawer room='preference' → rule does not fire."""
-    from cognitive_castle import soar_bridge
+    from prosaic_castle import soar_bridge
 
     hits = [
         {
@@ -509,7 +509,7 @@ def test_normalize_room_to_memory_type_handles_plurals():
     The aliasing layer normalizes plurals so type-match fires regardless of
     which miner produced the drawer.
     """
-    from cognitive_castle import soar_bridge
+    from prosaic_castle import soar_bridge
 
     # Plurals from convo_miner
     assert soar_bridge._normalize_room_to_memory_type("decisions") == "decision"
@@ -542,7 +542,7 @@ def test_type_match_fires_on_plural_room_from_convo_miner(tmp_path):
     TOPIC_KEYWORDS plural scheme. Without aliasing, type-match never fired
     on real convo-mined palaces.
     """
-    from cognitive_castle import soar_bridge
+    from prosaic_castle import soar_bridge
 
     hits = [
         {

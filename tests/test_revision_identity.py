@@ -5,9 +5,9 @@ from types import SimpleNamespace
 import lancedb
 import pytest
 
-from cognitive_castle import convo_miner, miner
-from cognitive_castle.backends.lancedb_backend import LanceCollection, _build_schema
-from cognitive_castle.prune_revisions import plan_table
+from prosaic_castle import convo_miner, miner
+from prosaic_castle.backends.lancedb_backend import LanceCollection, _build_schema
+from prosaic_castle.prune_revisions import plan_table
 
 
 @pytest.fixture
@@ -16,13 +16,13 @@ def revision_store(tmp_path, monkeypatch):
     db = lancedb.connect(str(tmp_path / "db"))
     col = LanceCollection(db.create_table("drawers", schema=_build_schema(cfg)), cfg)
     monkeypatch.setattr(
-        "cognitive_castle.embedding.embed_texts",
+        "prosaic_castle.embedding.embed_texts",
         lambda texts, **kw: [[1.0, 0.0, 0.0, 0.0] for _ in texts],
     )
     monkeypatch.setattr(miner, "compute_novelty", lambda *a, **kw: None)
     monkeypatch.setattr(miner, "_extract_entities_for_metadata", lambda text: "")
     monkeypatch.setattr(convo_miner, "get_collection", lambda *a, **kw: col)
-    monkeypatch.setattr("cognitive_castle.kg_enricher.enrich_palace", lambda *a, **kw: {})
+    monkeypatch.setattr("prosaic_castle.kg_enricher.enrich_palace", lambda *a, **kw: {})
     return col
 
 

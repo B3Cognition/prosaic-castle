@@ -3,7 +3,7 @@ import time
 
 import pytest
 
-from cognitive_castle import palace
+from prosaic_castle import palace
 
 
 def test_aged_held_lock_is_never_unlinked(tmp_path, monkeypatch):

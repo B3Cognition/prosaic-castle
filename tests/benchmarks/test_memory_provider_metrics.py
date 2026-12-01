@@ -47,7 +47,7 @@ module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 attempts = module._forbid_network_and_optional_engines()
 try:
-    from cognitive_castle import soar_bridge
+    from prosaic_castle import soar_bridge
 except ImportError:
     assert attempts["optional_import"]
 else:

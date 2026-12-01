@@ -1,15 +1,15 @@
-"""Tests for cognitive_castle.repair — generic helpers."""
+"""Tests for prosaic_castle.repair — generic helpers."""
 
 import os
 from unittest.mock import MagicMock, patch
 
-from cognitive_castle import repair
+from prosaic_castle import repair
 
 
 # ── _get_palace_path ──────────────────────────────────────────────────
 
 
-@patch("cognitive_castle.repair.CognitiveCastleConfig", create=True)
+@patch("prosaic_castle.repair.CognitiveCastleConfig", create=True)
 def test_get_palace_path_from_config(mock_config_cls):
     mock_config_cls.return_value.palace_path = "/configured/palace"
     with patch.dict("sys.modules", {}):
@@ -19,7 +19,7 @@ def test_get_palace_path_from_config(mock_config_cls):
 
 
 def test_get_palace_path_fallback():
-    with patch("cognitive_castle.repair._get_palace_path") as mock_get:
+    with patch("prosaic_castle.repair._get_palace_path") as mock_get:
         mock_get.return_value = os.path.join(os.path.expanduser("~"), ".mempalace", "palace")
         result = mock_get()
         assert ".mempalace" in result

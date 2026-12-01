@@ -1,9 +1,9 @@
-"""Extra tests for cognitive_castle.config to cover remaining gaps."""
+"""Extra tests for prosaic_castle.config to cover remaining gaps."""
 
 import json
 import os
 
-from cognitive_castle.config import CognitiveCastleConfig
+from prosaic_castle.config import CognitiveCastleConfig
 
 
 def test_config_bad_json(tmp_path):

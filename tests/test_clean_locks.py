@@ -1,7 +1,7 @@
 import os
 import time
 import tempfile
-from cognitive_castle.palace import clean_stale_locks
+from prosaic_castle.palace import clean_stale_locks
 
 
 def test_removes_stale_lock():

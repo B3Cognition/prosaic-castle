@@ -4,7 +4,7 @@ import json
 import os
 import sys
 import pytest
-from cognitive_castle.brain_api import BrainAPI
+from prosaic_castle.brain_api import BrainAPI
 
 
 requires_macos_runtime = pytest.mark.skipif(
@@ -135,7 +135,7 @@ def test_wire_control_unicode_bound(tmp_path, monkeypatch):
 
 @requires_posix_private_storage
 def test_operator_registry_private_bounded_and_symlink(tmp_path):
-    from cognitive_castle.brain_api import _root_registry
+    from prosaic_castle.brain_api import _root_registry
 
     root = tmp_path / "original"
     root.mkdir()
@@ -154,8 +154,8 @@ def test_operator_registry_private_bounded_and_symlink(tmp_path):
 @requires_posix_private_storage
 def test_operator_ingest_rejects_escape_before_worker(tmp_path, monkeypatch, capsys):
     from argparse import Namespace
-    from cognitive_castle.brain_api import _root_registry, cmd_memory
-    from cognitive_castle import memory_runtime
+    from prosaic_castle.brain_api import _root_registry, cmd_memory
+    from prosaic_castle import memory_runtime
 
     root = tmp_path / "original"
     root.mkdir()
@@ -177,7 +177,7 @@ def test_operator_ingest_rejects_escape_before_worker(tmp_path, monkeypatch, cap
 
 def test_memory_transport_registry_strict_schema_and_cli_alias():
     import argparse
-    from cognitive_castle.brain_api import configure_memory_parser, tool_registry
+    from prosaic_castle.brain_api import configure_memory_parser, tool_registry
 
     registry = tool_registry(lambda: None)
     for name in ("castle_memory_remember", "castle_memory_read", "castle_memory_status"):
@@ -193,7 +193,7 @@ def test_memory_transport_registry_strict_schema_and_cli_alias():
 
 @requires_macos_runtime
 def test_policy_revocation_during_runtime_read_suppresses_text(tmp_path, monkeypatch):
-    from cognitive_castle import memory_runtime
+    from prosaic_castle import memory_runtime
 
     api = admitted(tmp_path, monkeypatch)
     original = memory_runtime.run_memory
@@ -214,9 +214,9 @@ def test_policy_revocation_during_runtime_read_suppresses_text(tmp_path, monkeyp
 
 @requires_macos_runtime
 def test_memory_mcp_real_transport(tmp_path, monkeypatch):
-    from cognitive_castle import mcp_server
-    from cognitive_castle.brain_api import tool_registry
-    from cognitive_castle.bounded_json import encode_response
+    from prosaic_castle import mcp_server
+    from prosaic_castle.brain_api import tool_registry
+    from prosaic_castle.bounded_json import encode_response
 
     api = admitted(tmp_path, monkeypatch)
     monkeypatch.setattr(mcp_server, "TOOLS", tool_registry(lambda: api))
@@ -250,7 +250,7 @@ def test_memory_mcp_real_transport(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("configured", [True, False])
 def test_capabilities_select_reader_without_storage(tmp_path, monkeypatch, configured):
-    from cognitive_castle import brain_sources
+    from prosaic_castle import brain_sources
 
     if configured:
         monkeypatch.setenv("CASTLE_BRAIN_HOST", "codex")
@@ -277,8 +277,8 @@ def test_capabilities_select_reader_without_storage(tmp_path, monkeypatch, confi
 @requires_posix_private_storage
 def test_operator_ingest_passes_expanded_validated_path(tmp_path, monkeypatch, capsys):
     from argparse import Namespace
-    from cognitive_castle import memory_runtime
-    from cognitive_castle.brain_api import _root_registry, cmd_memory
+    from prosaic_castle import memory_runtime
+    from prosaic_castle.brain_api import _root_registry, cmd_memory
 
     root = tmp_path / "original"
     root.mkdir()
@@ -307,7 +307,7 @@ def test_operator_ingest_passes_expanded_validated_path(tmp_path, monkeypatch, c
 @requires_posix_private_storage
 def test_unsupported_runtime_fails_closed_without_sidecar(tmp_path, monkeypatch):
     from types import SimpleNamespace
-    from cognitive_castle import memory_runtime
+    from prosaic_castle import memory_runtime
 
     api = admitted(tmp_path, monkeypatch)
     monkeypatch.setattr(memory_runtime, "sys", SimpleNamespace(platform="unsupported"))
@@ -331,10 +331,10 @@ def test_configured_capabilities_report_unsupported_platform(tmp_path, monkeypat
 
 @requires_posix_private_storage
 def test_status_observation_pages_through_real_mcp_envelope(tmp_path, monkeypatch):
-    from cognitive_castle import mcp_server, memory_runtime
-    from cognitive_castle.brain_api import tool_registry
-    from cognitive_castle.bounded_json import encode_response
-    from cognitive_castle.fast_memory import MemoryStore
+    from prosaic_castle import mcp_server, memory_runtime
+    from prosaic_castle.brain_api import tool_registry
+    from prosaic_castle.bounded_json import encode_response
+    from prosaic_castle.fast_memory import MemoryStore
 
     api = admitted(tmp_path, monkeypatch)
     store = MemoryStore(tmp_path / ".memory")

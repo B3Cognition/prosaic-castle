@@ -1,4 +1,4 @@
-"""Tests for cognitive_castle.kg_enricher (KG enrichment stage of mine())."""
+"""Tests for prosaic_castle.kg_enricher (KG enrichment stage of mine())."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ def _mock_cfg(
     ``spec_set`` ties the mock to the real config: reading or setting a name
     CognitiveCastleConfig does not have fails here instead of only in a real
     mine (it once read ``cfg.languages`` and every KG enrichment failed)."""
-    from cognitive_castle.config import CognitiveCastleConfig
+    from prosaic_castle.config import CognitiveCastleConfig
 
     cfg = MagicMock(spec_set=CognitiveCastleConfig)
     cfg.entity_promote_threshold = threshold
@@ -71,10 +71,10 @@ class StreamingCollection(FakeCollection):
 
 def test_enrich_palace_returns_zeros_on_empty_palace(tmp_path, monkeypatch):
     """Empty palace → no work, returns {0, 0, 0, elapsed}."""
-    import cognitive_castle.kg_enricher as kg_enricher
+    import prosaic_castle.kg_enricher as kg_enricher
 
     monkeypatch.setattr(
-        "cognitive_castle.palace.get_collection",
+        "prosaic_castle.palace.get_collection",
         lambda *a, **kw: FakeCollection(rows=[]),
     )
 
@@ -89,7 +89,7 @@ def test_enrich_palace_returns_zeros_on_empty_palace(tmp_path, monkeypatch):
 def test_walk_corpus_builds_mention_map_and_freq(tmp_path):
     """Stage A: for each drawer, extract candidates → populate mention_map
     and freq_by_name with corpus-wide counts."""
-    import cognitive_castle.kg_enricher as kg_enricher
+    import prosaic_castle.kg_enricher as kg_enricher
 
     rows = [
         {
@@ -123,7 +123,7 @@ def test_walk_corpus_builds_mention_map_and_freq(tmp_path):
 
 def test_walk_corpus_empty_work_ids(tmp_path):
     """Empty work_ids → empty mention_map and freq_by_name."""
-    import cognitive_castle.kg_enricher as kg_enricher
+    import prosaic_castle.kg_enricher as kg_enricher
 
     col = FakeCollection(rows=[])
     cfg = _mock_cfg()
@@ -135,7 +135,7 @@ def test_walk_corpus_empty_work_ids(tmp_path):
 
 def test_walk_corpus_batches_at_1000(monkeypatch, tmp_path):
     """Stage A batches get_by_ids calls at 1000 per the spec."""
-    import cognitive_castle.kg_enricher as kg_enricher
+    import prosaic_castle.kg_enricher as kg_enricher
 
     rows = [
         {"id": f"d{i}", "text": "no entities here", "wing": "p", "room": "r", "source_file": "f"}
@@ -161,8 +161,8 @@ def test_walk_corpus_batches_at_1000(monkeypatch, tmp_path):
 def test_select_work_ids_excludes_adapter_done_drawers(tmp_path):
     """Drawers with this adapter's triples are excluded from work_ids;
     drawers with a DIFFERENT adapter's triples are still included."""
-    import cognitive_castle.kg_enricher as kg_enricher
-    from cognitive_castle.knowledge_graph import KnowledgeGraph
+    import prosaic_castle.kg_enricher as kg_enricher
+    from prosaic_castle.knowledge_graph import KnowledgeGraph
 
     kg_path = tmp_path / "knowledge_graph.sqlite3"
     kg = KnowledgeGraph(db_path=str(kg_path))
@@ -193,7 +193,7 @@ def test_select_work_ids_excludes_adapter_done_drawers(tmp_path):
 def test_enrich_palace_happy_path_walks_drawers(tmp_path, monkeypatch):
     """End-to-end through _walk_corpus when work_ids is non-empty.
     Stage B + Stage C are not implemented in Task 4 — promoted/written stay 0."""
-    import cognitive_castle.kg_enricher as kg_enricher
+    import prosaic_castle.kg_enricher as kg_enricher
 
     rows = [
         {
@@ -212,7 +212,7 @@ def test_enrich_palace_happy_path_walks_drawers(tmp_path, monkeypatch):
         },
     ]
     monkeypatch.setattr(
-        "cognitive_castle.palace.get_collection",
+        "prosaic_castle.palace.get_collection",
         lambda *a, **kw: FakeCollection(rows=rows),
     )
 
@@ -232,7 +232,7 @@ def test_enrich_palace_happy_path_walks_drawers(tmp_path, monkeypatch):
 def test_query_done_ids_returns_empty_on_corrupt_kg(tmp_path):
     """SQLite read errors degrade gracefully — _query_done_ids returns
     set() instead of raising."""
-    import cognitive_castle.kg_enricher as kg_enricher
+    import prosaic_castle.kg_enricher as kg_enricher
 
     # Write garbage bytes that aren't a valid SQLite file
     bad_kg = tmp_path / "knowledge_graph.sqlite3"
@@ -248,14 +248,14 @@ def test_query_done_ids_returns_empty_on_corrupt_kg(tmp_path):
 def test_classify_promotes_above_threshold(tmp_path, monkeypatch):
     """Stage B: a candidate with classifier confidence >= threshold and
     type in {person, project} gets added to the registry."""
-    import cognitive_castle.kg_enricher as kg_enricher
-    from cognitive_castle.entity_registry import EntityRegistry
+    import prosaic_castle.kg_enricher as kg_enricher
+    from prosaic_castle.entity_registry import EntityRegistry
 
     registry = EntityRegistry(EntityRegistry._empty(), tmp_path / "reg.json")
 
     # Stub classifier to return a clean "person, 0.9" verdict for "Riley"
     monkeypatch.setattr(
-        "cognitive_castle.entity_detector.score_entity",
+        "prosaic_castle.entity_detector.score_entity",
         lambda *a, **kw: {
             "person_score": 10,
             "project_score": 0,
@@ -284,14 +284,14 @@ def test_classify_promotes_above_threshold(tmp_path, monkeypatch):
 def test_classify_skips_unknown_uncertain(tmp_path, monkeypatch):
     """Below-threshold or 'uncertain' classifications drop the entry from
     mention_map (no triples will be written for them)."""
-    import cognitive_castle.kg_enricher as kg_enricher
-    from cognitive_castle.entity_registry import EntityRegistry
+    import prosaic_castle.kg_enricher as kg_enricher
+    from prosaic_castle.entity_registry import EntityRegistry
 
     registry = EntityRegistry(EntityRegistry._empty(), tmp_path / "reg.json")
 
     # Zero scores → classify_entity returns "uncertain"
     monkeypatch.setattr(
-        "cognitive_castle.entity_detector.score_entity",
+        "prosaic_castle.entity_detector.score_entity",
         lambda *a, **kw: {
             "person_score": 0,
             "project_score": 0,
@@ -319,8 +319,8 @@ def test_classify_skips_unknown_uncertain(tmp_path, monkeypatch):
 def test_classify_skips_already_registered(tmp_path, monkeypatch):
     """Pre-registered entities (lookup type != 'unknown') skip scoring
     entirely; they stay in mention_map untouched."""
-    import cognitive_castle.kg_enricher as kg_enricher
-    from cognitive_castle.entity_registry import EntityRegistry
+    import prosaic_castle.kg_enricher as kg_enricher
+    from prosaic_castle.entity_registry import EntityRegistry
 
     registry = EntityRegistry(EntityRegistry._empty(), tmp_path / "reg.json")
     registry._data["people"]["Riley"] = {
@@ -336,7 +336,7 @@ def test_classify_skips_already_registered(tmp_path, monkeypatch):
         raise AssertionError("score_entity called for known entity")
 
     monkeypatch.setattr(
-        "cognitive_castle.entity_detector.score_entity",
+        "prosaic_castle.entity_detector.score_entity",
         _should_not_be_called,
     )
 
@@ -361,14 +361,14 @@ def test_unknown_type_means_not_registered(tmp_path, monkeypatch):
     """Regression: lookup() returns {'type': 'unknown'} for missing entries.
     The check must compare against 'unknown' explicitly, not use truthiness
     (the truthy-check would skip every entry)."""
-    import cognitive_castle.kg_enricher as kg_enricher
-    from cognitive_castle.entity_registry import EntityRegistry
+    import prosaic_castle.kg_enricher as kg_enricher
+    from prosaic_castle.entity_registry import EntityRegistry
 
     registry = EntityRegistry(EntityRegistry._empty(), tmp_path / "reg.json")
 
     # Stub classifier to promote
     monkeypatch.setattr(
-        "cognitive_castle.entity_detector.score_entity",
+        "prosaic_castle.entity_detector.score_entity",
         lambda *a, **kw: {
             "person_score": 12,
             "project_score": 0,
@@ -396,7 +396,7 @@ def test_unknown_type_means_not_registered(tmp_path, monkeypatch):
 
 def test_build_text_cache_respects_batch_size(monkeypatch):
     """_build_text_cache batches col.get_by_ids calls at entity_fetch_batch_size."""
-    import cognitive_castle.kg_enricher as kg_enricher
+    import prosaic_castle.kg_enricher as kg_enricher
 
     rows = [
         {"id": f"d{i}", "text": f"text {i}", "wing": "p", "room": "r", "source_file": "f"}
@@ -426,7 +426,7 @@ def test_build_text_cache_respects_batch_size(monkeypatch):
 
 def test_build_text_cache_empty():
     """Empty drawer_ids → empty dict, no fetch calls."""
-    import cognitive_castle.kg_enricher as kg_enricher
+    import prosaic_castle.kg_enricher as kg_enricher
 
     col = FakeCollection(rows=[])
     text_by_id = kg_enricher._build_text_cache(col, drawer_ids=set(), cfg=_mock_cfg())
@@ -439,9 +439,9 @@ def test_build_text_cache_empty():
 def test_write_triples_writes_one_per_entity_drawer_pair(tmp_path):
     """For each (name, drawer_id) in mention_map, one triple is written
     with adapter_name='entity-mention-indexer'."""
-    import cognitive_castle.kg_enricher as kg_enricher
-    from cognitive_castle.entity_registry import EntityRegistry
-    from cognitive_castle.knowledge_graph import KnowledgeGraph
+    import prosaic_castle.kg_enricher as kg_enricher
+    from prosaic_castle.entity_registry import EntityRegistry
+    from prosaic_castle.knowledge_graph import KnowledgeGraph
 
     registry = EntityRegistry(EntityRegistry._empty(), tmp_path / "reg.json")
     registry._data["people"]["Riley"] = {
@@ -478,9 +478,9 @@ def test_write_triples_writes_one_per_entity_drawer_pair(tmp_path):
 def test_write_triples_skips_unknown_entries(tmp_path):
     """Safety net: if an entry in mention_map is somehow not in the
     registry (shouldn't happen but guard anyway), no triple is written."""
-    import cognitive_castle.kg_enricher as kg_enricher
-    from cognitive_castle.entity_registry import EntityRegistry
-    from cognitive_castle.knowledge_graph import KnowledgeGraph
+    import prosaic_castle.kg_enricher as kg_enricher
+    from prosaic_castle.entity_registry import EntityRegistry
+    from prosaic_castle.knowledge_graph import KnowledgeGraph
 
     registry = EntityRegistry(EntityRegistry._empty(), tmp_path / "reg.json")
     kg = KnowledgeGraph(db_path=str(tmp_path / "kg.sqlite3"))
@@ -496,9 +496,9 @@ def test_write_triples_idempotent_via_insert_or_ignore(tmp_path):
     even after two calls. (Note: _write_triples doesn't track whether each
     insert was a no-op — it returns the attempt count. Idempotency is
     verified at the DB row level.)"""
-    import cognitive_castle.kg_enricher as kg_enricher
-    from cognitive_castle.entity_registry import EntityRegistry
-    from cognitive_castle.knowledge_graph import KnowledgeGraph
+    import prosaic_castle.kg_enricher as kg_enricher
+    from prosaic_castle.entity_registry import EntityRegistry
+    from prosaic_castle.knowledge_graph import KnowledgeGraph
 
     registry = EntityRegistry(EntityRegistry._empty(), tmp_path / "reg.json")
     registry._data["projects"].append("bge-m3")
@@ -520,7 +520,7 @@ def test_write_triples_idempotent_via_insert_or_ignore(tmp_path):
 def test_enrich_palace_integration_end_to_end(tmp_path, monkeypatch):
     """Build a 3-drawer palace by hand, run enrich_palace, assert no crash
     and a coherent result dict."""
-    import cognitive_castle.kg_enricher as kg_enricher
+    import prosaic_castle.kg_enricher as kg_enricher
 
     rows = [
         {
@@ -549,7 +549,7 @@ def test_enrich_palace_integration_end_to_end(tmp_path, monkeypatch):
     ]
 
     monkeypatch.setattr(
-        "cognitive_castle.palace.get_collection",
+        "prosaic_castle.palace.get_collection",
         lambda *a, **kw: FakeCollection(rows=rows),
     )
 
@@ -569,7 +569,7 @@ def test_enrich_palace_integration_end_to_end(tmp_path, monkeypatch):
 
 def test_enrich_palace_idempotent_on_rerun(tmp_path, monkeypatch):
     """Second call after a complete run produces same KG state."""
-    import cognitive_castle.kg_enricher as kg_enricher
+    import prosaic_castle.kg_enricher as kg_enricher
 
     rows = [
         {
@@ -581,7 +581,7 @@ def test_enrich_palace_idempotent_on_rerun(tmp_path, monkeypatch):
         },
     ]
     monkeypatch.setattr(
-        "cognitive_castle.palace.get_collection",
+        "prosaic_castle.palace.get_collection",
         lambda *a, **kw: FakeCollection(rows=rows),
     )
 
@@ -611,7 +611,7 @@ def test_enrich_palace_idempotent_on_rerun(tmp_path, monkeypatch):
 
 def test_select_work_ids_caps_per_run(tmp_path):
     """A cap bounds one run to the first N pending drawers, in stable order."""
-    import cognitive_castle.kg_enricher as kg_enricher
+    import prosaic_castle.kg_enricher as kg_enricher
 
     kg_path = str(tmp_path / "knowledge_graph.sqlite3")
 
@@ -621,7 +621,7 @@ def test_select_work_ids_caps_per_run(tmp_path):
 
 
 def test_select_work_ids_zero_cap_means_unbounded(tmp_path):
-    import cognitive_castle.kg_enricher as kg_enricher
+    import prosaic_castle.kg_enricher as kg_enricher
 
     kg_path = str(tmp_path / "knowledge_graph.sqlite3")
 
@@ -634,7 +634,7 @@ def test_scanned_drawers_without_triples_are_not_rescanned(tmp_path):
     """A drawer that was walked but mentioned no entity gets no triple; the
     progress table must still remember it, or a capped run re-walks the same
     head of the backlog forever."""
-    import cognitive_castle.kg_enricher as kg_enricher
+    import prosaic_castle.kg_enricher as kg_enricher
 
     kg_path = str(tmp_path / "knowledge_graph.sqlite3")
     kg_enricher._mark_scanned(kg_path=kg_path, drawer_ids=["d1"])
@@ -647,14 +647,14 @@ def test_scanned_drawers_without_triples_are_not_rescanned(tmp_path):
 
 def test_enrich_palace_walks_backlog_in_capped_runs(tmp_path, monkeypatch):
     """Three plain drawers, cap 2: runs scan 2, then 1, then 0, reporting what is left."""
-    import cognitive_castle.kg_enricher as kg_enricher
+    import prosaic_castle.kg_enricher as kg_enricher
 
     rows = [
         {"id": f"d{i}", "text": "No entities in this text.", "wing": "p", "room": "r"}
         for i in range(1, 4)
     ]
     monkeypatch.setattr(
-        "cognitive_castle.palace.get_collection",
+        "prosaic_castle.palace.get_collection",
         lambda *a, **kw: FakeCollection(rows=rows),
     )
     palace_dir = tmp_path / ".castle" / "palace"
@@ -671,7 +671,7 @@ def test_enrich_palace_walks_backlog_in_capped_runs(tmp_path, monkeypatch):
 
 
 def test_is_disabled_reads_flag_and_env(monkeypatch):
-    import cognitive_castle.kg_enricher as kg_enricher
+    import prosaic_castle.kg_enricher as kg_enricher
 
     monkeypatch.delenv("CASTLE_SKIP_KG_ENRICH", raising=False)
     assert kg_enricher.is_disabled() is False
@@ -693,7 +693,7 @@ def _plain_rows(n):
 
 
 def test_walk_corpus_streams_once_and_keeps_only_work_ids():
-    import cognitive_castle.kg_enricher as kg_enricher
+    import prosaic_castle.kg_enricher as kg_enricher
 
     rows = _plain_rows(3) + [
         {
@@ -714,7 +714,7 @@ def test_walk_corpus_streams_once_and_keeps_only_work_ids():
 
 def test_walk_corpus_stops_streaming_once_every_wanted_drawer_was_seen():
     """A capped run over the oldest drawers must not read the whole palace."""
-    import cognitive_castle.kg_enricher as kg_enricher
+    import prosaic_castle.kg_enricher as kg_enricher
 
     col = StreamingCollection(_plain_rows(100))
     kg_enricher._walk_corpus(col, work_ids=["d0", "d1", "d2"], cfg=_mock_cfg())
@@ -723,7 +723,7 @@ def test_walk_corpus_stops_streaming_once_every_wanted_drawer_was_seen():
 
 
 def test_build_text_cache_streams_once():
-    import cognitive_castle.kg_enricher as kg_enricher
+    import prosaic_castle.kg_enricher as kg_enricher
 
     col = StreamingCollection(_plain_rows(5))
     text_by_id = kg_enricher._build_text_cache(col, drawer_ids={"d1", "d3"}, cfg=_mock_cfg())
@@ -733,7 +733,7 @@ def test_build_text_cache_streams_once():
 
 
 def test_collections_without_streaming_keep_the_batched_fetch():
-    import cognitive_castle.kg_enricher as kg_enricher
+    import prosaic_castle.kg_enricher as kg_enricher
 
     col = FakeCollection(_plain_rows(5))
     text_by_id = kg_enricher._build_text_cache(col, drawer_ids={"d1", "d3"}, cfg=_mock_cfg())
@@ -746,11 +746,11 @@ def test_interrupted_run_leaves_drawers_to_redo(tmp_path, monkeypatch):
     does not lose them."""
     import pytest
 
-    import cognitive_castle.kg_enricher as kg_enricher
+    import prosaic_castle.kg_enricher as kg_enricher
 
     rows = _plain_rows(2)
     monkeypatch.setattr(
-        "cognitive_castle.palace.get_collection",
+        "prosaic_castle.palace.get_collection",
         lambda *a, **kw: StreamingCollection(rows=rows),
     )
     palace_dir = tmp_path / ".castle" / "palace"
@@ -765,7 +765,7 @@ def test_interrupted_run_leaves_drawers_to_redo(tmp_path, monkeypatch):
 
     monkeypatch.undo()
     monkeypatch.setattr(
-        "cognitive_castle.palace.get_collection",
+        "prosaic_castle.palace.get_collection",
         lambda *a, **kw: StreamingCollection(rows=rows),
     )
     assert kg_enricher.enrich_palace(str(palace_dir), _mock_cfg())["drawers_scanned"] == 2
@@ -774,7 +774,7 @@ def test_interrupted_run_leaves_drawers_to_redo(tmp_path, monkeypatch):
 def test_enrich_palace_reads_the_configured_entity_languages(tmp_path, monkeypatch):
     """The config's field is ``entity_languages``; a mock that accepted any
     attribute hid a read of ``cfg.languages`` that failed every real run."""
-    import cognitive_castle.kg_enricher as kg_enricher
+    import prosaic_castle.kg_enricher as kg_enricher
 
     rows = [
         {
@@ -786,7 +786,7 @@ def test_enrich_palace_reads_the_configured_entity_languages(tmp_path, monkeypat
         }
     ]
     monkeypatch.setattr(
-        "cognitive_castle.palace.get_collection",
+        "prosaic_castle.palace.get_collection",
         lambda *a, **kw: StreamingCollection(rows=rows),
     )
     palace_dir = tmp_path / ".castle" / "palace"
@@ -801,13 +801,13 @@ def test_enrich_palace_reads_the_configured_entity_languages(tmp_path, monkeypat
 
 
 def _score(name, text):
-    from cognitive_castle import entity_detector
+    from prosaic_castle import entity_detector
 
     return entity_detector.score_entity(name, text, text.splitlines(), ("en",))
 
 
 def test_near_name_scores_like_the_full_text():
-    import cognitive_castle.kg_enricher as kg_enricher
+    import prosaic_castle.kg_enricher as kg_enricher
 
     filler = "lorem ipsum dolor sit amet " * 40
     text = "\n".join(
@@ -833,7 +833,7 @@ def test_near_name_scores_like_the_full_text():
 
 def test_near_name_does_not_invent_a_line_start():
     """``^Riley:`` is dialogue only at a real line start."""
-    import cognitive_castle.kg_enricher as kg_enricher
+    import prosaic_castle.kg_enricher as kg_enricher
 
     text = ("x" * 50 + " ") * 4 + "Riley: not a speaker\nRiley: a speaker"
     assert _score("Riley", kg_enricher._near_name("Riley", text)) == _score("Riley", text)
@@ -841,21 +841,21 @@ def test_near_name_does_not_invent_a_line_start():
 
 def test_near_name_does_not_bridge_distant_windows():
     """``Riley\\s+said`` must not match across two distant windows."""
-    import cognitive_castle.kg_enricher as kg_enricher
+    import prosaic_castle.kg_enricher as kg_enricher
 
     text = "Riley" + " word" * 200 + "\nsaid Riley"
     assert _score("Riley", kg_enricher._near_name("Riley", text)) == _score("Riley", text)
 
 
 def test_near_name_follows_a_long_whitespace_run():
-    import cognitive_castle.kg_enricher as kg_enricher
+    import prosaic_castle.kg_enricher as kg_enricher
 
     text = "hey" + " " * 300 + "Riley"
     assert _score("Riley", kg_enricher._near_name("Riley", text))["person_score"] > 0
 
 
 def test_huge_drawers_are_read_up_to_the_cap():
-    import cognitive_castle.kg_enricher as kg_enricher
+    import prosaic_castle.kg_enricher as kg_enricher
 
     huge = "Riley said hi. " * (kg_enricher.MAX_DRAWER_CHARS // 10)
     col = StreamingCollection(

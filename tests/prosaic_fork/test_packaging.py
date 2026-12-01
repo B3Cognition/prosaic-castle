@@ -1,6 +1,5 @@
 """Fork packaging contracts, separate from the preserved upstream identity tests."""
 
-import json
 import os
 from pathlib import Path
 import subprocess
@@ -27,10 +26,24 @@ def test_base_install_does_not_request_model_execution_dependencies():
     assert "spacy" in {Requirement(value).name for value in extras["legacy"]}
 
 
-def test_fork_metadata_exposes_an_independent_provider_command():
-    project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
+def test_fork_metadata_owns_independent_commands_and_entry_points():
+    metadata = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    project = metadata["project"]
     assert (project["name"], project["version"]) == ("prosaic-castle", "3.4.2")
-    assert project["scripts"]["prosaic-castle-provider"] == "prosaic_castle.provider_worker:main"
+    assert project["scripts"] == {
+        "prosaic-castle": "prosaic_castle.cli:main",
+        "prosaic-castle-mcp": "prosaic_castle.mcp_server:main",
+        "prosaic-castle-provider": "prosaic_castle.provider_worker:main",
+    }
+    assert project["entry-points"] == {
+        "prosaic_castle.backends": {
+            "lancedb": "prosaic_castle.backends.lancedb_backend:LanceDBBackend",
+        },
+        "prosaic_castle.sources": {},
+    }
+    assert metadata["tool"]["hatch"]["build"]["targets"]["wheel"]["packages"] == [
+        "prosaic_castle",
+    ]
 
 
 def test_public_provider_help_does_not_import_model_or_rule_engines():
@@ -51,7 +64,7 @@ main()
     assert "memory-fts-v1" in result.stdout
 
 
-def test_provider_rejects_a_coinstalled_upstream_distribution(tmp_path):
+def test_provider_help_accepts_a_coinstalled_upstream_distribution(tmp_path):
     metadata = tmp_path / "cognitive_castle-3.4.2.dist-info"
     metadata.mkdir()
     (metadata / "METADATA").write_text(
@@ -65,22 +78,5 @@ def test_provider_rejects_a_coinstalled_upstream_distribution(tmp_path):
         text=True,
         capture_output=True,
     )
-    assert result.returncode != 0
-    assert "cognitive-castle" in result.stderr
-    assert "separate virtual environment" in result.stderr
-    assert "usage:" not in result.stdout
-
-
-def test_fork_public_version_does_not_relabel_the_legacy_engine():
-    result = subprocess.run(
-        [
-            sys.executable,
-            "-c",
-            "import json, prosaic_castle, cognitive_castle; print(json.dumps([prosaic_castle.__version__, cognitive_castle.__version__]))",
-        ],
-        cwd=ROOT,
-        text=True,
-        capture_output=True,
-    )
     assert result.returncode == 0, result.stderr
-    assert json.loads(result.stdout) == ["3.4.2", "3.4.2"]
+    assert "memory-fts-v1" in result.stdout

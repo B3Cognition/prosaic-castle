@@ -14,7 +14,7 @@ MAC = pytest.mark.skipif(sys.platform != "darwin", reason="macOS supervision onl
 
 
 def runtime():
-    return importlib.import_module("cognitive_castle.memory_runtime")
+    return importlib.import_module("prosaic_castle.memory_runtime")
 
 
 def parent(script, *args):
@@ -108,7 +108,7 @@ def test_admission_is_per_user():
 @MAC
 def test_exact_store_survives_worker_invocations(tmp_path):
     result = parent(
-        "from pathlib import Path;from cognitive_castle.memory_runtime import run_memory as run;"
+        "from pathlib import Path;from prosaic_castle.memory_runtime import run_memory as run;"
         'p=Path(sys.argv[1]);text="hello " + "Ž👋"*1000;'
         'a=run(p,"remember",dict(request_id="one",text=text,namespace="codex"));'
         'b=run(p,"recall",dict(query="hello"));'
@@ -140,7 +140,7 @@ def test_exact_store_survives_worker_invocations(tmp_path):
 )
 def test_output_and_time_boundaries(code, reason, deadline):
     result = parent(
-        "from cognitive_castle import memory_runtime as r;import os,json;fd=r._admission();"
+        "from prosaic_castle import memory_runtime as r;import os,json;fd=r._admission();"
         f'v=r._supervise({{}},fd,worker_command=[sys.executable,"-I","-c",{code!r}],deadline={deadline});'
         "os.close(fd);print(json.dumps(v))"
     )
@@ -157,7 +157,7 @@ def test_pressure_rejects_before_spawn(monkeypatch):
 
 def test_worker_import_and_network_guards():
     result = parent(
-        "from cognitive_castle.memory_worker import _install_guards;_install_guards();"
+        "from prosaic_castle.memory_worker import _install_guards;_install_guards();"
         "import json,socket;out=[];"
         '\nfor action in [lambda: __import__("torch"),lambda: socket.socket(),lambda: __import__("lancedb")]:\n'
         " try: action();out.append(False)\n"
@@ -170,7 +170,7 @@ def test_worker_import_and_network_guards():
 @MAC
 def test_complete_chain_resources_and_maximum_remember_frame(tmp_path):
     result = parent(
-        "from pathlib import Path;from cognitive_castle.memory_runtime import run_memory;"
+        "from pathlib import Path;from prosaic_castle.memory_runtime import run_memory;"
         'import json;v=run_memory(Path(sys.argv[1]),"remember",dict(request_id="large",text="x"*65536));'
         "print(json.dumps(v))",
         str(tmp_path),
@@ -194,7 +194,7 @@ def test_owned_descendants_die_before_admission_released(tmp_path, death):
     )
     script = (
         f"import sys;sys.path.insert(0,{ROOT!r});"
-        "from cognitive_castle import memory_runtime as r;"
+        "from prosaic_castle import memory_runtime as r;"
         "fd=r._admission();"
         f'r._supervise({{}},fd,worker_command=[sys.executable,"-I","-c",{code!r}],deadline={0.6 if death == "deadline" else 3});'
         "import os;os.close(fd)"
@@ -230,7 +230,7 @@ def test_owned_descendants_die_before_admission_released(tmp_path, death):
 @MAC
 def test_worker_rss_tripwire_fixed_production_budget():
     result = parent(
-        "from cognitive_castle import memory_runtime as r;import os,json;fd=r._admission();"
+        "from prosaic_castle import memory_runtime as r;import os,json;fd=r._admission();"
         'v=r._supervise({},fd,worker_command=[sys.executable,"-I","-c",'
         '"import time;allocation=bytearray(112*1024**2);time.sleep(5)"],deadline=2);'
         "os.close(fd);print(json.dumps(v))"
@@ -262,7 +262,7 @@ def test_sqlite_heap_setting_never_changes_parent():
     conn = sqlite3.connect(":memory:")
     before = conn.execute("PRAGMA hard_heap_limit").fetchone()[0]
     result = parent(
-        "from cognitive_castle.memory_worker import _sqlite_heap_limit;"
+        "from prosaic_castle.memory_worker import _sqlite_heap_limit;"
         'import sqlite3,json;_sqlite_heap_limit();c=sqlite3.connect(":memory:");'
         'print(json.dumps(c.execute("PRAGMA hard_heap_limit").fetchone()[0]))'
     )
@@ -355,7 +355,7 @@ def test_pressure_change_stops_worker():
     # Use a small parent subprocess to avoid charging the pytest harness to the
     # production host budget. Pressure changing is injected only at OS boundary.
     result = parent(
-        "from cognitive_castle import memory_runtime as r;import os,json;"
+        "from prosaic_castle import memory_runtime as r;import os,json;"
         "checks=iter([True,False]);r._pressure_ok=lambda:next(checks,False);"
         'fd=r._admission();v=r._supervise({},fd,worker_command=[sys.executable,"-I","-c",'
         '"import time;time.sleep(5)"],deadline=2);os.close(fd);print(json.dumps(v))'
@@ -366,7 +366,7 @@ def test_pressure_change_stops_worker():
 @MAC
 def test_live_total_budget_rejects_before_sidecar_open(tmp_path):
     result = parent(
-        "from pathlib import Path;from cognitive_castle.memory_runtime import run_memory;"
+        "from pathlib import Path;from prosaic_castle.memory_runtime import run_memory;"
         "import json;allocation=bytearray(144*1024**2);"
         'print(json.dumps(run_memory(Path(sys.argv[1]),"remember",dict(request_id="one",text="hello"))))',
         str(tmp_path),
@@ -393,7 +393,7 @@ def test_ingest_and_status_dispatch_only_trusted_paths(tmp_path):
         + "\n"
     )
     result = parent(
-        "from pathlib import Path;from cognitive_castle.memory_runtime import run_memory as run;"
+        "from pathlib import Path;from prosaic_castle.memory_runtime import run_memory as run;"
         "import json;p=Path(sys.argv[1]);"
         'a=run(p,"ingest_slice",dict(path=str(p/"session.jsonl"),allowed_root=str(p),format="codex"));'
         'b=run(p,"status",{});c=run(p,"recall",dict(query="apricot"));'
@@ -418,7 +418,7 @@ def test_stalled_large_ipc_write_obeys_deadline(phase):
             '[sys.executable,"-I","-c","import time;time.sleep(3)"],**kw);'
         )
     result = parent(
-        "from cognitive_castle import memory_runtime as r;import os,json,time;"
+        "from prosaic_castle import memory_runtime as r;import os,json,time;"
         + setup
         + "fd=r._admission();started=time.monotonic();"
         'v=r._supervise({"payload":"x"*300000},fd,worker_command='
@@ -439,7 +439,7 @@ def test_host_death_during_large_request_forwarding(tmp_path):
     code = f'import os,time;open({str(pidfile)!r},"w").write(str(os.getpid()));time.sleep(8)'
     script = (
         f"import sys;sys.path.insert(0,{ROOT!r});"
-        "from cognitive_castle import memory_runtime as r;fd=r._admission();"
+        "from prosaic_castle import memory_runtime as r;fd=r._admission();"
         'r._supervise({"payload":"x"*300000},fd,worker_command='
         f'[sys.executable,"-I","-c",{code!r}],deadline=2)'
     )

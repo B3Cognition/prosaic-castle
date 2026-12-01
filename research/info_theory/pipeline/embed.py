@@ -18,7 +18,7 @@ import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from cognitive_castle.embedding import embed_texts
+from prosaic_castle.embedding import embed_texts
 
 
 class _CastleEmbedderAdapter:
@@ -26,7 +26,7 @@ class _CastleEmbedderAdapter:
     ``.encode(texts) -> np.ndarray`` and ``.model_revision`` interface."""
 
     def __init__(self) -> None:
-        from cognitive_castle.embedding import _resolve_model_name
+        from prosaic_castle.embedding import _resolve_model_name
 
         self.model_revision = _resolve_model_name()
 

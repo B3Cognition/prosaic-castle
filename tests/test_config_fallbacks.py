@@ -2,7 +2,7 @@
 
 import pytest
 
-from cognitive_castle.config import CognitiveCastleConfig
+from prosaic_castle.config import CognitiveCastleConfig
 
 
 @pytest.mark.parametrize(

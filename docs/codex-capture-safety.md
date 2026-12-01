@@ -52,8 +52,8 @@ or with real models.
 
 ## Claude Code hook bounds
 
-The Claude Code Stop/PreCompact hook (`castle hook run --harness claude-code`)
-spawns `castle mine <transcript> --mode convos --wing sessions --skip-kg` for
+The Claude Code Stop/PreCompact hook (`prosaic-castle hook run --harness claude-code`)
+spawns `prosaic-castle mine <transcript> --mode convos --wing sessions --skip-kg` for
 the one transcript it was handed. It never mines the transcript's directory:
 that re-read every sibling session and every `tool-results/*.txt` dump on
 each fire, and re-filed the growing transcript as a complete new revision
@@ -65,11 +65,11 @@ size of the whole session so far, because a revision is the whole file.
 Mine such sessions explicitly, or on a schedule, when the machine is idle:
 
 ```sh
-castle mine ~/.claude/projects/<project>/<session>.jsonl --mode convos --wing sessions --skip-kg
+prosaic-castle mine ~/.claude/projects/<project>/<session>.jsonl --mode convos --wing sessions --skip-kg
 ```
 
 Superseded revisions of re-mined files are removed by
-`castle prune-revisions --apply` (dry run without `--apply`).
+`prosaic-castle prune-revisions --apply` (dry run without `--apply`).
 
 The Stop hook still writes the diary checkpoint in the hook process, which
 loads the embedding model (about 1.1 GB, ~9 s for MiniLM) once per fire.
@@ -77,7 +77,7 @@ That is bounded and transient, but it is the remaining per-fire cost.
 
 ## MCP server memory
 
-`castle-mcp` imports in ~50 MB and loads the embedder and cross-encoder on
+`prosaic-castle-mcp` imports in ~50 MB and loads the embedder and cross-encoder on
 the first search; after that each Claude Code session's server holds its own
 copy of both models for the session's lifetime. Wing/room counts
 (`castle_status`, `castle_list_wings`, `castle_list_rooms`,
@@ -93,24 +93,24 @@ were superseded revisions; 10k legacy rows of Codex rollouts (up to 142 MB
 each) held 12.9 GB of it. The clean-up is four steps, each reversible until
 the last:
 
-1. `castle prune-revisions` (dry run), then `--apply`. Rows are deleted
+1. `prosaic-castle prune-revisions` (dry run), then `--apply`. Rows are deleted
    through Lance deletion files; the data stays readable in the previous
    table versions. A plan over 877k rows takes ~20 s and 2.6 GB.
 2. Drop knowledge-graph rows that point at the deleted drawers
    (`mentioned_in` triples and `enrich_scanned` marks); the enricher will
    not re-scan a drawer it has marked, and a dangling pointer is a dead
    search hit.
-3. Compact with bounded memory. `castle optimize` uses LanceDB's default
+3. Compact with bounded memory. `prosaic-castle optimize` uses LanceDB's default
    scan batch; on a palace that still holds giant rows run pylance's
    `compact_files(materialize_deletions=True, num_threads=1, batch_size=16)`
    instead, under a watchdog. A failed or killed compaction commits
    nothing.
-4. Reclaim the disk: `castle optimize --skip-fts --prune-older-than 0`
+4. Reclaim the disk: `prosaic-castle optimize --skip-fts --prune-older-than 0`
    (or `cleanup_old_versions(older_than=0)`). This is the irreversible step.
-   Every long-running `castle-mcp` opened before it is pinned to an old
+   Every long-running `prosaic-castle-mcp` opened before it is pinned to an old
    version (LanceDB checks consistency only when asked) and must be
    restarted afterwards.
 
 Keep the source transcripts: the kept revision is complete, but a source
-file on disk is what lets `castle mine` rebuild a drawer if one is ever
+file on disk is what lets `prosaic-castle mine` rebuild a drawer if one is ever
 needed again.

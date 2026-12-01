@@ -14,7 +14,7 @@ import pytest
 
 def _patch_mcp_server(monkeypatch, config, kg):
     """Patch the mcp_server module globals to use test fixtures."""
-    from cognitive_castle import mcp_server
+    from prosaic_castle import mcp_server
 
     monkeypatch.setattr(mcp_server, "_config", config)
     monkeypatch.setattr(mcp_server, "_kg", kg)
@@ -30,7 +30,7 @@ def _get_collection(palace_path, create=False):
     Returns (None, collection) — the None is a compat shim so callers
     that do ``_client, _col = _get_collection(...)`` continue to compile.
     """
-    from cognitive_castle.palace import get_collection
+    from prosaic_castle.palace import get_collection
 
     col = get_collection(palace_path, collection_name="castle_drawers", create=create)
     return None, col
@@ -41,14 +41,14 @@ def _get_collection(palace_path, create=False):
 
 class TestHandleRequest:
     def test_initialize(self):
-        from cognitive_castle.mcp_server import handle_request
+        from prosaic_castle.mcp_server import handle_request
 
         resp = handle_request({"method": "initialize", "id": 1, "params": {}})
-        assert resp["result"]["serverInfo"]["name"] == "cognitive-castle"
+        assert resp["result"]["serverInfo"]["name"] == "prosaic-castle"
         assert resp["id"] == 1
 
     def test_initialize_negotiates_client_version(self):
-        from cognitive_castle.mcp_server import handle_request
+        from prosaic_castle.mcp_server import handle_request
 
         resp = handle_request(
             {
@@ -60,7 +60,7 @@ class TestHandleRequest:
         assert resp["result"]["protocolVersion"] == "2025-11-25"
 
     def test_initialize_negotiates_older_supported_version(self):
-        from cognitive_castle.mcp_server import handle_request
+        from prosaic_castle.mcp_server import handle_request
 
         resp = handle_request(
             {
@@ -72,7 +72,7 @@ class TestHandleRequest:
         assert resp["result"]["protocolVersion"] == "2025-03-26"
 
     def test_initialize_unknown_version_falls_back_to_latest(self):
-        from cognitive_castle.mcp_server import handle_request
+        from prosaic_castle.mcp_server import handle_request
 
         resp = handle_request(
             {
@@ -81,31 +81,31 @@ class TestHandleRequest:
                 "params": {"protocolVersion": "9999-12-31"},
             }
         )
-        from cognitive_castle.mcp_server import SUPPORTED_PROTOCOL_VERSIONS
+        from prosaic_castle.mcp_server import SUPPORTED_PROTOCOL_VERSIONS
 
         assert resp["result"]["protocolVersion"] == SUPPORTED_PROTOCOL_VERSIONS[0]
 
     def test_initialize_missing_version_uses_oldest(self):
-        from cognitive_castle.mcp_server import handle_request, SUPPORTED_PROTOCOL_VERSIONS
+        from prosaic_castle.mcp_server import handle_request, SUPPORTED_PROTOCOL_VERSIONS
 
         resp = handle_request({"method": "initialize", "id": 1, "params": {}})
         assert resp["result"]["protocolVersion"] == SUPPORTED_PROTOCOL_VERSIONS[-1]
 
     def test_notifications_initialized_returns_none(self):
-        from cognitive_castle.mcp_server import handle_request
+        from prosaic_castle.mcp_server import handle_request
 
         resp = handle_request({"method": "notifications/initialized", "id": None, "params": {}})
         assert resp is None
 
     def test_ping_returns_empty_result(self):
-        from cognitive_castle.mcp_server import handle_request
+        from prosaic_castle.mcp_server import handle_request
 
         resp = handle_request({"method": "ping", "id": 11, "params": {}})
         assert resp["id"] == 11
         assert resp["result"] == {}
 
     def test_tools_list(self):
-        from cognitive_castle.mcp_server import handle_request
+        from prosaic_castle.mcp_server import handle_request
 
         resp = handle_request({"method": "tools/list", "id": 2, "params": {}})
         tools = resp["result"]["tools"]
@@ -118,7 +118,7 @@ class TestHandleRequest:
     def test_null_arguments_does_not_hang(self, monkeypatch, config, palace_path, seeded_kg):
         """Sending arguments: null should return a result, not hang (#394)."""
         _patch_mcp_server(monkeypatch, config, seeded_kg)
-        from cognitive_castle.mcp_server import handle_request
+        from prosaic_castle.mcp_server import handle_request
 
         _client, _col = _get_collection(palace_path, create=True)
         del _client
@@ -133,7 +133,7 @@ class TestHandleRequest:
         assert resp["result"] is not None
 
     def test_unknown_tool(self):
-        from cognitive_castle.mcp_server import handle_request
+        from prosaic_castle.mcp_server import handle_request
 
         resp = handle_request(
             {
@@ -145,14 +145,14 @@ class TestHandleRequest:
         assert resp["error"]["code"] == -32601
 
     def test_unknown_method(self):
-        from cognitive_castle.mcp_server import handle_request
+        from prosaic_castle.mcp_server import handle_request
 
         resp = handle_request({"method": "unknown/method", "id": 4, "params": {}})
         assert resp["error"]["code"] == -32601
 
     def test_any_notification_returns_none(self):
         """All notifications/* methods should return None (no response)."""
-        from cognitive_castle.mcp_server import handle_request
+        from prosaic_castle.mcp_server import handle_request
 
         for method in [
             "notifications/initialized",
@@ -165,7 +165,7 @@ class TestHandleRequest:
 
     def test_unknown_method_no_id_returns_none(self):
         """Messages without id (notifications) must never get a response."""
-        from cognitive_castle.mcp_server import handle_request
+        from prosaic_castle.mcp_server import handle_request
 
         resp = handle_request({"method": "unknown/thing", "params": {}})
         assert resp is None
@@ -184,7 +184,7 @@ class TestHandleRequest:
     )
     def test_malformed_request_returns_invalid_request(self, payload, identifier):
         """Malformed objects are not notifications; preserve a detectable valid ID."""
-        from cognitive_castle.mcp_server import handle_request
+        from prosaic_castle.mcp_server import handle_request
 
         response = handle_request(payload)
         assert response["jsonrpc"] == "2.0"
@@ -193,7 +193,7 @@ class TestHandleRequest:
 
     def test_tools_call_dispatches(self, monkeypatch, config, palace_path, seeded_kg):
         _patch_mcp_server(monkeypatch, config, seeded_kg)
-        from cognitive_castle.mcp_server import handle_request
+        from prosaic_castle.mcp_server import handle_request
 
         # Create a collection so status works
         _client, _col = _get_collection(palace_path, create=True)
@@ -224,7 +224,7 @@ class TestReadTools:
         _patch_mcp_server(monkeypatch, config, kg)
         # palace_path already exists as a directory (from the fixture) — no
         # further setup needed. LanceDB creates the table on first access.
-        from cognitive_castle.mcp_server import tool_status
+        from prosaic_castle.mcp_server import tool_status
 
         result = tool_status()
         assert "error" not in result, f"cold-start should not error: {result}"
@@ -234,7 +234,7 @@ class TestReadTools:
         _patch_mcp_server(monkeypatch, config, kg)
         _client, _col = _get_collection(palace_path, create=True)
         del _client
-        from cognitive_castle.mcp_server import tool_status
+        from prosaic_castle.mcp_server import tool_status
 
         result = tool_status()
         assert result["total_drawers"] == 0
@@ -242,7 +242,7 @@ class TestReadTools:
 
     def test_status_with_data(self, monkeypatch, config, palace_path, seeded_collection, kg):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_status
+        from prosaic_castle.mcp_server import tool_status
 
         result = tool_status()
         assert result["total_drawers"] == 4
@@ -261,14 +261,14 @@ class TestReadTools:
         from unittest.mock import patch as _patch
 
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_status
+        from prosaic_castle.mcp_server import tool_status
 
         # Inject a metadata cache where one entry is None
-        with _patch("cognitive_castle.mcp_server._get_collection") as mock_get_col:
+        with _patch("prosaic_castle.mcp_server._get_collection") as mock_get_col:
             fake_col = type("C", (), {"count": lambda self: 2})()
             mock_get_col.return_value = fake_col
             with _patch(
-                "cognitive_castle.mcp_server._get_cached_metadata",
+                "prosaic_castle.mcp_server._get_cached_metadata",
                 return_value=[{"wing": "proj", "room": "r"}, None],
             ):
                 result = tool_status()
@@ -283,7 +283,7 @@ class TestReadTools:
 
     def test_list_wings(self, monkeypatch, config, palace_path, seeded_collection, kg):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_list_wings
+        from prosaic_castle.mcp_server import tool_list_wings
 
         result = tool_list_wings()
         assert result["wings"]["project"] == 3
@@ -291,7 +291,7 @@ class TestReadTools:
 
     def test_list_rooms_all(self, monkeypatch, config, palace_path, seeded_collection, kg):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_list_rooms
+        from prosaic_castle.mcp_server import tool_list_rooms
 
         result = tool_list_rooms()
         assert "backend" in result["rooms"]
@@ -300,7 +300,7 @@ class TestReadTools:
 
     def test_list_rooms_filtered(self, monkeypatch, config, palace_path, seeded_collection, kg):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_list_rooms
+        from prosaic_castle.mcp_server import tool_list_rooms
 
         result = tool_list_rooms(wing="project")
         assert "backend" in result["rooms"]
@@ -308,7 +308,7 @@ class TestReadTools:
 
     def test_get_taxonomy(self, monkeypatch, config, palace_path, seeded_collection, kg):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_get_taxonomy
+        from prosaic_castle.mcp_server import tool_get_taxonomy
 
         result = tool_get_taxonomy()
         assert result["taxonomy"]["project"]["backend"] == 2
@@ -318,7 +318,7 @@ class TestReadTools:
     def test_no_palace_returns_error(self, monkeypatch, config, kg, tmp_dir):
         """Status should return error when the palace directory doesn't exist."""
         import os as _os
-        from cognitive_castle.config import CognitiveCastleConfig
+        from prosaic_castle.config import CognitiveCastleConfig
         import json
 
         # Point config at a palace path that does not exist.
@@ -329,7 +329,7 @@ class TestReadTools:
             json.dump({"palace_path": nonexistent_palace}, f)
         no_palace_config = CognitiveCastleConfig(config_dir=cfg_dir)
 
-        from cognitive_castle import mcp_server as _mcp
+        from prosaic_castle import mcp_server as _mcp
 
         monkeypatch.setattr(_mcp, "_config", no_palace_config)
         monkeypatch.setattr(_mcp, "_kg", kg)
@@ -347,7 +347,7 @@ class TestReadTools:
 class TestSearchTool:
     def test_search_basic(self, monkeypatch, config, palace_path, seeded_collection, kg):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_search
+        from prosaic_castle.mcp_server import tool_search
 
         result = tool_search(query="JWT authentication tokens")
         assert "results" in result
@@ -358,14 +358,14 @@ class TestSearchTool:
 
     def test_search_with_wing_filter(self, monkeypatch, config, palace_path, seeded_collection, kg):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_search
+        from prosaic_castle.mcp_server import tool_search
 
         result = tool_search(query="planning", wing="notes")
         assert all(r["wing"] == "notes" for r in result["results"])
 
     def test_search_with_room_filter(self, monkeypatch, config, palace_path, seeded_collection, kg):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_search
+        from prosaic_castle.mcp_server import tool_search
 
         result = tool_search(query="database", room="backend")
         assert all(r["room"] == "backend" for r in result["results"])
@@ -375,7 +375,7 @@ class TestSearchTool:
     ):
         """Old min_similarity param still works via backwards-compat shim."""
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_search
+        from prosaic_castle.mcp_server import tool_search
 
         # Old name should work
         result = tool_search(query="JWT", min_similarity=1.5)
@@ -388,7 +388,7 @@ class TestSearchTool:
 
     def test_list_rooms_rejects_invalid_wing(self, monkeypatch, config, kg):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle import mcp_server
+        from prosaic_castle import mcp_server
 
         monkeypatch.setattr(mcp_server, "_get_collection", lambda: pytest.fail())
 
@@ -397,7 +397,7 @@ class TestSearchTool:
 
     def test_search_rejects_invalid_room(self, monkeypatch, config, kg):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle import mcp_server
+        from prosaic_castle import mcp_server
 
         monkeypatch.setattr(mcp_server, "search_memories", lambda: pytest.fail())
 
@@ -406,7 +406,7 @@ class TestSearchTool:
 
     def test_list_drawers_rejects_invalid_wing(self, monkeypatch, config, kg):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle import mcp_server
+        from prosaic_castle import mcp_server
 
         monkeypatch.setattr(mcp_server, "_get_collection", lambda: pytest.fail())
 
@@ -415,7 +415,7 @@ class TestSearchTool:
 
     def test_find_tunnels_rejects_invalid_wing(self, monkeypatch, config, kg):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle import mcp_server
+        from prosaic_castle import mcp_server
 
         monkeypatch.setattr(mcp_server, "_get_collection", lambda: pytest.fail())
 
@@ -424,7 +424,7 @@ class TestSearchTool:
 
     def test_wal_redacts_sensitive_fields(self, monkeypatch, config, kg, tmp_path):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle import mcp_server
+        from prosaic_castle import mcp_server
 
         wal_file = tmp_path / "write_log.jsonl"
         monkeypatch.setattr(mcp_server, "_WAL_FILE", wal_file)
@@ -448,7 +448,7 @@ class TestWriteTools:
         _patch_mcp_server(monkeypatch, config, kg)
         _client, _col = _get_collection(palace_path, create=True)
         del _client
-        from cognitive_castle.mcp_server import tool_add_drawer
+        from prosaic_castle.mcp_server import tool_add_drawer
 
         result = tool_add_drawer(
             wing="test_wing",
@@ -464,7 +464,7 @@ class TestWriteTools:
         _patch_mcp_server(monkeypatch, config, kg)
         _client, _col = _get_collection(palace_path, create=True)
         del _client
-        from cognitive_castle.mcp_server import tool_add_drawer
+        from prosaic_castle.mcp_server import tool_add_drawer
 
         content = "This is a unique test memory about Rust ownership and borrowing."
         result1 = tool_add_drawer(wing="w", room="r", content=content)
@@ -479,7 +479,7 @@ class TestWriteTools:
         _patch_mcp_server(monkeypatch, config, kg)
         _client, _col = _get_collection(palace_path, create=True)
         del _client
-        from cognitive_castle.mcp_server import tool_add_drawer
+        from prosaic_castle.mcp_server import tool_add_drawer
 
         header = "# ACME Corp Knowledge Base\n**Project:** Alpha | **Team:** Backend | **Status:** Active\n\n"
         doc1 = (
@@ -499,7 +499,7 @@ class TestWriteTools:
 
     def test_delete_drawer(self, monkeypatch, config, palace_path, seeded_collection, kg):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_delete_drawer
+        from prosaic_castle.mcp_server import tool_delete_drawer
 
         result = tool_delete_drawer("drawer_proj_backend_aaa")
         assert result["success"] is True
@@ -507,14 +507,14 @@ class TestWriteTools:
 
     def test_delete_drawer_not_found(self, monkeypatch, config, palace_path, seeded_collection, kg):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_delete_drawer
+        from prosaic_castle.mcp_server import tool_delete_drawer
 
         result = tool_delete_drawer("nonexistent_drawer")
         assert result["success"] is False
 
     def test_check_duplicate(self, monkeypatch, config, palace_path, seeded_collection, kg):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_check_duplicate
+        from prosaic_castle.mcp_server import tool_check_duplicate
 
         # Exact match text from seeded_collection should be flagged
         result = tool_check_duplicate(
@@ -533,7 +533,7 @@ class TestWriteTools:
 
     def test_get_drawer(self, monkeypatch, config, palace_path, seeded_collection, kg):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_get_drawer
+        from prosaic_castle.mcp_server import tool_get_drawer
 
         result = tool_get_drawer("drawer_proj_backend_aaa")
         assert result["drawer_id"] == "drawer_proj_backend_aaa"
@@ -543,7 +543,7 @@ class TestWriteTools:
 
     def test_get_drawer_not_found(self, monkeypatch, config, palace_path, seeded_collection, kg):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_get_drawer
+        from prosaic_castle.mcp_server import tool_get_drawer
 
         result = tool_get_drawer("nonexistent_drawer")
         assert "error" in result
@@ -576,7 +576,7 @@ class TestWriteTools:
             ],
         )
 
-        from cognitive_castle.mcp_server import tool_get_drawer
+        from prosaic_castle.mcp_server import tool_get_drawer
 
         result = tool_get_drawer("drawer_leak_probe")
         assert result["drawer_id"] == "drawer_leak_probe"
@@ -589,7 +589,7 @@ class TestWriteTools:
 
     def test_list_drawers(self, monkeypatch, config, palace_path, seeded_collection, kg):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_list_drawers
+        from prosaic_castle.mcp_server import tool_list_drawers
 
         result = tool_list_drawers()
         assert result["count"] == 4
@@ -599,7 +599,7 @@ class TestWriteTools:
         self, monkeypatch, config, palace_path, seeded_collection, kg
     ):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_list_drawers
+        from prosaic_castle.mcp_server import tool_list_drawers
 
         result = tool_list_drawers(wing="project")
         assert result["count"] == 3
@@ -609,7 +609,7 @@ class TestWriteTools:
         self, monkeypatch, config, palace_path, seeded_collection, kg
     ):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_list_drawers
+        from prosaic_castle.mcp_server import tool_list_drawers
 
         result = tool_list_drawers(wing="project", room="backend")
         assert result["count"] == 2
@@ -617,7 +617,7 @@ class TestWriteTools:
 
     def test_list_drawers_pagination(self, monkeypatch, config, palace_path, seeded_collection, kg):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_list_drawers
+        from prosaic_castle.mcp_server import tool_list_drawers
 
         result = tool_list_drawers(limit=2, offset=0)
         assert result["count"] == 2
@@ -628,14 +628,14 @@ class TestWriteTools:
         self, monkeypatch, config, palace_path, seeded_collection, kg
     ):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_list_drawers
+        from prosaic_castle.mcp_server import tool_list_drawers
 
         result = tool_list_drawers(offset=-5)
         assert result["offset"] == 0
 
     def test_update_drawer_content(self, monkeypatch, config, palace_path, seeded_collection, kg):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_update_drawer, tool_get_drawer
+        from prosaic_castle.mcp_server import tool_update_drawer, tool_get_drawer
 
         result = tool_update_drawer(
             "drawer_proj_backend_aaa", content="Updated content about auth."
@@ -649,7 +649,7 @@ class TestWriteTools:
         self, monkeypatch, config, palace_path, seeded_collection, kg
     ):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_update_drawer
+        from prosaic_castle.mcp_server import tool_update_drawer
 
         result = tool_update_drawer("drawer_proj_backend_aaa", wing="new_wing", room="new_room")
         assert result["success"] is True
@@ -658,14 +658,14 @@ class TestWriteTools:
 
     def test_update_drawer_not_found(self, monkeypatch, config, palace_path, seeded_collection, kg):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_update_drawer
+        from prosaic_castle.mcp_server import tool_update_drawer
 
         result = tool_update_drawer("nonexistent_drawer", content="hello")
         assert result["success"] is False
 
     def test_update_drawer_noop(self, monkeypatch, config, palace_path, seeded_collection, kg):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_update_drawer
+        from prosaic_castle.mcp_server import tool_update_drawer
 
         result = tool_update_drawer("drawer_proj_backend_aaa")
         assert result["success"] is True
@@ -678,7 +678,7 @@ class TestWriteTools:
 class TestKGTools:
     def test_kg_add(self, monkeypatch, config, palace_path, kg):
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_kg_add
+        from prosaic_castle.mcp_server import tool_kg_add
 
         result = tool_kg_add(
             subject="Alice",
@@ -690,14 +690,14 @@ class TestKGTools:
 
     def test_kg_query(self, monkeypatch, config, palace_path, seeded_kg):
         _patch_mcp_server(monkeypatch, config, seeded_kg)
-        from cognitive_castle.mcp_server import tool_kg_query
+        from prosaic_castle.mcp_server import tool_kg_query
 
         result = tool_kg_query(entity="Max")
         assert result["count"] > 0
 
     def test_kg_invalidate(self, monkeypatch, config, palace_path, seeded_kg):
         _patch_mcp_server(monkeypatch, config, seeded_kg)
-        from cognitive_castle.mcp_server import tool_kg_invalidate
+        from prosaic_castle.mcp_server import tool_kg_invalidate
 
         result = tool_kg_invalidate(
             subject="Max",
@@ -713,7 +713,7 @@ class TestKGTools:
     def test_kg_add_forwards_valid_to(self, monkeypatch, config, palace_path, kg):
         """Regression #1314 case 1: valid_to must round-trip through kg_add."""
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_kg_add
+        from prosaic_castle.mcp_server import tool_kg_add
 
         result = tool_kg_add(
             subject="_test_temporal",
@@ -734,7 +734,7 @@ class TestKGTools:
     def test_kg_add_forwards_source_provenance(self, monkeypatch, config, palace_path, kg):
         """Regression #1314 case 3: source_file / source_drawer_id reach storage."""
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle.mcp_server import tool_kg_add
+        from prosaic_castle.mcp_server import tool_kg_add
 
         result = tool_kg_add(
             subject="operating-verb",
@@ -770,7 +770,7 @@ class TestKGTools:
         from datetime import date as _date
 
         _patch_mcp_server(monkeypatch, config, seeded_kg)
-        from cognitive_castle.mcp_server import tool_kg_invalidate
+        from prosaic_castle.mcp_server import tool_kg_invalidate
 
         # Caller-supplied date round-trips into the response.
         explicit = tool_kg_invalidate(
@@ -793,14 +793,14 @@ class TestKGTools:
 
     def test_kg_timeline(self, monkeypatch, config, palace_path, seeded_kg):
         _patch_mcp_server(monkeypatch, config, seeded_kg)
-        from cognitive_castle.mcp_server import tool_kg_timeline
+        from prosaic_castle.mcp_server import tool_kg_timeline
 
         result = tool_kg_timeline(entity="Alice")
         assert result["count"] > 0
 
     def test_kg_stats(self, monkeypatch, config, palace_path, seeded_kg):
         _patch_mcp_server(monkeypatch, config, seeded_kg)
-        from cognitive_castle.mcp_server import tool_kg_stats
+        from prosaic_castle.mcp_server import tool_kg_stats
 
         result = tool_kg_stats()
         assert result["entities"] >= 4
@@ -814,7 +814,7 @@ class TestDiaryTools:
         _patch_mcp_server(monkeypatch, config, kg)
         _client, _col = _get_collection(palace_path, create=True)
         del _client
-        from cognitive_castle.mcp_server import tool_diary_write, tool_diary_read
+        from prosaic_castle.mcp_server import tool_diary_write, tool_diary_read
 
         w = tool_diary_write(
             agent_name="TestAgent",
@@ -834,7 +834,7 @@ class TestDiaryTools:
         _patch_mcp_server(monkeypatch, config, kg)
         _client, _col = _get_collection(palace_path, create=True)
         del _client
-        from cognitive_castle.mcp_server import tool_diary_read
+        from prosaic_castle.mcp_server import tool_diary_read
 
         r = tool_diary_read(agent_name="Nobody")
         assert r["entries"] == []
@@ -846,7 +846,7 @@ class TestDiaryTools:
         _client, _col = _get_collection(palace_path, create=True)
         del _client
 
-        from cognitive_castle import mcp_server
+        from prosaic_castle import mcp_server
 
         class FrozenDateTime:
             calls = [
@@ -863,7 +863,7 @@ class TestDiaryTools:
 
         monkeypatch.setattr(mcp_server, "datetime", FrozenDateTime)
 
-        from cognitive_castle.mcp_server import tool_diary_read, tool_diary_write
+        from prosaic_castle.mcp_server import tool_diary_read, tool_diary_write
 
         entry1 = "A" * 50 + " entry one"
         entry2 = "A" * 50 + " entry two"
@@ -888,7 +888,7 @@ class TestDiaryTools:
         _patch_mcp_server(monkeypatch, config, kg)
         _client, _col = _get_collection(palace_path, create=True)
         del _client
-        from cognitive_castle.mcp_server import tool_diary_read, tool_diary_write
+        from prosaic_castle.mcp_server import tool_diary_read, tool_diary_write
 
         w1 = tool_diary_write(
             agent_name="TestAgent",
@@ -924,7 +924,7 @@ class TestDiaryTools:
         _patch_mcp_server(monkeypatch, config, kg)
         _client, _col = _get_collection(palace_path, create=True)
         del _client
-        from cognitive_castle.mcp_server import tool_diary_read, tool_diary_write
+        from prosaic_castle.mcp_server import tool_diary_read, tool_diary_write
 
         # Write as "Claude" → read as "claude" should match.
         w1 = tool_diary_write(
@@ -969,7 +969,7 @@ class TestCacheInvalidation:
     def test_reconnect_reports_failure_when_no_palace(self, monkeypatch, config, kg):
         """tool_reconnect should report failure when no collection is available."""
         _patch_mcp_server(monkeypatch, config, kg)
-        from cognitive_castle import mcp_server
+        from prosaic_castle import mcp_server
 
         # Make _get_collection always return None
         monkeypatch.setattr(mcp_server, "_get_collection", lambda create=False: None)
@@ -984,7 +984,7 @@ class TestCacheInvalidation:
         _patch_mcp_server(monkeypatch, config, kg)
         _client, _col = _get_collection(palace_path, create=True)
         del _client
-        from cognitive_castle import mcp_server
+        from prosaic_castle import mcp_server
 
         result = mcp_server.tool_reconnect()
         assert result["success"] is True
@@ -994,10 +994,10 @@ class TestCacheInvalidation:
 
 def test_mcp_tool_search_default_mode_is_max():
     from unittest.mock import patch
-    from cognitive_castle import mcp_server
+    from prosaic_castle import mcp_server
 
     with patch(
-        "cognitive_castle.mcp_server.search_memories",
+        "prosaic_castle.mcp_server.search_memories",
         return_value={"results": []},
     ) as m:
         mcp_server.tool_search(query="q")
@@ -1006,11 +1006,11 @@ def test_mcp_tool_search_default_mode_is_max():
 
 def test_mcp_tool_search_accepts_valid_modes():
     from unittest.mock import patch
-    from cognitive_castle import mcp_server
+    from prosaic_castle import mcp_server
 
     for mode in ("fast", "standard", "boosted", "max"):
         with patch(
-            "cognitive_castle.mcp_server.search_memories",
+            "prosaic_castle.mcp_server.search_memories",
             return_value={"results": []},
         ):
             result = mcp_server.tool_search(query="q", mode=mode)
@@ -1018,7 +1018,7 @@ def test_mcp_tool_search_accepts_valid_modes():
 
 
 def test_mcp_tool_search_rejects_invalid_mode():
-    from cognitive_castle import mcp_server
+    from prosaic_castle import mcp_server
 
     result = mcp_server.tool_search(query="q", mode="full")
     assert "error" in result
@@ -1029,7 +1029,7 @@ def test_palace_protocol_has_no_circular_wakeup_rule():
     """PALACE_PROTOCOL is now injected at session start; it shouldn't
     instruct the AI to call castle_status (the protocol's source) on
     wake-up — that's the very thing the injection replaces."""
-    from cognitive_castle.mcp_server import PALACE_PROTOCOL
+    from prosaic_castle.mcp_server import PALACE_PROTOCOL
 
     assert "ON WAKE-UP" not in PALACE_PROTOCOL
     assert "Call castle_status" not in PALACE_PROTOCOL
@@ -1041,7 +1041,7 @@ def test_aaak_spec_uses_generic_placeholders():
     Jordan, etc.) are replaced with neutral placeholders. Emotion
     mappings (*warm*=joy, *fierce*=determined) stay — those define the
     AAAK dialect itself, not user data."""
-    from cognitive_castle.mcp_server import AAAK_SPEC
+    from prosaic_castle.mcp_server import AAAK_SPEC
 
     # Personal names removed
     for personal in ("Alice", "Jordan", "Riley", "Max=Max", "BEN=Ben"):
@@ -1057,7 +1057,7 @@ def test_aaak_spec_uses_generic_placeholders():
 
 def test_handshake_does_not_access_palace(monkeypatch):
     """Storage cannot delay initialize or discovery, even for an existing palace."""
-    from cognitive_castle import mcp_server
+    from prosaic_castle import mcp_server
 
     def unexpected_storage_access(*args, **kwargs):
         pytest.fail("MCP handshake must not access palace storage")
@@ -1077,7 +1077,7 @@ def test_initialize_response_includes_instructions():
     MCP-compliant clients inject into the system prompt at session
     start. This is the foundational guarantee that AIs see Castle's
     protocol every session."""
-    from cognitive_castle.mcp_server import handle_request
+    from prosaic_castle.mcp_server import handle_request
 
     response = handle_request(
         {
@@ -1096,7 +1096,7 @@ def test_initialize_instructions_contains_protocol_and_aaak():
     """Verify the injected text carries the behavioral protocol markers
     and the AAAK dialect spec. Substring assertions (not exact wording)
     so the protocol can evolve without test churn."""
-    from cognitive_castle.mcp_server import handle_request
+    from prosaic_castle.mcp_server import handle_request
 
     response = handle_request(
         {
@@ -1121,7 +1121,7 @@ def test_initialize_instructions_contains_protocol_and_aaak():
 
 def test_tool_info_score_registered():
     """The `castle_info_score` MCP tool is in the TOOLS registry with a handler."""
-    from cognitive_castle.mcp_server import TOOLS
+    from prosaic_castle.mcp_server import TOOLS
 
     assert "castle_info_score" in TOOLS
     spec = TOOLS["castle_info_score"]
@@ -1135,7 +1135,7 @@ def test_tool_info_score_registered():
 
 def test_tool_info_score_error_on_empty(monkeypatch):
     """Empty text triggers the ValueError-wrapped error path."""
-    from cognitive_castle.mcp_server import tool_info_score
+    from prosaic_castle.mcp_server import tool_info_score
 
     out = tool_info_score(text="")
     assert "error" in out
@@ -1144,7 +1144,7 @@ def test_tool_info_score_error_on_empty(monkeypatch):
 
 def test_tool_info_score_delegates_to_score_novelty(monkeypatch):
     """Happy path: forwards args + returns InfoScoreResult.as_dict()."""
-    from cognitive_castle import mcp_server
+    from prosaic_castle import mcp_server
 
     class FakeResult:
         def as_dict(self):
@@ -1158,7 +1158,7 @@ def test_tool_info_score_delegates_to_score_novelty(monkeypatch):
         called["wing"] = wing
         return FakeResult()
 
-    monkeypatch.setattr("cognitive_castle.info_score.score_novelty", fake_score)
+    monkeypatch.setattr("prosaic_castle.info_score.score_novelty", fake_score)
     out = mcp_server.tool_info_score(text="hello", wing="projects", top_k=3)
 
     assert called == {"text": "hello", "top_k": 3, "wing": "projects"}
@@ -1168,7 +1168,7 @@ def test_tool_info_score_delegates_to_score_novelty(monkeypatch):
 
 def test_tool_prune_suggest_registered():
     """The `castle_prune_suggest` MCP tool is in the TOOLS registry."""
-    from cognitive_castle.mcp_server import TOOLS
+    from prosaic_castle.mcp_server import TOOLS
 
     assert "castle_prune_suggest" in TOOLS
     spec = TOOLS["castle_prune_suggest"]
@@ -1182,7 +1182,7 @@ def test_tool_prune_suggest_registered():
 
 def test_tool_prune_suggest_delegates_to_suggest_candidates(monkeypatch):
     """Happy path: forwards args + returns PruneSuggestion.as_dict()."""
-    from cognitive_castle import mcp_server
+    from prosaic_castle import mcp_server
 
     class FakeResult:
         def as_dict(self):
@@ -1197,7 +1197,7 @@ def test_tool_prune_suggest_delegates_to_suggest_candidates(monkeypatch):
         called["seed"] = seed
         return FakeResult()
 
-    monkeypatch.setattr("cognitive_castle.prune_suggest.suggest_candidates", fake_suggest)
+    monkeypatch.setattr("prosaic_castle.prune_suggest.suggest_candidates", fake_suggest)
     out = mcp_server.tool_prune_suggest(sample=50, threshold=0.15, wing="projects", seed=7)
 
     assert called == {"sample": 50, "threshold": 0.15, "wing": "projects", "seed": 7}
@@ -1208,12 +1208,12 @@ def test_tool_prune_suggest_delegates_to_suggest_candidates(monkeypatch):
 
 def test_tool_prune_suggest_wraps_exception_as_error(monkeypatch):
     """Any exception in suggest_candidates surfaces as an `error` key."""
-    from cognitive_castle import mcp_server
+    from prosaic_castle import mcp_server
 
     def boom(*a, **kw):
         raise RuntimeError("simulated palace-open failure")
 
-    monkeypatch.setattr("cognitive_castle.prune_suggest.suggest_candidates", boom)
+    monkeypatch.setattr("prosaic_castle.prune_suggest.suggest_candidates", boom)
     out = mcp_server.tool_prune_suggest()
     assert "error" in out
     assert "prune-suggest failed" in out["error"]
@@ -1221,7 +1221,7 @@ def test_tool_prune_suggest_wraps_exception_as_error(monkeypatch):
 
 def test_tool_wake_up_registered():
     """The `castle_wake_up` MCP tool is in TOOLS with a callable handler."""
-    from cognitive_castle.mcp_server import TOOLS
+    from prosaic_castle.mcp_server import TOOLS
 
     assert "castle_wake_up" in TOOLS
     spec = TOOLS["castle_wake_up"]
@@ -1233,7 +1233,7 @@ def test_tool_wake_up_registered():
 
 def test_tool_wake_up_returns_text_and_token_estimate(monkeypatch):
     """Happy path: delegates to MemoryStack.wake_up + envelopes the result."""
-    from cognitive_castle import mcp_server
+    from prosaic_castle import mcp_server
 
     class FakeStack:
         def __init__(self, palace_path=None):
@@ -1242,7 +1242,7 @@ def test_tool_wake_up_returns_text_and_token_estimate(monkeypatch):
         def wake_up(self, wing=None):
             return "L0/L1 wake-up context text here"
 
-    monkeypatch.setattr("cognitive_castle.layers.MemoryStack", FakeStack)
+    monkeypatch.setattr("prosaic_castle.layers.MemoryStack", FakeStack)
     out = mcp_server.tool_wake_up(wing="my_app")
 
     assert out["text"] == "L0/L1 wake-up context text here"
@@ -1253,13 +1253,13 @@ def test_tool_wake_up_returns_text_and_token_estimate(monkeypatch):
 
 def test_tool_wake_up_wraps_exception_as_error(monkeypatch):
     """Any failure surfaces as an `error` key rather than raising."""
-    from cognitive_castle import mcp_server
+    from prosaic_castle import mcp_server
 
     class BadStack:
         def __init__(self, palace_path=None):
             raise RuntimeError("no palace")
 
-    monkeypatch.setattr("cognitive_castle.layers.MemoryStack", BadStack)
+    monkeypatch.setattr("prosaic_castle.layers.MemoryStack", BadStack)
     out = mcp_server.tool_wake_up()
     assert "error" in out
     assert "wake-up failed" in out["error"]
@@ -1274,7 +1274,7 @@ def test_wing_room_counts_stream_columns_without_materialising_rows(
     import pytest as _pytest
 
     _patch_mcp_server(monkeypatch, config, kg)
-    from cognitive_castle import mcp_server
+    from prosaic_castle import mcp_server
 
     monkeypatch.setattr(mcp_server, "_get_collection", lambda create=False: seeded_collection)
     monkeypatch.setattr(
@@ -1293,7 +1293,7 @@ def test_wing_room_counts_stream_columns_without_materialising_rows(
 def test_wing_room_counts_fall_back_to_metadata_rows(monkeypatch, config, kg):
     """A backend without ``iter_columns`` still gets counted via metadata."""
     _patch_mcp_server(monkeypatch, config, kg)
-    from cognitive_castle import mcp_server
+    from prosaic_castle import mcp_server
 
     fake_col = type("C", (), {"count": lambda self: 3})()
     monkeypatch.setattr(mcp_server, "_get_collection", lambda create=False: fake_col)

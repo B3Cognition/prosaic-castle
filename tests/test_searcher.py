@@ -9,13 +9,13 @@ from unittest.mock import patch
 
 import pytest
 
-from cognitive_castle.searcher import SearchError, search, search_memories
+from prosaic_castle.searcher import SearchError, search, search_memories
 
 
 def test_real_pipeline_preserves_untyped_quality_assessment_status(tmp_path, monkeypatch):
     from types import SimpleNamespace
-    from cognitive_castle.config import CognitiveCastleConfig
-    from cognitive_castle.searcher import _new_pipeline_search
+    from prosaic_castle.config import CognitiveCastleConfig
+    from prosaic_castle.searcher import _new_pipeline_search
 
     row = {"id": "one", "text": "Historical conversation, without an explicit quality profile."}
     collection = SimpleNamespace(
@@ -23,9 +23,9 @@ def test_real_pipeline_preserves_untyped_quality_assessment_status(tmp_path, mon
         fts_search=lambda *a, **k: [],
         get_by_ids=lambda *a, **k: [row],
     )
-    monkeypatch.setattr("cognitive_castle.palace.get_collection", lambda *a, **k: collection)
-    monkeypatch.setattr("cognitive_castle.embedding.embed_texts", lambda *a, **k: [[0.0]])
-    monkeypatch.setattr("cognitive_castle.reranker.rerank", lambda *a, **k: [0.75])
+    monkeypatch.setattr("prosaic_castle.palace.get_collection", lambda *a, **k: collection)
+    monkeypatch.setattr("prosaic_castle.embedding.embed_texts", lambda *a, **k: [[0.0]])
+    monkeypatch.setattr("prosaic_castle.reranker.rerank", lambda *a, **k: [0.75])
     hits = _new_pipeline_search(
         "history", str(tmp_path / "palace"), None, None, 1, CognitiveCastleConfig(), mode="standard"
     )
@@ -110,12 +110,12 @@ class TestTokenizeSafety:
     """Regression tests for None / empty document safety in _tokenize."""
 
     def test_tokenize_handles_none(self):
-        from cognitive_castle.searcher import _tokenize
+        from prosaic_castle.searcher import _tokenize
 
         assert _tokenize(None) == []
 
     def test_tokenize_handles_empty_string(self):
-        from cognitive_castle.searcher import _tokenize
+        from prosaic_castle.searcher import _tokenize
 
         assert _tokenize("") == []
 
@@ -136,28 +136,28 @@ class TestSearchCLI:
                 "source_file": "f.md",
             }
         ]
-        with patch("cognitive_castle.searcher._new_pipeline_search", return_value=fake_hits):
+        with patch("prosaic_castle.searcher._new_pipeline_search", return_value=fake_hits):
             search("query", palace_path)
         captured = capsys.readouterr()
         assert 'Results for: "query"' in captured.out
         assert "drawer content" in captured.out
 
     def test_search_with_wing_filter(self, palace_path, capsys):
-        with patch("cognitive_castle.searcher._new_pipeline_search", return_value=[]) as mock_p:
+        with patch("prosaic_castle.searcher._new_pipeline_search", return_value=[]) as mock_p:
             search("q", palace_path, wing="auth")
         mock_p.assert_called_once()
         args = mock_p.call_args.args
         assert "auth" in args
 
     def test_search_with_room_filter(self, palace_path, capsys):
-        with patch("cognitive_castle.searcher._new_pipeline_search", return_value=[]) as mock_p:
+        with patch("prosaic_castle.searcher._new_pipeline_search", return_value=[]) as mock_p:
             search("q", palace_path, room="2026")
         mock_p.assert_called_once()
         args = mock_p.call_args.args
         assert "2026" in args
 
     def test_search_with_wing_and_room(self, palace_path, capsys):
-        with patch("cognitive_castle.searcher._new_pipeline_search", return_value=[]) as mock_p:
+        with patch("prosaic_castle.searcher._new_pipeline_search", return_value=[]) as mock_p:
             search("q", palace_path, wing="auth", room="2026")
         mock_p.assert_called_once()
         args = mock_p.call_args.args
@@ -167,28 +167,28 @@ class TestSearchCLI:
     def test_search_no_palace_raises(self, tmp_path):
         """If the palace doesn't exist, the pipeline raises; search() re-raises as SearchError."""
         with patch(
-            "cognitive_castle.searcher._new_pipeline_search",
+            "prosaic_castle.searcher._new_pipeline_search",
             side_effect=Exception("no palace"),
         ):
             with pytest.raises(SearchError):
                 search("q", str(tmp_path / "nonexistent"))
 
     def test_search_no_results(self, palace_path, capsys):
-        with patch("cognitive_castle.searcher._new_pipeline_search", return_value=[]):
+        with patch("prosaic_castle.searcher._new_pipeline_search", return_value=[]):
             search("q", palace_path)
         captured = capsys.readouterr()
         assert 'No results found for: "q"' in captured.out
 
     def test_search_query_error_raises(self):
         with patch(
-            "cognitive_castle.searcher._new_pipeline_search",
+            "prosaic_castle.searcher._new_pipeline_search",
             side_effect=Exception("boom"),
         ):
             with pytest.raises(SearchError, match="boom"):
                 search("q", "/fake")
 
     def test_search_n_results(self, palace_path, capsys):
-        with patch("cognitive_castle.searcher._new_pipeline_search", return_value=[]) as mock_p:
+        with patch("prosaic_castle.searcher._new_pipeline_search", return_value=[]) as mock_p:
             search("q", palace_path, n_results=3)
         mock_p.assert_called_once()
         args = mock_p.call_args.args
@@ -206,7 +206,7 @@ class TestSearchCLI:
                 "source_file": "f.md",
             }
         ]
-        with patch("cognitive_castle.searcher._new_pipeline_search", return_value=fake_hits):
+        with patch("prosaic_castle.searcher._new_pipeline_search", return_value=fake_hits):
             search("foo", "/fake/path")
         captured = capsys.readouterr()
         assert "score=0.7" in captured.out
@@ -222,7 +222,7 @@ class TestSearchCLI:
                 # Missing: wing, room, source_file
             }
         ]
-        with patch("cognitive_castle.searcher._new_pipeline_search", return_value=fake_hits):
+        with patch("prosaic_castle.searcher._new_pipeline_search", return_value=fake_hits):
             search("q", palace_path)  # should not raise
         captured = capsys.readouterr()
         assert "?" in captured.out
@@ -231,7 +231,7 @@ class TestSearchCLI:
 @pytest.fixture
 def large_seeded_collection(palace_path):
     """Collection with 10 drawers so Stage 4 has a full llm_judge_top_n=10 pool."""
-    from cognitive_castle.palace import get_collection
+    from prosaic_castle.palace import get_collection
 
     col = get_collection(palace_path, collection_name="castle_drawers", create=True)
     ids = [f"drawer_proj_room_{i:02d}" for i in range(10)]
@@ -266,11 +266,11 @@ def test_search_memories_standard_mode_skips_stage_4(
     from unittest.mock import MagicMock
 
     spy = MagicMock()
-    monkeypatch.setattr("cognitive_castle.judge.judge", spy)
+    monkeypatch.setattr("prosaic_castle.judge.judge", spy)
     # Stub the cross-encoder (Stage 3) so these Stage-4 tests never touch the GPU.
     # Returns a deterministic descending score per candidate position.
     monkeypatch.setattr(
-        "cognitive_castle.reranker.rerank",
+        "prosaic_castle.reranker.rerank",
         lambda query, candidates, **kw: [1.0 - i * 0.1 for i in range(len(candidates))],
     )
 
@@ -288,10 +288,10 @@ def test_search_memories_max_mode_calls_judge(monkeypatch, palace_path, large_se
     from unittest.mock import MagicMock
 
     spy = MagicMock(return_value=list(range(10)))
-    monkeypatch.setattr("cognitive_castle.judge.judge", spy)
+    monkeypatch.setattr("prosaic_castle.judge.judge", spy)
     # Stub the cross-encoder (Stage 3) so these Stage-4 tests never touch the GPU.
     monkeypatch.setattr(
-        "cognitive_castle.reranker.rerank",
+        "prosaic_castle.reranker.rerank",
         lambda query, candidates, **kw: [1.0 - i * 0.1 for i in range(len(candidates))],
     )
 
@@ -309,7 +309,7 @@ def test_search_memories_max_mode_calls_judge(monkeypatch, palace_path, large_se
     assert isinstance(spy.call_args[0][1], list)
     # Read the actual config value rather than hardcoding 10 — prevents silent
     # test failure if CASTLE_LLM_JUDGE_TOP_N is set in CI or castle.yaml overrides it.
-    from cognitive_castle.config import CognitiveCastleConfig
+    from prosaic_castle.config import CognitiveCastleConfig
 
     assert len(spy.call_args[0][1]) == CognitiveCastleConfig().llm_judge_top_n
     # Result has 3 items per n_results
@@ -320,10 +320,10 @@ def test_search_memories_max_mode_identity_fallback_preserves_stage3_order(
     monkeypatch, palace_path, large_seeded_collection
 ):
     """Identity-ordering from judge means final result equals standard-mode output."""
-    monkeypatch.setattr("cognitive_castle.judge.judge", lambda *a, **kw: list(range(10)))
+    monkeypatch.setattr("prosaic_castle.judge.judge", lambda *a, **kw: list(range(10)))
     # Stub the cross-encoder (Stage 3) so these Stage-4 tests never touch the GPU.
     monkeypatch.setattr(
-        "cognitive_castle.reranker.rerank",
+        "prosaic_castle.reranker.rerank",
         lambda query, candidates, **kw: [1.0 - i * 0.1 for i in range(len(candidates))],
     )
 
@@ -338,7 +338,7 @@ def test_search_memories_max_mode_identity_fallback_preserves_stage3_order(
 
 
 def test_cli_search_routes_through_new_pipeline(tmp_path, capsys):
-    """`castle search` (CLI) goes through the 3-stage pipeline, not legacy vector-only."""
+    """`prosaic-castle search` (CLI) goes through the 3-stage pipeline, not legacy vector-only."""
     fake_hits = [
         {
             "id": "d1",
@@ -350,7 +350,7 @@ def test_cli_search_routes_through_new_pipeline(tmp_path, capsys):
         },
     ]
     with patch(
-        "cognitive_castle.searcher._new_pipeline_search",
+        "prosaic_castle.searcher._new_pipeline_search",
         return_value=fake_hits,
     ) as mock_pipeline:
         search("authentication", str(tmp_path / "palace"), n_results=5)
@@ -368,7 +368,7 @@ def test_cli_search_routes_through_new_pipeline(tmp_path, capsys):
 
 def test_search_memories_return_dict_has_quality_fields_when_enabled(tmp_path, monkeypatch):
     """mode='max': returned hits include quality_* fields."""
-    import cognitive_castle.searcher as searcher_mod
+    import prosaic_castle.searcher as searcher_mod
 
     # Stub _new_pipeline_search to return a hand-crafted result
     def stub_pipeline(query, palace_path, wing, room, n_results, cfg, **kwargs):
@@ -414,7 +414,7 @@ def test_search_memories_return_dict_has_default_quality_fields_when_disabled(
     tmp_path, monkeypatch
 ):
     """mode='fast': returned hits have default quality_* fields (Stage 6 skipped)."""
-    import cognitive_castle.searcher as searcher_mod
+    import prosaic_castle.searcher as searcher_mod
 
     def stub_pipeline(query, palace_path, wing, room, n_results, cfg, **kwargs):
         return [
@@ -454,7 +454,7 @@ def test_search_memories_return_dict_has_default_quality_fields_when_disabled(
 
 def test_print_search_results_renders_quality_high_audit_line(capsys):
     """When quality_tier='high', the QUALITY: line is printed."""
-    from cognitive_castle.searcher import _print_search_results
+    from prosaic_castle.searcher import _print_search_results
 
     result = {
         "results": [
@@ -481,7 +481,7 @@ def test_print_search_results_renders_quality_high_audit_line(capsys):
 
 def test_print_search_results_renders_quality_medium_audit_line(capsys):
     """When quality_tier='medium', the QUALITY: line is printed."""
-    from cognitive_castle.searcher import _print_search_results
+    from prosaic_castle.searcher import _print_search_results
 
     result = {
         "results": [
@@ -507,7 +507,7 @@ def test_print_search_results_renders_quality_medium_audit_line(capsys):
 
 def test_print_search_results_suppresses_quality_line_when_tier_none(capsys):
     """When quality_tier=None, NO QUALITY: line is printed."""
-    from cognitive_castle.searcher import _print_search_results
+    from prosaic_castle.searcher import _print_search_results
 
     result = {
         "results": [
@@ -549,7 +549,7 @@ def test_search_memories_default_mode_is_max(palace_path):
         captured.update(kwargs)
         return _make_fake_pipeline_result()
 
-    with patch("cognitive_castle.searcher._new_pipeline_search", side_effect=stub):
+    with patch("prosaic_castle.searcher._new_pipeline_search", side_effect=stub):
         search_memories(query="q", palace_path=palace_path)
     assert captured.get("mode") == "max"
 
@@ -562,7 +562,7 @@ def test_search_memories_mode_fast_threads_through(palace_path):
         captured.update(kwargs)
         return _make_fake_pipeline_result()
 
-    with patch("cognitive_castle.searcher._new_pipeline_search", side_effect=stub):
+    with patch("prosaic_castle.searcher._new_pipeline_search", side_effect=stub):
         search_memories(query="q", palace_path=palace_path, mode="fast")
     assert captured.get("mode") == "fast"
 
@@ -580,14 +580,14 @@ def test_search_memories_invalid_mode_raises(palace_path, seeded_collection):
 
 class TestNoveltyExtraction:
     def test_extract_novelty_from_metadata_json(self):
-        from cognitive_castle.searcher import _extract_novelty
+        from prosaic_castle.searcher import _extract_novelty
         import json as _json
 
         row = {"metadata_json": _json.dumps({"novelty": 0.07})}
         assert _extract_novelty(row) == 0.07
 
     def test_extract_novelty_absent_or_malformed_is_none(self):
-        from cognitive_castle.searcher import _extract_novelty
+        from prosaic_castle.searcher import _extract_novelty
         import json as _json
 
         assert _extract_novelty({"metadata_json": _json.dumps({})}) is None
@@ -598,7 +598,7 @@ class TestNoveltyExtraction:
         assert _extract_novelty({"metadata_json": _json.dumps({"novelty": "high"})}) is None
 
     def test_extract_novelty_non_dict_json_is_none(self):
-        from cognitive_castle.searcher import _extract_novelty
+        from prosaic_castle.searcher import _extract_novelty
 
         assert _extract_novelty({"metadata_json": "5"}) is None
         assert _extract_novelty({"metadata_json": "null"}) is None
@@ -609,7 +609,7 @@ class TestInfoWeightGate:
     def test_search_memories_accepts_info_weight_kwarg(self):
         """Signature-level guard: the kwarg exists and defaults False."""
         import inspect
-        from cognitive_castle.searcher import search_memories, search
+        from prosaic_castle.searcher import search_memories, search
 
         for fn in (search_memories, search):
             sig = inspect.signature(fn)

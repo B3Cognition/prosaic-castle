@@ -6,8 +6,8 @@ import sys
 
 import pytest
 
-from cognitive_castle.memory import MemoryService
-from cognitive_castle.memory_types import MemoryError
+from prosaic_castle.memory import MemoryService
+from prosaic_castle.memory_types import MemoryError
 
 
 def test_fts_search_in_fresh_process_never_imports_models_or_optional_engines(tmp_path):
@@ -16,14 +16,14 @@ import importlib.abc, sys
 from types import SimpleNamespace
 class Guard(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname, path=None, target=None):
-        if fullname.startswith(("torch", "sentence_transformers", "cognitive_castle.embedding",
-            "cognitive_castle.reranker", "cognitive_castle.soar", "cognitive_castle.sue",
-            "cognitive_castle.quality", "cognitive_castle.understanding", "spacy")):
+        if fullname.startswith(("torch", "sentence_transformers", "prosaic_castle.embedding",
+            "prosaic_castle.reranker", "prosaic_castle.soar", "prosaic_castle.sue",
+            "prosaic_castle.quality", "prosaic_castle.understanding", "spacy")):
             raise AssertionError("forbidden import: " + fullname)
 sys.meta_path.insert(0, Guard())
-from cognitive_castle.config import CognitiveCastleConfig
-from cognitive_castle.context import PalacePaths
-from cognitive_castle.searcher import search_memories, SearchUnavailableError
+from prosaic_castle.config import CognitiveCastleConfig
+from prosaic_castle.context import PalacePaths
+from prosaic_castle.searcher import search_memories, SearchUnavailableError
 rows = [
     {"id":"foreign", "text":"secret", "wing":"denied"},
     {"id":"incomplete", "text":"draft", "wing":"allowed", "metadata_json":'{"ingest_complete":false}'},
@@ -65,9 +65,9 @@ else: raise AssertionError("failed FTS silently fell back")
 
 
 def test_default_health_requires_fts_and_does_not_degrade_for_unverified_dense(synthetic_palace):
-    from cognitive_castle.config import CognitiveCastleConfig
-    from cognitive_castle.context import CastleContext, PalacePaths
-    from cognitive_castle.provider_setup import prepare_provider
+    from prosaic_castle.config import CognitiveCastleConfig
+    from prosaic_castle.context import CastleContext, PalacePaths
+    from prosaic_castle.provider_setup import prepare_provider
 
     paths = PalacePaths.resolve(synthetic_palace.root)
     cfg = CognitiveCastleConfig()
@@ -95,9 +95,9 @@ def test_default_health_requires_fts_and_does_not_degrade_for_unverified_dense(s
 
 
 def test_default_worker_starts_and_searches_with_models_forbidden(synthetic_palace, tmp_path):
-    from cognitive_castle.config import CognitiveCastleConfig
-    from cognitive_castle.context import PalacePaths
-    from cognitive_castle.provider_setup import prepare_provider
+    from prosaic_castle.config import CognitiveCastleConfig
+    from prosaic_castle.context import PalacePaths
+    from prosaic_castle.provider_setup import prepare_provider
 
     config = tmp_path / "config.json"
     config.write_text(json.dumps({"embedder_dim": 4, "embedder_model": "unverified"}))
@@ -116,13 +116,13 @@ class ForbiddenLoader(importlib.abc.Loader):
         raise AssertionError("model imported: " + module.__name__)
 class Guard(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname, path=None, target=None):
-        if fullname.startswith(("torch", "sentence_transformers", "cognitive_castle.embedding", "cognitive_castle.reranker")):
+        if fullname.startswith(("torch", "sentence_transformers", "prosaic_castle.embedding", "prosaic_castle.reranker")):
             return importlib.machinery.ModuleSpec(fullname, ForbiddenLoader())
 sys.meta_path.insert(0, Guard())
 sys.argv = ["worker"] + sys.argv[1:]
-runpy.run_module("cognitive_castle.provider_worker", run_name="__main__")
+runpy.run_module("prosaic_castle.provider_worker", run_name="__main__")
 assert not attempts, attempts
-assert not {"torch", "sentence_transformers", "cognitive_castle.embedding", "cognitive_castle.reranker"}.intersection(sys.modules)
+assert not {"torch", "sentence_transformers", "prosaic_castle.embedding", "prosaic_castle.reranker"}.intersection(sys.modules)
 """
     frames = [
         {"version": 1, "id": "1", "op": "hello", "args": {}},
@@ -159,9 +159,9 @@ assert not {"torch", "sentence_transformers", "cognitive_castle.embedding", "cog
 def test_fts_groups_exact_copies_preserves_conflicts_and_ignores_neural_budget(
     synthetic_palace, tmp_path
 ):
-    from cognitive_castle.config import CognitiveCastleConfig
-    from cognitive_castle.context import CastleContext, PalacePaths
-    from cognitive_castle.provider_setup import prepare_provider
+    from prosaic_castle.config import CognitiveCastleConfig
+    from prosaic_castle.context import CastleContext, PalacePaths
+    from prosaic_castle.provider_setup import prepare_provider
 
     synthetic_palace.drawers.upsert(
         ids=["old", "new", "conflict", "foreign"],
@@ -193,7 +193,7 @@ def test_fts_groups_exact_copies_preserves_conflicts_and_ignores_neural_budget(
 
 def test_fts_health_refuses_broken_fts_even_with_valid_dense(synthetic_palace, monkeypatch):
     from types import SimpleNamespace
-    from cognitive_castle.memory import recall_health
+    from prosaic_castle.memory import recall_health
 
     col = synthetic_palace.drawers
     monkeypatch.setattr(col, "dense_available", True)
@@ -208,7 +208,7 @@ def test_fts_health_refuses_broken_fts_even_with_valid_dense(synthetic_palace, m
 
 def test_fts_fingerprint_tracks_ranking_settings_without_neural_settings():
     from types import SimpleNamespace
-    from cognitive_castle.memory import config_fingerprint
+    from prosaic_castle.memory import config_fingerprint
 
     first = SimpleNamespace(embedder_model="one", reranker_model_cpu="one", recency_tau_days=30)
     changed_models = SimpleNamespace(

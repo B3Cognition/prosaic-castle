@@ -5,7 +5,7 @@ import os
 
 import pytest
 
-from cognitive_castle.bounded_json import FrameReader, FrameError, strict_loads, encode_response
+from prosaic_castle.bounded_json import FrameReader, FrameError, strict_loads, encode_response
 
 
 def test_duplicate_keys_nonfinite_and_surrogate_are_rejected():
@@ -80,7 +80,7 @@ def test_windows_partial_deadline_leaves_no_background_reader(monkeypatch):
     import select
     import threading
     from types import SimpleNamespace
-    from cognitive_castle import bounded_json
+    from prosaic_castle import bounded_json
 
     real_os = bounded_json.os
     monkeypatch.setattr(bounded_json, "os", SimpleNamespace(**(vars(real_os) | {"name": "nt"})))
@@ -138,7 +138,7 @@ def test_native_pipe_oversized_frame_stops_while_writer_remains_open():
 
 def test_windows_character_input_is_explicitly_unavailable(monkeypatch):
     from types import SimpleNamespace
-    from cognitive_castle import bounded_json
+    from prosaic_castle import bounded_json
 
     monkeypatch.setattr(bounded_json, "os", SimpleNamespace(**(vars(os) | {"name": "nt"})))
     with open(os.devnull, "rb", buffering=0) as stream:

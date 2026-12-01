@@ -5,8 +5,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from cognitive_castle import searcher
-from cognitive_castle.config import CognitiveCastleConfig
+from prosaic_castle import searcher
+from prosaic_castle.config import CognitiveCastleConfig
 
 
 @pytest.fixture
@@ -24,15 +24,15 @@ def recall(monkeypatch, tmp_path):
     col.vector_search.return_value = rows
     col.fts_search.return_value = []
     col.get_by_ids.side_effect = lambda ids, **kw: [r.copy() for r in rows if r["id"] in ids]
-    monkeypatch.setattr("cognitive_castle.palace.get_collection", lambda *a, **kw: col)
+    monkeypatch.setattr("prosaic_castle.palace.get_collection", lambda *a, **kw: col)
     # Explicit legacy config owns its collection context; supply the same fake
     # recall backend at that boundary, with all ranking/scope assertions intact.
     monkeypatch.setattr(
-        "cognitive_castle.context.CastleContext.get_collection",
+        "prosaic_castle.context.CastleContext.get_collection",
         lambda self, name="castle_drawers": col,
     )
-    monkeypatch.setattr("cognitive_castle.embedding.embed_texts", lambda *a, **kw: [[0.0]])
-    monkeypatch.setattr("cognitive_castle.reranker.rerank", lambda *a, **kw: [-1.0, -2.0])
+    monkeypatch.setattr("prosaic_castle.embedding.embed_texts", lambda *a, **kw: [[0.0]])
+    monkeypatch.setattr("prosaic_castle.reranker.rerank", lambda *a, **kw: [-1.0, -2.0])
     return col, tmp_path, CognitiveCastleConfig()
 
 
@@ -97,17 +97,17 @@ def test_judge_order_survives_final_serialization(recall, monkeypatch):
 
 
 def test_nonfinite_reranker_is_unavailable(recall, monkeypatch):
-    monkeypatch.setattr("cognitive_castle.reranker.rerank", lambda *a, **kw: [float("nan"), 1.0])
+    monkeypatch.setattr("prosaic_castle.reranker.rerank", lambda *a, **kw: [float("nan"), 1.0])
     with pytest.raises(searcher.SearchError, match="nonfinite"):
         run(recall)
 
 
 def test_explicit_context_does_not_resolve_ambient_palace(recall, monkeypatch):
-    from cognitive_castle.context import PalacePaths
+    from prosaic_castle.context import PalacePaths
 
     col, path, cfg = recall
     monkeypatch.setattr(
-        "cognitive_castle.palace.get_collection", Mock(side_effect=AssertionError("ambient palace"))
+        "prosaic_castle.palace.get_collection", Mock(side_effect=AssertionError("ambient palace"))
     )
     context = SimpleNamespace(
         config=cfg,
@@ -122,11 +122,11 @@ def test_explicit_context_does_not_resolve_ambient_palace(recall, monkeypatch):
 
 def test_quality_boost_cannot_demote_signed_hit(monkeypatch):
     import sys
-    from cognitive_castle.quality_rerank import apply_quality_rerank
+    from prosaic_castle.quality_rerank import apply_quality_rerank
 
     monkeypatch.setitem(
         sys.modules,
-        "cognitive_castle.understanding",
+        "prosaic_castle.understanding",
         SimpleNamespace(
             analyze_with_enhanced_metrics=lambda text, **kwargs: {
                 "enhanced_metrics": {"overall_weighted_average": 1.0 if text == "boost" else 0.0}
@@ -156,19 +156,19 @@ import sys
 class Forbid(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname, path=None, target=None):
         if any(fullname == name or fullname.startswith(name + ".") for name in (
-            "cognitive_castle.soar_bridge", "cognitive_castle.quality_rerank",
-            "cognitive_castle.understanding", "cognitive_castle.sue",
-            "cognitive_castle.judge", "cognitive_castle.llm_client", "spacy")):
+            "prosaic_castle.soar_bridge", "prosaic_castle.quality_rerank",
+            "prosaic_castle.understanding", "prosaic_castle.sue",
+            "prosaic_castle.judge", "prosaic_castle.llm_client", "spacy")):
             raise AssertionError("optional engine imported: " + fullname)
 sys.meta_path.insert(0, Forbid())
 from unittest.mock import patch
-from cognitive_castle.config import CognitiveCastleConfig
-from cognitive_castle.searcher import search_memories
+from prosaic_castle.config import CognitiveCastleConfig
+from prosaic_castle.searcher import search_memories
 class Collection:
     def vector_search(self, *a, **kw): return [{"id":"a", "wing":"approved", "text":"exact"}]
     def fts_search(self, *a, **kw): return []
     def get_by_ids(self, *a, **kw): return [{"id":"a", "wing":"approved", "text":"exact"}]
-with patch("cognitive_castle.palace.get_collection", return_value=Collection()), patch("cognitive_castle.embedding.embed_texts", return_value=[[0.0]]), patch("cognitive_castle.reranker.rerank", return_value=[-1.0]):
+with patch("prosaic_castle.palace.get_collection", return_value=Collection()), patch("prosaic_castle.embedding.embed_texts", return_value=[[0.0]]), patch("prosaic_castle.reranker.rerank", return_value=[-1.0]):
     result = search_memories("query", sys.argv[1], config=CognitiveCastleConfig(), profile="memory-v1", allowed_wings=frozenset({"approved"}))
     assert result["results"][0]["text"] == "exact"
 """
@@ -184,7 +184,7 @@ with patch("cognitive_castle.palace.get_collection", return_value=Collection()),
 
 @pytest.mark.parametrize("scores", [[0.0, 0.0], [-1.0, -1.0], [2.0, 2.0]])
 def test_neutral_adjustments_preserve_order_and_raw_scores(recall, monkeypatch, scores):
-    monkeypatch.setattr("cognitive_castle.reranker.rerank", lambda *a, **kw: scores)
+    monkeypatch.setattr("prosaic_castle.reranker.rerank", lambda *a, **kw: scores)
     monkeypatch.setattr(searcher, "_stage_5_soar", lambda rows, cfg, query="": rows)
     monkeypatch.setattr(searcher, "_stage_6_quality", lambda rows, cfg: rows)
     monkeypatch.setattr(searcher, "_stage_4_judge", lambda q, rows, cfg: rows)
@@ -208,7 +208,7 @@ def test_recall_and_hydration_defend_allowed_wings(recall, monkeypatch):
 def test_explicit_config_reaches_query_embedding(recall, monkeypatch):
     _, path, cfg = recall
     embed = Mock(return_value=[[0.0]])
-    monkeypatch.setattr("cognitive_castle.embedding.embed_texts", embed)
+    monkeypatch.setattr("prosaic_castle.embedding.embed_texts", embed)
     searcher.search_memories("query", str(path), config=cfg, mode="fast")
     assert embed.call_args.kwargs["cfg"] is cfg
 
@@ -217,7 +217,7 @@ def test_unverified_dense_does_not_load_embedding_model(recall, monkeypatch):
     col, _, _ = recall
     col.dense_available = False
     embed = Mock(side_effect=AssertionError("disabled embedding model loaded"))
-    monkeypatch.setattr("cognitive_castle.embedding.embed_texts", embed)
+    monkeypatch.setattr("prosaic_castle.embedding.embed_texts", embed)
     result = run(recall)
     embed.assert_not_called()
     col.vector_search.assert_not_called()
@@ -238,7 +238,7 @@ def test_memory_profile_excludes_incomplete_revision_before_rerank_budget(
     col, _, cfg = recall
     col.vector_search.return_value[0]["metadata_json"] = metadata
     cfg._file_config["reranker_k_interactive"] = 1
-    monkeypatch.setattr("cognitive_castle.reranker.rerank", lambda q, docs, **kw: [1.0] * len(docs))
+    monkeypatch.setattr("prosaic_castle.reranker.rerank", lambda q, docs, **kw: [1.0] * len(docs))
     result = run(recall, n_results=1)
     assert [r["id"] for r in result["results"]] == ["b"]
 

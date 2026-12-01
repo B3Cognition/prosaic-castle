@@ -1,6 +1,6 @@
 # Shipped rule compatibility
 
-`cognitive_castle.prosaic_boosts.apply_shipped_boosts` is an explicit opt-in
+`prosaic_castle.prosaic_boosts.apply_shipped_boosts` is an explicit opt-in
 Python policy for the four retained `castle-boost.soar` productions. It does
 not import SML, execute productions, read the current time, or infer the project
 from environment variables. Callers supply trusted `now` (finite Unix seconds)
@@ -8,7 +8,7 @@ and `project` (default `"default"`), plus the original query. Searcher, legacy
 SOAR modules, configuration and default provider profiles remain independent.
 
 ```python
-from cognitive_castle.prosaic_boosts import apply_shipped_boosts
+from prosaic_castle.prosaic_boosts import apply_shipped_boosts
 
 boosted = apply_shipped_boosts(
     hits, query="decision about storage", project="my-project", now=1792713600.0

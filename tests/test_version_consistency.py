@@ -1,8 +1,8 @@
 import re
 from pathlib import Path
 
-from cognitive_castle import __version__
-from cognitive_castle.mcp_server import handle_request
+from prosaic_castle import __version__
+from prosaic_castle.mcp_server import handle_request
 
 
 def _expected_version() -> str:

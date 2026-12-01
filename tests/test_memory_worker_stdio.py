@@ -6,8 +6,8 @@ import sys
 
 import pytest
 
-from cognitive_castle.context import PalacePaths
-from cognitive_castle.provider_setup import prepare_provider
+from prosaic_castle.context import PalacePaths
+from prosaic_castle.provider_setup import prepare_provider
 
 
 @pytest.mark.parametrize("force_tcp_socketpair", [False, True], ids=["native", "tcp-fallback"])
@@ -27,7 +27,7 @@ def test_real_worker_real_lance_no_engines_network_or_store_writes(
             }
         )
     )
-    from cognitive_castle.config import CognitiveCastleConfig
+    from prosaic_castle.config import CognitiveCastleConfig
 
     config = CognitiveCastleConfig(config_dir=cfg_dir)
     synthetic_palace.drawers.upsert(
@@ -86,14 +86,14 @@ def assert_network_guard():
             else:
                 raise AssertionError("connect guard was bypassed: " + address)
 assert_network_guard()
-from cognitive_castle import embedding, reranker
+from prosaic_castle import embedding, reranker
 embedding._get_model = lambda *args, **kwargs: None
 embedding.embed_texts = lambda texts, **kwargs: [[1.,0.,0.,0.] for _ in texts]
 def score(query, candidates, **kwargs):
     os.write(1, b"dependency diagnostic on native stdout\\n")
     return [float(len(candidates) - i) for i in range(len(candidates))]
 reranker.rerank = score
-from cognitive_castle.provider_worker import main
+from prosaic_castle.provider_worker import main
 try:
     main()
 finally:

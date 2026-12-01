@@ -13,7 +13,7 @@ import sys
 import pytest
 
 # Adapted from Echelon a4286d83: packaged import and portable subprocess fixtures.
-from cognitive_castle._vendor.sue import sue_dialectic as dial
+from prosaic_castle._vendor.sue import sue_dialectic as dial
 
 v1 = dial.v1
 

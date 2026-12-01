@@ -56,8 +56,8 @@ def main() -> int:
         print(f"ERROR: palace not found at {palace_path}", file=sys.stderr)
         return 2
 
-    from cognitive_castle.palace import get_collection
-    from cognitive_castle.understanding import analyze_with_enhanced_metrics
+    from prosaic_castle.palace import get_collection
+    from prosaic_castle.understanding import analyze_with_enhanced_metrics
 
     col = get_collection(palace_path=palace_path)
     all_ids = col.list_drawer_ids()

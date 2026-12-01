@@ -15,10 +15,10 @@ import tempfile
 PREPARE = r"""
 import json, sys
 from pathlib import Path
-from cognitive_castle.config import CognitiveCastleConfig
-from cognitive_castle.context import PalacePaths
-from cognitive_castle.backends.lancedb_backend import LanceDBBackend
-from cognitive_castle.provider_setup import prepare_provider
+from prosaic_castle.config import CognitiveCastleConfig
+from prosaic_castle.context import PalacePaths
+from prosaic_castle.backends.lancedb_backend import LanceDBBackend
+from prosaic_castle.provider_setup import prepare_provider
 root = Path(sys.argv[1])
 config_dir = root / "config"
 config_dir.mkdir(parents=True)
@@ -42,7 +42,7 @@ recency = sys.argv[5] == "true"
 def state():
     return {str(p.relative_to(root / "palace")): (hashlib.sha256(p.read_bytes()).hexdigest(), p.stat().st_mtime_ns, p.stat().st_mode) for p in (root / "palace").rglob("*") if p.is_file()}
 before, started = state(), time.monotonic()
-argv = (worker, guard) if not os.environ.get("CASTLE_SMOKE_COVERAGE") else (worker, "-m", "coverage", "run", "--parallel-mode", "--source=cognitive_castle", guard)
+argv = (worker, guard) if not os.environ.get("CASTLE_SMOKE_COVERAGE") else (worker, "-m", "coverage", "run", "--parallel-mode", "--source=prosaic_castle", guard)
 provider = CastleMemoryProvider(WorkerCommand(argv), palace_path=root / "palace", namespace="qualification", config_path=root / "config/config.json", allowed_wings=("approved",), recency_boost=recency, **({} if profile == "memory-fts-v1" else {"profile":profile}))
 try:
     health = provider.health()
@@ -64,7 +64,7 @@ try:
 finally:
     provider.close()
 assert state() == before
-assert not any(name.split(".")[0] in {"cognitive_castle","torch","spacy"} for name in sys.modules)
+assert not any(name.split(".")[0] in {"cognitive_castle","prosaic_castle","torch","spacy"} for name in sys.modules)
 try:
     os.kill(child, 0)
     raise AssertionError("worker not reaped")
@@ -83,14 +83,14 @@ class ForbiddenLoader(importlib.abc.Loader):
         raise AssertionError("forbidden module initialized: " + module.__name__)
 class Guard(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname, path=None, target=None):
-        neural = ("torch", "sentence_transformers", "cognitive_castle.embedding", "cognitive_castle.reranker") if "--profile" not in sys.argv or sys.argv[sys.argv.index("--profile") + 1] == "memory-fts-v1" else ()
-        if fullname.startswith(("cognitive_castle.soar", "cognitive_castle.sue", "cognitive_castle.quality", "cognitive_castle.understanding", "cognitive_castle.llm", "cognitive_castle.judge", "spacy") + neural):
+        neural = ("torch", "sentence_transformers", "prosaic_castle.embedding", "prosaic_castle.reranker") if "--profile" not in sys.argv or sys.argv[sys.argv.index("--profile") + 1] == "memory-fts-v1" else ()
+        if fullname.startswith(("cognitive_castle", "prosaic_castle.soar", "prosaic_castle.sue", "prosaic_castle.quality", "prosaic_castle.understanding", "prosaic_castle.llm", "prosaic_castle.judge", "spacy") + neural):
             return importlib.machinery.ModuleSpec(fullname, ForbiddenLoader())
 sys.meta_path.insert(0, Guard())
 def no_network(*args, **kwargs):
     raise AssertionError("network forbidden")
 socket.socket.connect = no_network
-runpy.run_module("cognitive_castle.provider_worker", run_name="__main__")
+runpy.run_module("prosaic_castle.provider_worker", run_name="__main__")
 assert not attempts, attempts
 """
 

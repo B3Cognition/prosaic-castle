@@ -1,5 +1,8 @@
 # Releasing Cognitive Castle
 
+This workflow is preserved as upstream release documentation. For current
+Prosaic Castle artifact builds, see [the build guide](../PROSAIC_CASTLE.md#repository-and-unpublished-pilot).
+
 One-liner: bump the four version files, tag on `develop`, push tag,
 create a GitHub Release, and let the `Publish to PyPI` workflow do the
 rest.

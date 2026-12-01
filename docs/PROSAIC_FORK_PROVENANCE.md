@@ -2,17 +2,15 @@
 
 Upstream project: Cognitive Castle. Qualified source baseline:
 `53637196cc215e9bd5b85b9253b3430b2781b884`. The MIT license and attribution remain
-in `LICENSE`. This independent local fork preserves the original `README.md`,
-legacy imports, plugin metadata, historic evidence and tests. It does not imply
-an upstream release, endorsement, backport or publication.
+in `LICENSE`. This independent fork preserves the original `README.md` text,
+historic evidence and tests. It is maintained at `B3Cognition/prosaic-castle`.
 
-The initial fork's distribution is `prosaic-castle==3.4.2`, retaining the baseline
-engine version for compatibility. It adds `prosaic_castle` and the
-`prosaic-castle-provider` command. Retaining `cognitive_castle` means the fork
-cannot safely share an environment with the original `cognitive-castle`
-distribution. The new command rejects detected coinstallation before importing
-the legacy worker. This guard cannot repair environments already overwritten
-by a package installer, nor identify source trees copied without metadata.
+The original pilot bundle retained `cognitive_castle` and the upstream CLI
+names. The current fork packages `prosaic_castle` and exposes `prosaic-castle`,
+`prosaic-castle-mcp`, and `prosaic-castle-provider`. Separate installed files
+allow the current fork and Cognitive Castle to share a Python environment.
+The palace format and identity are retained, and both applications can still
+point to the same `~/.castle` paths. See the [migration guide](../PROSAIC_CASTLE.md#import-namespace-compatibility).
 
 Base packaging excludes sentence-transformers and spaCy requirements. The
 `dense` and `legacy` extras make those dependencies explicit while preserving

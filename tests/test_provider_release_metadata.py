@@ -21,7 +21,7 @@ def test_worker_release_uses_a_new_consistent_version():
     value = ast.literal_eval(
         next(
             line.split("=", 1)[1].strip()
-            for line in (ROOT / "cognitive_castle/version.py").read_text().splitlines()
+            for line in (ROOT / "prosaic_castle/version.py").read_text().splitlines()
             if line.startswith("__version__")
         )
     )

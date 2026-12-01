@@ -5,7 +5,7 @@ import json
 
 import pytest
 
-from cognitive_castle.knowledge_graph import KnowledgeGraph
+from prosaic_castle.knowledge_graph import KnowledgeGraph
 
 
 def _registry(path, name="Alice"):
@@ -22,8 +22,8 @@ def _registry(path, name="Alice"):
 
 
 def test_explicit_migration_copies_live_wal_and_registry_without_deleting_originals(tmp_path):
-    from cognitive_castle.context import CastleContext, PalacePaths
-    from cognitive_castle.context_migration import migrate_auxiliary_state
+    from prosaic_castle.context import CastleContext, PalacePaths
+    from prosaic_castle.context_migration import migrate_auxiliary_state
     from types import SimpleNamespace
 
     root = tmp_path / "palace"
@@ -57,7 +57,7 @@ def test_explicit_migration_copies_live_wal_and_registry_without_deleting_origin
 
 
 def test_migration_is_idempotent_for_identical_selected_sources(tmp_path):
-    from cognitive_castle.context_migration import migrate_auxiliary_state
+    from prosaic_castle.context_migration import migrate_auxiliary_state
 
     root = tmp_path / "palace"
     root.mkdir()
@@ -78,7 +78,7 @@ def test_migration_is_idempotent_for_identical_selected_sources(tmp_path):
 
 
 def test_migration_never_overwrites_a_different_private_target(tmp_path):
-    from cognitive_castle.context_migration import migrate_auxiliary_state
+    from prosaic_castle.context_migration import migrate_auxiliary_state
 
     root = tmp_path / "palace"
     state = root / ".castle"
@@ -93,7 +93,7 @@ def test_migration_never_overwrites_a_different_private_target(tmp_path):
 
 
 def test_migration_never_overwrites_an_existing_different_manifest(tmp_path):
-    from cognitive_castle.context_migration import migrate_auxiliary_state
+    from prosaic_castle.context_migration import migrate_auxiliary_state
 
     root = tmp_path / "palace"
     state = root / ".castle"
@@ -109,7 +109,7 @@ def test_migration_never_overwrites_an_existing_different_manifest(tmp_path):
 
 
 def test_migration_validates_all_inputs_before_publication(tmp_path):
-    from cognitive_castle.context_migration import migrate_auxiliary_state
+    from prosaic_castle.context_migration import migrate_auxiliary_state
 
     root = tmp_path / "palace"
     root.mkdir()
@@ -126,7 +126,7 @@ def test_migration_validates_all_inputs_before_publication(tmp_path):
 
 
 def test_manifest_failure_is_retryable_and_never_changes_legacy_bytes(tmp_path, monkeypatch):
-    from cognitive_castle import context_migration
+    from prosaic_castle import context_migration
 
     root = tmp_path / "palace"
     root.mkdir()
@@ -150,7 +150,7 @@ def test_manifest_failure_is_retryable_and_never_changes_legacy_bytes(tmp_path, 
 
 
 def test_migration_rejects_escaping_private_state(tmp_path):
-    from cognitive_castle.context_migration import migrate_auxiliary_state
+    from prosaic_castle.context_migration import migrate_auxiliary_state
 
     root, outside = tmp_path / "palace", tmp_path / "outside"
     root.mkdir()
@@ -164,7 +164,7 @@ def test_migration_rejects_escaping_private_state(tmp_path):
 
 
 def test_migration_requires_explicit_sources_and_existing_root(tmp_path):
-    from cognitive_castle.context_migration import migrate_auxiliary_state
+    from prosaic_castle.context_migration import migrate_auxiliary_state
 
     with pytest.raises(ValueError):
         migrate_auxiliary_state(tmp_path)
@@ -176,8 +176,8 @@ def test_migration_requires_explicit_sources_and_existing_root(tmp_path):
 
 
 def test_graph_only_migration_does_not_import_unselected_shared_registry(tmp_path):
-    from cognitive_castle.context import PalacePaths
-    from cognitive_castle.context_migration import migrate_auxiliary_state
+    from prosaic_castle.context import PalacePaths
+    from prosaic_castle.context_migration import migrate_auxiliary_state
 
     root = tmp_path / "palace"
     root.mkdir()
@@ -192,8 +192,8 @@ def test_graph_only_migration_does_not_import_unselected_shared_registry(tmp_pat
 
 @pytest.mark.parametrize("unselected_kind", ["graph", "registry"])
 def test_partial_migration_preserves_existing_in_palace_binding(tmp_path, unselected_kind):
-    from cognitive_castle.context import CastleContext, PalacePaths
-    from cognitive_castle.context_migration import migrate_auxiliary_state
+    from prosaic_castle.context import CastleContext, PalacePaths
+    from prosaic_castle.context_migration import migrate_auxiliary_state
     from types import SimpleNamespace
 
     root = tmp_path / "palace"
@@ -226,8 +226,8 @@ def test_partial_migration_preserves_existing_in_palace_binding(tmp_path, unsele
 
 
 def test_registry_only_migration_does_not_import_unselected_shared_graph(tmp_path):
-    from cognitive_castle.context import PalacePaths
-    from cognitive_castle.context_migration import migrate_auxiliary_state
+    from prosaic_castle.context import PalacePaths
+    from prosaic_castle.context_migration import migrate_auxiliary_state
 
     root = tmp_path / "palace"
     root.mkdir()
@@ -242,7 +242,7 @@ def test_registry_only_migration_does_not_import_unselected_shared_graph(tmp_pat
 
 
 def test_ambiguous_unselected_private_bindings_fail_before_publication(tmp_path):
-    from cognitive_castle.context_migration import migrate_auxiliary_state
+    from prosaic_castle.context_migration import migrate_auxiliary_state
 
     root = tmp_path / "palace"
     state = root / ".castle"

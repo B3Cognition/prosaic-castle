@@ -2,7 +2,7 @@
 
 import contextlib
 
-from cognitive_castle.convo_miner import (
+from prosaic_castle.convo_miner import (
     _file_chunks_locked,
     chunk_exchanges,
     detect_convo_room,
@@ -117,7 +117,7 @@ class TestScanConvos:
 
 class TestFileChunksLocked:
     def test_uses_bounded_upsert_batches(self, monkeypatch, tmp_path):
-        import cognitive_castle.convo_miner as convo_miner
+        import prosaic_castle.convo_miner as convo_miner
 
         class FakeCol:
             def __init__(self):

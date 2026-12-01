@@ -2,7 +2,7 @@
 
 import pytest
 
-from cognitive_castle.knowledge_graph import KnowledgeGraph
+from prosaic_castle.knowledge_graph import KnowledgeGraph
 
 
 @pytest.fixture

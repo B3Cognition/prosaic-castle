@@ -1,6 +1,6 @@
-# Cognitive Castle in your MCP client
+# Prosaic Castle in your MCP client
 
-Castle ships an MCP server (`castle-mcp`) that any [Model Context
+Castle ships an MCP server (`prosaic-castle-mcp`) that any [Model Context
 Protocol](https://modelcontextprotocol.io/) client can consume. The
 result is the same in every host: your AI agent gets `castle_*` tools
 in its tool palette and can read/write your local palace during
@@ -9,48 +9,48 @@ conversation.
 Claude Code and Codex have dedicated plugins with MCP tools and conversation
 capture hooks. Codex also bundles a recall/remember skill; follow the
 [Codex plugin setup guide](codex-plugin.md) for installation and hook activation.
-Other MCP clients can register `castle-mcp` directly for memory tools.
+Other MCP clients can register `prosaic-castle-mcp` directly for memory tools.
 
 ## Install prerequisites once
 
 ```bash
-git clone https://github.com/B3Cognition/cognitive-castle.git
-cd cognitive-castle
-pip install -e .
+git clone https://github.com/B3Cognition/prosaic-castle.git
+cd prosaic-castle
+python -m pip install -e ".[legacy]"
 # Verify the entry points landed on PATH
-which castle && which castle-mcp
+which prosaic-castle && which prosaic-castle-mcp
 ```
 
 Initialize a palace once (per project or globally):
 
 ```bash
-castle init ~/projects/myapp --yes
+prosaic-castle init ~/projects/myapp --yes
 ```
 
-Everything below assumes `castle-mcp` is on your `$PATH`.
+Everything below assumes `prosaic-castle-mcp` is on your `$PATH`.
 
 ## Claude Code (highest-fidelity — full plugin experience)
 
 ```
-/plugin marketplace add B3Cognition/cognitive-castle
-/plugin install castle@cognitive-castle
+/plugin marketplace add B3Cognition/prosaic-castle
+/plugin install prosaic-castle@prosaic-castle
 # then fully quit and reopen Claude Code
 ```
 
 That's it. MCP tools + Stop/PreCompact hooks + slash commands
-(`/castle:init`, `/castle:mine`, `/castle:search`, `/castle:status`,
-`/castle:help`) are all wired.
+(`/prosaic-castle:init`, `/prosaic-castle:mine`, `/prosaic-castle:search`, `/prosaic-castle:status`,
+`/prosaic-castle:help`) are all wired.
 
 **Manual alternative** (if you prefer not to use the plugin marketplace):
 
 ```bash
-claude mcp add castle -- castle-mcp
+claude mcp add prosaic-castle -- prosaic-castle-mcp
 ```
 
 ## Codex (OpenAI's coding CLI)
 
-For MCP tools, the `castle` skill, and automatic transcript capture, install the
-`cognitive-castle` plugin using the [step-by-step guide](codex-plugin.md).
+For MCP tools, the `prosaic-castle` skill, and automatic transcript capture, install the
+`prosaic-castle` plugin using the [step-by-step guide](codex-plugin.md).
 It covers PATH setup, the personal marketplace, `/hooks` trust, `/mcp`, updates,
 and verifying a saved conversation. In `/hooks`, select an event such as
 **Stop** to see the plugin name in its details.
@@ -59,31 +59,30 @@ For **tools only**, Codex also reads MCP servers from `~/.codex/config.toml`.
 Use this as an alternative to the bundled plugin registration:
 
 ```toml
-[mcp_servers.castle]
-command = "castle-mcp"
+[mcp_servers.prosaic-castle]
+command = "prosaic-castle-mcp"
 ```
 
-Restart Codex. The 32 `castle_*` tools appear in the tool palette.
+Restart Codex and look for the `castle_*` tools under `prosaic-castle`.
 
 ### Sharing knowledge with Claude Code (recommended)
 
-Castle stores everything in one LanceDB palace at `~/.castle/palace/`.
-Both clients can point at the same palace and the reads/writes go to
-the same tables — anything Claude Code files is instantly visible in
-Codex, and vice-versa.
+The default palace is `~/.castle/palace/`. Both Prosaic Castle clients and an
+installed Cognitive Castle can resolve to the same palace. Use an explicit
+path to select the store each MCP client should read and write.
 
 To pin the palace explicitly (safer if you ever run more than one):
 
 ```toml
-[mcp_servers.castle]
-command = "castle-mcp"
+[mcp_servers.prosaic-castle]
+command = "prosaic-castle-mcp"
 args = ["--palace", "/home/YOU/.castle/palace"]
 ```
 
 And the matching Claude Code registration:
 
 ```bash
-claude mcp add castle -- castle-mcp --palace /home/YOU/.castle/palace
+claude mcp add prosaic-castle -- prosaic-castle-mcp --palace /home/YOU/.castle/palace
 ```
 
 Both clients now write to the same LanceDB tables, so the palace is a
@@ -113,7 +112,7 @@ MCP-only registration does not enable capture. See
 ### Env vars propagate
 
 `CASTLE_EMBEDDER_MODEL`, `CASTLE_PROJECT`, `CASTLE_LLM_*` etc. that
-you set in your shell are inherited by the `castle-mcp` subprocess
+you set in your shell are inherited by the `prosaic-castle-mcp` subprocess
 Codex launches. If you set them for one client, keep them in a
 shared shell profile (`~/.bashrc` / `~/.zshrc`) so Claude Code sees
 the same values — otherwise you can hit `EmbedderIdentityMismatchError`
@@ -127,7 +126,7 @@ Cursor supports MCP via `.cursor/mcp.json` (per-workspace) or
 ```json
 {
   "mcpServers": {
-    "castle": { "command": "castle-mcp" }
+    "prosaic-castle": { "command": "prosaic-castle-mcp" }
   }
 }
 ```
@@ -144,20 +143,20 @@ workspace-level `.vscode/mcp.json` or user-level settings. Add:
 ```json
 {
   "mcpServers": {
-    "castle": { "command": "castle-mcp" }
+    "prosaic-castle": { "command": "prosaic-castle-mcp" }
   }
 }
 ```
 
 Reload the VS Code window. The tools show up in the Copilot Chat tool
-picker under the `castle` prefix.
+picker under the `prosaic-castle` prefix.
 
 Older Copilot builds without MCP support cannot consume Castle — the
 Claude Code plugin, Codex, or Cursor path is the fallback.
 
 ## Gemini CLI
 
-See `examples/gemini_cli_setup.md` — same pattern (`castle-mcp` as the
+See `examples/gemini_cli_setup.md` — same pattern (`prosaic-castle-mcp` as the
 MCP server binary in Gemini CLI's server config).
 
 ## Generic MCP client (anything else)
@@ -166,7 +165,7 @@ Any MCP client that supports the standard `mcpServers` config block
 works. The one line that matters everywhere is:
 
 ```json
-{ "mcpServers": { "castle": { "command": "castle-mcp" } } }
+{ "mcpServers": { "prosaic-castle": { "command": "prosaic-castle-mcp" } } }
 ```
 
 Environment variables (e.g. `CASTLE_LLM_PROVIDER`, `CASTLE_PROJECT`)
@@ -194,12 +193,12 @@ client makes at connection time.
 | Feature | Claude Code | Codex | Cursor | VS Code+Copilot | Gemini CLI | Generic MCP |
 |---|---|---|---|---|---|---|
 | `castle_*` MCP tools | ✅ | ✅ | ✅ | ✅ (recent) | ✅ | ✅ |
-| Slash commands (`/castle:*`) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| Slash commands (`/prosaic-castle:*`) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
 | Auto-mining Stop/PreCompact hooks | ✅ | ✅ (trusted plugin) | ❌ | ❌ | ❌ | ❌ |
 | MCP `initialize.instructions` injection | ✅ | ✅ (if client honours it) | ⚠️ | ⚠️ | ⚠️ | depends |
 | Skill loading | ✅ | ✅ (plugin) | ❌ | ❌ | ❌ | ❌ |
 
 Claude Code and Codex plugins provide tools and capture hooks. Codex requires
 explicit hook review after installation and when definitions change. Clients
-configured only with an MCP server need an explicit `castle mine` invocation
+configured only with an MCP server need an explicit `prosaic-castle mine` invocation
 or their own capture integration to import conversations.

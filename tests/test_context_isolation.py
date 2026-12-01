@@ -20,7 +20,7 @@ def _cfg(**overrides):
 
 def _prepared_table(root, *, identity="test-v1", fts=True):
     import lancedb
-    from cognitive_castle.backends.lancedb_backend import _build_metadata_schema, _build_schema
+    from prosaic_castle.backends.lancedb_backend import _build_metadata_schema, _build_schema
 
     db = lancedb.connect(str(root / "lancedb"))
     table = db.create_table("castle_drawers", schema=_build_schema(_cfg()))
@@ -56,7 +56,7 @@ def _tree(root):
 
 
 def test_read_only_open_has_no_storage_mutation(tmp_path):
-    from cognitive_castle.context import CastleContext, PalacePaths
+    from prosaic_castle.context import CastleContext, PalacePaths
 
     _prepared_table(tmp_path)
     tmp_path.chmod(0o755)
@@ -75,7 +75,7 @@ def test_read_only_open_has_no_storage_mutation(tmp_path):
 
 
 def test_search_explicit_config_opens_collection_with_the_same_embedder(tmp_path, monkeypatch):
-    from cognitive_castle.searcher import search_memories
+    from prosaic_castle.searcher import search_memories
 
     _prepared_table(tmp_path)
     cfg = _cfg(
@@ -90,9 +90,9 @@ def test_search_explicit_config_opens_collection_with_the_same_embedder(tmp_path
         reranker_k_hook=10,
     )
     monkeypatch.setattr(
-        "cognitive_castle.embedding.embed_texts", lambda texts, **kw: [[1.0, 0.0, 0.0, 0.0]]
+        "prosaic_castle.embedding.embed_texts", lambda texts, **kw: [[1.0, 0.0, 0.0, 0.0]]
     )
-    monkeypatch.setattr("cognitive_castle.reranker.rerank", lambda query, docs, **kw: [0.8])
+    monkeypatch.setattr("prosaic_castle.reranker.rerank", lambda query, docs, **kw: [0.8])
     result = search_memories("Tea", str(tmp_path), config=cfg, mode="fast")
     assert [(row["id"], row["text"]) for row in result["results"]] == [
         ("drawer-a", "Tea is preferred.  \n")
@@ -100,7 +100,7 @@ def test_search_explicit_config_opens_collection_with_the_same_embedder(tmp_path
 
 
 def test_sibling_palaces_do_not_share_registry(tmp_path):
-    from cognitive_castle.context import CastleContext, PalacePaths
+    from prosaic_castle.context import CastleContext, PalacePaths
 
     for name, person in [("a", "Alice"), ("b", "Bob")]:
         state = tmp_path / name / ".castle"
@@ -119,7 +119,7 @@ def test_sibling_palaces_do_not_share_registry(tmp_path):
 
 
 def test_default_legacy_layout_remains_readable(tmp_path, monkeypatch):
-    from cognitive_castle.context import PalacePaths
+    from prosaic_castle.context import PalacePaths
 
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
@@ -133,7 +133,7 @@ def test_default_legacy_layout_remains_readable(tmp_path, monkeypatch):
 
 
 def test_ambiguous_layout_requires_migration(tmp_path):
-    from cognitive_castle.context import PalacePaths
+    from prosaic_castle.context import PalacePaths
 
     (tmp_path / "palace").mkdir()
     (tmp_path / "knowledge_graph.sqlite3").write_bytes(b"shared legacy graph")
@@ -143,7 +143,7 @@ def test_ambiguous_layout_requires_migration(tmp_path):
 
 @pytest.mark.parametrize("target", ["../../other.sqlite3", "/tmp/other.sqlite3"])
 def test_path_manifest_cannot_escape_palace(tmp_path, target):
-    from cognitive_castle.context import PalacePaths
+    from prosaic_castle.context import PalacePaths
 
     state = tmp_path / ".castle"
     state.mkdir()
@@ -153,7 +153,7 @@ def test_path_manifest_cannot_escape_palace(tmp_path, target):
 
 
 def test_paths_resolve_aliases_and_missing_context_does_not_create(tmp_path):
-    from cognitive_castle.context import CastleContext, PalacePaths
+    from prosaic_castle.context import CastleContext, PalacePaths
 
     root = tmp_path / "palace"
     root.mkdir()
@@ -167,8 +167,8 @@ def test_paths_resolve_aliases_and_missing_context_does_not_create(tmp_path):
 
 
 def test_explicit_config_ignores_ambient_provider_changes(tmp_path, monkeypatch):
-    from cognitive_castle.config import CognitiveCastleConfig
-    from cognitive_castle.context import CastleContext, PalacePaths
+    from prosaic_castle.config import CognitiveCastleConfig
+    from prosaic_castle.context import CastleContext, PalacePaths
 
     monkeypatch.setenv("CASTLE_EMBEDDER_MODEL", "first/model")
     monkeypatch.setenv("CASTLE_EMBEDDING_DEVICE", "cpu")
@@ -183,8 +183,8 @@ def test_explicit_config_ignores_ambient_provider_changes(tmp_path, monkeypatch)
 
 @pytest.mark.parametrize("identity", [None, "other-model"])
 def test_read_only_legacy_identity_disables_dense_but_preserves_fts(tmp_path, identity):
-    from cognitive_castle.backends.base import EmbedderIdentityMismatchError
-    from cognitive_castle.context import CastleContext, PalacePaths
+    from prosaic_castle.backends.base import EmbedderIdentityMismatchError
+    from prosaic_castle.context import CastleContext, PalacePaths
 
     _prepared_table(tmp_path, identity=identity)
     before = _tree(tmp_path)
@@ -201,7 +201,7 @@ def test_read_only_legacy_identity_disables_dense_but_preserves_fts(tmp_path, id
 
 @pytest.mark.parametrize("operation", ["add", "upsert", "update", "delete", "fts"])
 def test_read_only_collection_rejects_every_mutation(tmp_path, operation):
-    from cognitive_castle.context import CastleContext, PalacePaths
+    from prosaic_castle.context import CastleContext, PalacePaths
 
     _prepared_table(tmp_path)
     before = _tree(tmp_path)
@@ -220,8 +220,8 @@ def test_read_only_collection_rejects_every_mutation(tmp_path, operation):
 
 
 def test_read_only_missing_fts_reports_unavailability_without_rebuild(tmp_path):
-    from cognitive_castle.backends.base import BackendError
-    from cognitive_castle.context import CastleContext, PalacePaths
+    from prosaic_castle.backends.base import BackendError
+    from prosaic_castle.context import CastleContext, PalacePaths
 
     _prepared_table(tmp_path, fts=False)
     before = _tree(tmp_path)
@@ -232,7 +232,7 @@ def test_read_only_missing_fts_reports_unavailability_without_rebuild(tmp_path):
 
 
 def test_read_only_missing_collection_does_not_create_table(tmp_path):
-    from cognitive_castle.context import CastleContext, PalacePaths
+    from prosaic_castle.context import CastleContext, PalacePaths
 
     _prepared_table(tmp_path)
     before = _tree(tmp_path)
@@ -243,7 +243,7 @@ def test_read_only_missing_collection_does_not_create_table(tmp_path):
 
 
 def test_private_state_symlink_cannot_escape_palace(tmp_path):
-    from cognitive_castle.context import PalacePaths
+    from prosaic_castle.context import PalacePaths
 
     root, outside = tmp_path / "palace", tmp_path / "outside"
     root.mkdir()
@@ -254,7 +254,7 @@ def test_private_state_symlink_cannot_escape_palace(tmp_path):
 
 
 def test_read_only_index_symlink_cannot_borrow_another_palace(tmp_path):
-    from cognitive_castle.context import CastleContext, PalacePaths
+    from prosaic_castle.context import CastleContext, PalacePaths
 
     root, outside = tmp_path / "palace", tmp_path / "outside"
     root.mkdir()
@@ -266,9 +266,9 @@ def test_read_only_index_symlink_cannot_borrow_another_palace(tmp_path):
 
 
 def test_long_lived_read_only_context_sees_new_committed_records(tmp_path):
-    from cognitive_castle.backends.lancedb_backend import LanceDBBackend
-    from cognitive_castle.backends.base import PalaceRef
-    from cognitive_castle.context import CastleContext, PalacePaths
+    from prosaic_castle.backends.lancedb_backend import LanceDBBackend
+    from prosaic_castle.backends.base import PalaceRef
+    from prosaic_castle.context import CastleContext, PalacePaths
 
     _prepared_table(tmp_path)
     with CastleContext.open(PalacePaths.resolve(tmp_path), config=_cfg()) as context:

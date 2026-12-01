@@ -1,6 +1,6 @@
 import json
 
-from cognitive_castle import split_mega_files as smf
+from prosaic_castle import split_mega_files as smf
 
 
 # ── Config loading ─────────────────────────────────────────────────────

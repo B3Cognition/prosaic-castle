@@ -3,7 +3,7 @@
 import json
 import pytest
 
-from cognitive_castle import miner
+from prosaic_castle import miner
 
 
 def test_project_publishes_drawer_and_closet_completion(synthetic_palace, tmp_path):

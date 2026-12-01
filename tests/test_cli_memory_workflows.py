@@ -7,9 +7,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from cognitive_castle import cli
-from cognitive_castle.info_score import InfoScoreResult, Neighbour
-from cognitive_castle.prune_suggest import PruneCandidate, PruneSuggestion
+from prosaic_castle import cli
+from prosaic_castle.info_score import InfoScoreResult, Neighbour
+from prosaic_castle.prune_suggest import PruneCandidate, PruneSuggestion
 
 
 @pytest.mark.parametrize("as_json", [False, True])
@@ -18,7 +18,7 @@ def test_info_score_reports_result(as_json, with_neighbours, monkeypatch, capsys
     neighbours = [Neighbour("d1", "original text", 0.8, "project")] if with_neighbours else []
     result = InfoScoreResult(0.2, "medium", neighbours)
     score = MagicMock(return_value=result)
-    monkeypatch.setattr("cognitive_castle.info_score.score_novelty", score)
+    monkeypatch.setattr("prosaic_castle.info_score.score_novelty", score)
     monkeypatch.setattr("sys.stdin", io.StringIO("new text"))
     cli.cmd_info_score(Namespace(text=None, palace="palace", top_k=3, wing="project", json=as_json))
     score.assert_called_once_with("new text", palace_path="palace", top_k=3, wing="project")
@@ -39,7 +39,7 @@ def test_info_score_rejects_empty_input_and_missing_palace(monkeypatch, capsys):
     assert "no text" in capsys.readouterr().err
     args.text = "text"
     monkeypatch.setattr(
-        "cognitive_castle.info_score.score_novelty",
+        "prosaic_castle.info_score.score_novelty",
         MagicMock(side_effect=FileNotFoundError("absent")),
     )
     with pytest.raises(SystemExit) as exc:
@@ -54,7 +54,7 @@ def test_prune_suggestion_is_read_only_and_json_is_complete(as_json, count, monk
         for i in range(count)
     ]
     result = PruneSuggestion(30, 0.1, candidates)
-    monkeypatch.setattr("cognitive_castle.prune_suggest.suggest_candidates", lambda **kw: result)
+    monkeypatch.setattr("prosaic_castle.prune_suggest.suggest_candidates", lambda **kw: result)
     cli.cmd_prune_suggest(
         Namespace(palace="palace", sample=30, threshold=0.1, wing=None, seed=42, json=as_json)
     )
@@ -70,7 +70,7 @@ def test_prune_suggestion_is_read_only_and_json_is_complete(as_json, count, monk
 
 def test_prune_suggestion_missing_palace_is_nonzero(monkeypatch):
     monkeypatch.setattr(
-        "cognitive_castle.prune_suggest.suggest_candidates",
+        "prosaic_castle.prune_suggest.suggest_candidates",
         MagicMock(side_effect=FileNotFoundError("absent")),
     )
     with pytest.raises(SystemExit) as exc:
@@ -95,7 +95,7 @@ def test_compress_keeps_original_drawers_and_writes_only_index(
     backend.get_collection.side_effect = lambda path, name: (
         drawers if name == "castle_drawers" else closets
     )
-    monkeypatch.setattr("cognitive_castle.backends.lancedb_backend.LanceDBBackend", lambda: backend)
+    monkeypatch.setattr("prosaic_castle.backends.lancedb_backend.LanceDBBackend", lambda: backend)
     cli.cmd_compress(Namespace(palace=str(tmp_path), config=None, wing="project", dry_run=dry_run))
     drawers.upsert.assert_not_called()
     drawers.delete.assert_not_called()
@@ -116,7 +116,7 @@ def test_share_codex_writes_config_and_preserves_existing_registration(tmp_path,
     cli.cmd_share(args)
     first = path.read_text()
     assert 'model = "example"' in first
-    assert "[mcp_servers.castle]" in first
+    assert "[mcp_servers.prosaic-castle]" in first
     cli.cmd_share(args)
     assert path.read_text() == first
     args.write = False

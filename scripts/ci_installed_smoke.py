@@ -7,23 +7,31 @@ import hashlib
 import importlib
 from importlib import metadata
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
+import sysconfig
 import tempfile
 
 
 TEXT = "Castle CI synthetic decision: keep source evidence exact. 🙂\r\n\x00End  \n"
 NAMESPACE = "castle-ci-synthetic"
-FORBIDDEN = ("torch", "spacy", "sentence_transformers", "cognitive_castle.soar_bridge")
+FORBIDDEN = (
+    "cognitive_castle",
+    "torch",
+    "spacy",
+    "sentence_transformers",
+    "prosaic_castle.soar_bridge",
+)
 WORKER_BOOTSTRAP = """
 import runpy, sys
 def guard(event, args):
     if event == 'import':
         fullname = args[0]
         if any(fullname == n or fullname.startswith(n + '.') for n in (
-            'torch', 'spacy', 'sentence_transformers', 'cognitive_castle.soar_bridge',
-            'cognitive_castle.judge', 'cognitive_castle.llm_client', 'cognitive_castle.sue')):
+            'cognitive_castle', 'torch', 'spacy', 'sentence_transformers', 'prosaic_castle.soar_bridge',
+            'prosaic_castle.judge', 'prosaic_castle.llm_client', 'prosaic_castle.sue')):
             raise AssertionError('optional engine imported: ' + fullname)
 sys.addaudithook(guard)
 runpy.run_module('prosaic_castle.provider_worker', run_name='__main__')
@@ -41,9 +49,53 @@ def require_installed(module_name, distribution_name):
     return owner.version
 
 
+def assert_installed_entries(root, version):
+    owner = metadata.distribution("prosaic-castle")
+    assert {
+        point.name: point.value for point in owner.entry_points if point.group == "console_scripts"
+    } == {
+        "prosaic-castle": "prosaic_castle.cli:main",
+        "prosaic-castle-mcp": "prosaic_castle.mcp_server:main",
+        "prosaic-castle-provider": "prosaic_castle.provider_worker:main",
+    }
+    assert [
+        (point.name, point.value)
+        for point in owner.entry_points
+        if point.group == "prosaic_castle.backends"
+    ] == [
+        ("lancedb", "prosaic_castle.backends.lancedb_backend:LanceDBBackend"),
+    ]
+    modules = metadata.packages_distributions()
+    assert modules.get("prosaic_castle") == ["prosaic-castle"]
+    assert "prosaic-castle" not in modules.get("cognitive_castle", [])
+
+    scripts = Path(sysconfig.get_path("scripts"))
+    env = {**os.environ, "HOME": str(root), "USERPROFILE": str(root)}
+
+    def run(command, *args, input=""):
+        executable = scripts / (command + (".exe" if os.name == "nt" else ""))
+        result = subprocess.run(
+            [str(executable), *args],
+            input=input,
+            text=True,
+            capture_output=True,
+            cwd=root,
+            env=env,
+            timeout=30,
+            check=True,
+        )
+        return result.stdout.strip()
+
+    assert run("prosaic-castle", "--version") == f"Prosaic Castle {version}"
+    assert "memory-fts-v1" in run("prosaic-castle-provider", "--help")
+    frame = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize"}) + "\n"
+    reply = json.loads(run("prosaic-castle-mcp", "--palace", str(root / "mcp"), input=frame))
+    assert reply["result"]["serverInfo"] == {"name": "prosaic-castle", "version": version}
+
+
 def prepare_fixture(root):
-    from cognitive_castle.config import CognitiveCastleConfig
-    from cognitive_castle.context import CastleContext, PalacePaths
+    from prosaic_castle.config import CognitiveCastleConfig
+    from prosaic_castle.context import CastleContext, PalacePaths
 
     palace, config_path = root / "palace", root / "config.json"
     data = {"embedder_model": "ci-synthetic-no-model", "embedder_dim": 4}
@@ -203,17 +255,17 @@ def main():
     args = parser.parse_args()
     assert sys.flags.isolated == 1, "installed smoke requires python -I"
     versions = {"prosaic-castle": require_installed("prosaic_castle", "prosaic-castle")}
-    require_installed("cognitive_castle", "prosaic-castle")
     if args.component == "adapter":
         versions["b3-prosaic-memory-castle"] = require_installed(
             "prosaic_memory_castle", "b3-prosaic-memory-castle"
         )
     installed = {d.metadata["Name"].lower().replace("_", "-") for d in metadata.distributions()}
-    assert not {"torch", "spacy", "sentence-transformers", "cognitive-castle"} & installed
+    assert not {"torch", "spacy", "sentence-transformers"} & installed
     with tempfile.TemporaryDirectory(prefix="castle-ci-") as temporary:
         root = Path(temporary)
         palace, config_path = prepare_fixture(root)
         if args.component == "provider":
+            assert_installed_entries(root, versions["prosaic-castle"])
             provider_smoke(root, palace, config_path)
         else:
             adapter_smoke(palace, config_path)
@@ -232,7 +284,12 @@ def main():
                     "snapshot",
                     "incomplete-rejected",
                     "recency-off",
-                ],
+                ]
+                + (
+                    ["namespace-ownership", "console-commands"]
+                    if args.component == "provider"
+                    else []
+                ),
             },
             sort_keys=True,
         )

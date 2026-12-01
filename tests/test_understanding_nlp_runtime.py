@@ -17,16 +17,16 @@ def test_parser_and_consumers_import_without_optional_model(monkeypatch):
 
     monkeypatch.setattr(builtins, "__import__", no_model)
     for name in ("markdown_parser", "semantic_metrics", "entity_metrics"):
-        module = importlib.import_module("cognitive_castle.understanding." + name)
+        module = importlib.import_module("prosaic_castle.understanding." + name)
         importlib.reload(module)
 
 
 def test_explicit_opt_out_reaches_parser_semantics_and_entities(monkeypatch):
-    from cognitive_castle.understanding import nlp_runtime
-    from cognitive_castle.understanding.enhanced_metrics import analyze_with_enhanced_metrics
-    from cognitive_castle.understanding.entity_metrics import EntityExtractor
-    from cognitive_castle.understanding.markdown_parser import extract_requirements
-    from cognitive_castle.understanding.semantic_metrics import SemanticAnalyzer
+    from prosaic_castle.understanding import nlp_runtime
+    from prosaic_castle.understanding.enhanced_metrics import analyze_with_enhanced_metrics
+    from prosaic_castle.understanding.entity_metrics import EntityExtractor
+    from prosaic_castle.understanding.markdown_parser import extract_requirements
+    from prosaic_castle.understanding.semantic_metrics import SemanticAnalyzer
 
     def forbidden():
         raise AssertionError("opt-out consulted the shared NLP loader")
@@ -41,10 +41,10 @@ def test_explicit_opt_out_reaches_parser_semantics_and_entities(monkeypatch):
 
 
 def test_concurrent_consumers_share_one_complete_pipeline(monkeypatch):
-    from cognitive_castle.understanding import nlp_runtime
-    from cognitive_castle.understanding.entity_metrics import EntityExtractor
-    from cognitive_castle.understanding.markdown_parser import extract_requirements
-    from cognitive_castle.understanding.semantic_metrics import SemanticAnalyzer
+    from prosaic_castle.understanding import nlp_runtime
+    from prosaic_castle.understanding.entity_metrics import EntityExtractor
+    from prosaic_castle.understanding.markdown_parser import extract_requirements
+    from prosaic_castle.understanding.semantic_metrics import SemanticAnalyzer
 
     calls = []
 
@@ -70,7 +70,7 @@ def test_concurrent_consumers_share_one_complete_pipeline(monkeypatch):
 
 
 def test_missing_model_cached_until_explicit_reset(monkeypatch):
-    from cognitive_castle.understanding import nlp_runtime
+    from prosaic_castle.understanding import nlp_runtime
 
     calls = []
 

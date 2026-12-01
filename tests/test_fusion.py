@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from cognitive_castle.fusion import (
+from prosaic_castle.fusion import (
     CandidateRef,
     ScoredCandidate,
     apply_info_weight,

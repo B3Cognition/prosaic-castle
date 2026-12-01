@@ -1,6 +1,6 @@
 import pytest
 
-from cognitive_castle.backends import (
+from prosaic_castle.backends import (
     GetResult,
     QueryResult,
     get_backend,
@@ -31,7 +31,7 @@ def test_registry_unknown_backend_raises():
 
 
 def test_resolve_backend_priority_order(tmp_path):
-    from cognitive_castle.backends import resolve_backend_for_palace
+    from prosaic_castle.backends import resolve_backend_for_palace
 
     # explicit kwarg wins over everything
     assert resolve_backend_for_palace(explicit="pg", config_value="lance") == "pg"
@@ -44,7 +44,7 @@ def test_resolve_backend_priority_order(tmp_path):
 def test_lancedb_schema_uses_config_dim(tmp_path):
     """Schema dim is sourced from config.embedder_dim, not a hardcoded constant."""
     from unittest.mock import MagicMock
-    from cognitive_castle.backends.lancedb_backend import _build_schema
+    from prosaic_castle.backends.lancedb_backend import _build_schema
 
     cfg_384 = MagicMock()
     cfg_384.embedder_dim = 384
@@ -62,7 +62,7 @@ def test_lancedb_schema_uses_config_dim(tmp_path):
 
 def test_fts_index_is_created_alongside_vector(tmp_path):
     """When a backend creates a new collection, an FTS index on the text column is built."""
-    from cognitive_castle.backends.lancedb_backend import LanceDBBackend, PalaceRef
+    from prosaic_castle.backends.lancedb_backend import LanceDBBackend, PalaceRef
 
     backend = LanceDBBackend()
     palace = PalaceRef(id="test", local_path=str(tmp_path / "palace"))

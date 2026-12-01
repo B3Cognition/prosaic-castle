@@ -12,7 +12,7 @@ requires_private_storage = pytest.mark.skipif(
 
 @pytest.fixture
 def api(tmp_path):
-    from cognitive_castle.brain_api import BrainAPI
+    from prosaic_castle.brain_api import BrainAPI
 
     return BrainAPI(tmp_path / "palace")
 
@@ -33,7 +33,7 @@ def payload():
 @pytest.mark.parametrize("missing", ["getuid", "O_NOFOLLOW", "O_NONBLOCK"])
 def test_missing_private_file_primitives_are_advertised_and_block_access(api, monkeypatch, missing):
     from types import SimpleNamespace
-    from cognitive_castle import brain_api, brain_loop, brain_sources
+    from prosaic_castle import brain_api, brain_loop, brain_sources
 
     unsupported_os = SimpleNamespace(
         **{name: value for name, value in vars(brain_loop.os).items() if name != missing}
@@ -61,7 +61,7 @@ def test_missing_private_file_primitives_are_advertised_and_block_access(api, mo
 @pytest.mark.parametrize("missing", ["getuid", "O_NOFOLLOW", "O_NONBLOCK"])
 def test_missing_private_file_primitives_never_accept_policy(api, monkeypatch, missing):
     from types import SimpleNamespace
-    from cognitive_castle import brain_api, brain_loop
+    from prosaic_castle import brain_api, brain_loop
 
     api.policy_path.parent.mkdir(parents=True, mode=0o700)
     api.policy_path.write_text('{"allow_local_sources":true}')
@@ -78,7 +78,7 @@ def test_cli_input_file_fails_explicitly_without_private_file_primitives(
     tmp_path, monkeypatch, capsys
 ):
     from types import SimpleNamespace
-    from cognitive_castle import brain_api, brain_loop
+    from prosaic_castle import brain_api, brain_loop
 
     path = tmp_path / "request.json"
     path.write_text('{"text":"A short article."}')
@@ -101,7 +101,7 @@ def test_cli_input_file_fails_explicitly_without_private_file_primitives(
 
 
 def test_capability_and_denied_recall_have_no_storage_side_effect(api, monkeypatch):
-    from cognitive_castle import brain_sources
+    from prosaic_castle import brain_sources
 
     monkeypatch.setattr(
         brain_sources, "recall", lambda *a, **k: pytest.fail("unauthorized native read")
@@ -122,7 +122,7 @@ def test_capability_and_denied_recall_have_no_storage_side_effect(api, monkeypat
 
 
 def test_server_instructions_do_not_override_bounded_workflow_with_automatic_writes():
-    from cognitive_castle.mcp_server import PALACE_PROTOCOL
+    from prosaic_castle.mcp_server import PALACE_PROTOCOL
 
     assert "Do not automatically file" in PALACE_PROTOCOL
     assert "After significant work" not in PALACE_PROTOCOL
@@ -214,8 +214,8 @@ def test_policy_is_local_private_and_reloaded(api, tmp_path):
 @requires_private_storage
 def test_recall_filters_grants_and_bounds_preview(api, monkeypatch):
     import hashlib
-    from cognitive_castle import brain_sources
-    from cognitive_castle.brain_loop import source_exposure_hash
+    from prosaic_castle import brain_sources
+    from prosaic_castle.brain_loop import source_exposure_hash
 
     text = "allowed " * 6000
     digest = hashlib.sha256(text.encode()).hexdigest()
@@ -248,10 +248,10 @@ def test_recall_filters_grants_and_bounds_preview(api, monkeypatch):
 @requires_private_storage
 def test_cli_roundtrip_uses_same_strict_api(tmp_path, monkeypatch, capsys):
     import io
-    from cognitive_castle.cli import main
+    from prosaic_castle.cli import main
 
     monkeypatch.setattr(
-        "sys.argv", ["castle", "--palace", str(tmp_path / "palace"), "brain", "begin"]
+        "sys.argv", ["prosaic-castle", "--palace", str(tmp_path / "palace"), "brain", "begin"]
     )
     monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(payload())))
     main()
@@ -261,9 +261,9 @@ def test_cli_roundtrip_uses_same_strict_api(tmp_path, monkeypatch, capsys):
 
 @requires_private_storage
 def test_mcp_strict_dispatch_and_actual_envelope(api, monkeypatch):
-    from cognitive_castle import mcp_server
-    from cognitive_castle.brain_api import tool_registry
-    from cognitive_castle.bounded_json import encode_response
+    from prosaic_castle import mcp_server
+    from prosaic_castle.brain_api import tool_registry
+    from prosaic_castle.bounded_json import encode_response
 
     monkeypatch.setattr(mcp_server, "TOOLS", tool_registry(lambda: api))
 
@@ -288,9 +288,9 @@ def test_mcp_strict_dispatch_and_actual_envelope(api, monkeypatch):
 @requires_private_storage
 def test_actual_mcp_loop_recovers_syntax_error_and_closes_invalid_tail(api, monkeypatch):
     import io
-    from cognitive_castle import mcp_server
-    from cognitive_castle.brain_api import tool_registry
-    from cognitive_castle.bounded_json import MAX_FRAME_BYTES
+    from prosaic_castle import mcp_server
+    from prosaic_castle.brain_api import tool_registry
+    from prosaic_castle.bounded_json import MAX_FRAME_BYTES
 
     monkeypatch.setattr(mcp_server, "TOOLS", tool_registry(lambda: api))
     monkeypatch.setattr(mcp_server, "_restore_stdout", lambda: None)
@@ -323,8 +323,8 @@ def test_actual_mcp_loop_recovers_syntax_error_and_closes_invalid_tail(api, monk
 
 @requires_private_storage
 def test_archive_bind_checks_current_policy_and_has_exact_snapshots(api, monkeypatch):
-    from cognitive_castle import brain_sources
-    from cognitive_castle.brain_loop import source_exposure_hash
+    from prosaic_castle import brain_sources
+    from prosaic_castle.brain_loop import source_exposure_hash
 
     source = {
         "id": "one",
@@ -351,7 +351,7 @@ def test_archive_bind_checks_current_policy_and_has_exact_snapshots(api, monkeyp
 
 @requires_private_storage
 def test_archive_begin_exact_wire_retry_never_reopens_changed_or_missing_archive(api, monkeypatch):
-    from cognitive_castle import brain_sources
+    from prosaic_castle import brain_sources
 
     api.policy_path.parent.mkdir(parents=True, mode=0o700)
     api.policy_path.write_text('{"allow_local_sources":true}')
@@ -381,7 +381,7 @@ def test_archive_begin_exact_wire_retry_never_reopens_changed_or_missing_archive
 
 
 def test_large_rpc_id_cannot_bypass_strict_error_wire_limit(monkeypatch):
-    from cognitive_castle import mcp_server
+    from prosaic_castle import mcp_server
 
     response = mcp_server.handle_request(
         {
@@ -396,7 +396,7 @@ def test_large_rpc_id_cannot_bypass_strict_error_wire_limit(monkeypatch):
 
 @requires_private_storage
 def test_scoped_recall_counts_root_budget_before_native_access(api, monkeypatch):
-    from cognitive_castle import brain_sources
+    from prosaic_castle import brain_sources
 
     state = api.call("castle_problem_begin", payload())
     common = dict(protocol_version=1, session_id=state["session_id"])
@@ -412,7 +412,7 @@ def test_scoped_recall_counts_root_budget_before_native_access(api, monkeypatch)
 @pytest.mark.parametrize("failure", ["unavailable", "invalid"])
 @requires_private_storage
 def test_failed_archive_successor_attempts_count_once_and_stop(api, monkeypatch, failure):
-    from cognitive_castle import brain_sources
+    from prosaic_castle import brain_sources
 
     state = api.call("castle_problem_begin", payload())
     api.policy_path.write_text('{"allow_local_sources":true}')
@@ -443,8 +443,8 @@ def test_failed_archive_successor_attempts_count_once_and_stop(api, monkeypatch,
 
 @requires_private_storage
 def test_same_text_with_different_private_provenance_is_not_granted(api, monkeypatch):
-    from cognitive_castle import brain_sources
-    from cognitive_castle.brain_loop import source_exposure_hash
+    from prosaic_castle import brain_sources
+    from prosaic_castle.brain_loop import source_exposure_hash
 
     approved = {
         "id": "one",
@@ -473,7 +473,7 @@ def test_same_text_with_different_private_provenance_is_not_granted(api, monkeyp
 def test_spent_root_begin_never_materializes_archive_before_budget_check(
     api, monkeypatch, successor
 ):
-    from cognitive_castle import brain_sources
+    from prosaic_castle import brain_sources
 
     state = api.call("castle_problem_begin", payload())
     common = dict(protocol_version=1, session_id=state["session_id"])
@@ -501,7 +501,7 @@ def test_spent_root_begin_never_materializes_archive_before_budget_check(
 def test_memory_status_cli_honors_piped_pages(tmp_path, monkeypatch, capsys, input_option):
     import argparse
     import io
-    from cognitive_castle import brain_api
+    from prosaic_castle import brain_api
 
     parser = argparse.ArgumentParser()
     brain_api.configure_parser(parser.add_subparsers())
@@ -522,7 +522,7 @@ def test_memory_status_cli_honors_piped_pages(tmp_path, monkeypatch, capsys, inp
 def test_memory_status_cli_rejects_malformed_and_accepts_eof(tmp_path, monkeypatch, capsys):
     import argparse
     import io
-    from cognitive_castle import brain_api
+    from prosaic_castle import brain_api
 
     args = argparse.Namespace(brain_action="memory_status", input="-", palace=str(tmp_path))
     calls = []
@@ -544,7 +544,7 @@ def test_memory_status_cli_rejects_malformed_and_accepts_eof(tmp_path, monkeypat
 
 def test_memory_status_cli_interactive_no_input(tmp_path, monkeypatch, capsys):
     import argparse
-    from cognitive_castle import brain_api
+    from prosaic_castle import brain_api
 
     class Interactive:
         def isatty(self):

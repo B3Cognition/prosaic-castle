@@ -11,11 +11,11 @@ from unittest.mock import Mock
 import lancedb
 import pytest
 
-from cognitive_castle import convo_miner, miner
-from cognitive_castle.backends.lancedb_backend import LanceCollection, _build_schema
-from cognitive_castle.config import CognitiveCastleConfig
-from cognitive_castle.palace import file_already_mined
-from cognitive_castle.kg_enricher import enrich_palace as real_enrich_palace
+from prosaic_castle import convo_miner, miner
+from prosaic_castle.backends.lancedb_backend import LanceCollection, _build_schema
+from prosaic_castle.config import CognitiveCastleConfig
+from prosaic_castle.palace import file_already_mined
+from prosaic_castle.kg_enricher import enrich_palace as real_enrich_palace
 
 
 @pytest.fixture
@@ -24,12 +24,12 @@ def store(tmp_path, monkeypatch):
     db = lancedb.connect(str(tmp_path / "db"))
     col = LanceCollection(db.create_table("drawers", schema=_build_schema(cfg)), cfg)
     monkeypatch.setattr(
-        "cognitive_castle.embedding.embed_texts",
+        "prosaic_castle.embedding.embed_texts",
         lambda texts, **kwargs: [[1.0, 0.0, 0.0, 0.0] for _ in texts],
     )
     monkeypatch.setattr(miner, "_extract_entities_for_metadata", lambda text: "")
     monkeypatch.setattr(miner, "compute_novelty", lambda *args, **kwargs: None)
-    monkeypatch.setattr("cognitive_castle.kg_enricher.enrich_palace", lambda *args: {})
+    monkeypatch.setattr("prosaic_castle.kg_enricher.enrich_palace", lambda *args: {})
     monkeypatch.setattr(convo_miner, "get_collection", lambda *args: col)
     return col
 
@@ -50,10 +50,10 @@ def test_chunks_reconstruct_exact_source(text):
 
 
 def test_normalization_preserves_user_spelling_and_whitespace(tmp_path, monkeypatch):
-    from cognitive_castle.normalize import normalize
+    from prosaic_castle.normalize import normalize
 
     correct = Mock(side_effect=AssertionError("ingest must not spellcheck source text"))
-    monkeypatch.setattr("cognitive_castle.spellcheck.spellcheck_user_text", correct)
+    monkeypatch.setattr("prosaic_castle.spellcheck.spellcheck_user_text", correct)
     text = "  teh original\n    indented\n<system-reminder>literal user example</system-reminder>\n"
     path = tmp_path / "session.jsonl"
     path.write_text(
@@ -136,7 +136,7 @@ def test_growing_transcript_and_empty_file_are_revisited(store, tmp_path):
 def test_update_reembeds_content_but_not_metadata(store, monkeypatch):
     store.add(ids=["a"], documents=["old"], embeddings=[[1.0, 0.0, 0.0, 0.0]])
     embed = Mock(return_value=[[0.0, 1.0, 0.0, 0.0]])
-    monkeypatch.setattr("cognitive_castle.embedding.embed_texts", embed)
+    monkeypatch.setattr("prosaic_castle.embedding.embed_texts", embed)
     store.update(ids=["a"], documents=["new"])
     embed.assert_called_once_with(["new"], cfg=store._cfg)
     assert store.get(ids=["a"], include=["embeddings"]).embeddings == [[0.0, 1.0, 0.0, 0.0]]
@@ -158,18 +158,18 @@ def test_fulltext_filters_before_candidate_limit(store):
 
 
 def test_search_rejects_out_of_scope_recall_rows(store, tmp_path, monkeypatch):
-    from cognitive_castle.searcher import _new_pipeline_search
+    from prosaic_castle.searcher import _new_pipeline_search
 
     store.add(
         ids=["outside", "inside"],
         documents=["needle", "needle"],
         metadatas=[{"wing": "other", "room": "r"}, {"wing": "w", "room": "r"}],
     )
-    monkeypatch.setattr("cognitive_castle.palace.get_collection", lambda *a, **k: store)
+    monkeypatch.setattr("prosaic_castle.palace.get_collection", lambda *a, **k: store)
     monkeypatch.setattr(
         store, "fts_search", lambda *a, **k: store.get_by_ids(["outside", "inside"])
     )
-    monkeypatch.setattr("cognitive_castle.reranker.rerank", lambda q, docs, **kw: [1.0] * len(docs))
+    monkeypatch.setattr("prosaic_castle.reranker.rerank", lambda q, docs, **kw: [1.0] * len(docs))
     cfg = CognitiveCastleConfig(config_dir=tmp_path)
     result = _new_pipeline_search("needle", str(tmp_path / "palace"), "w", "r", 5, cfg, mode="fast")
     assert [r["id"] for r in result] == ["inside"]
@@ -177,9 +177,9 @@ def test_search_rejects_out_of_scope_recall_rows(store, tmp_path, monkeypatch):
 
 def test_enrichment_graph_is_used_by_scoped_search(store, tmp_path, monkeypatch):
     from collections import Counter
-    from cognitive_castle import kg_enricher
-    from cognitive_castle.entity_registry import EntityRegistry
-    from cognitive_castle.searcher import _new_pipeline_search
+    from prosaic_castle import kg_enricher
+    from prosaic_castle.entity_registry import EntityRegistry
+    from prosaic_castle.searcher import _new_pipeline_search
 
     store.add(
         ids=["a-outside", "z-inside"],
@@ -196,7 +196,7 @@ def test_enrichment_graph_is_used_by_scoped_search(store, tmp_path, monkeypatch)
         "relationship": "",
     }
     registry.save()
-    monkeypatch.setattr("cognitive_castle.palace.get_collection", lambda *a, **k: store)
+    monkeypatch.setattr("prosaic_castle.palace.get_collection", lambda *a, **k: store)
     monkeypatch.setattr(
         kg_enricher,
         "_walk_corpus",
@@ -210,7 +210,7 @@ def test_enrichment_graph_is_used_by_scoped_search(store, tmp_path, monkeypatch)
     assert (palace_root / ".castle/knowledge_graph.sqlite3").exists()
     monkeypatch.setattr(store, "vector_search", lambda *a, **k: [])
     monkeypatch.setattr(store, "fts_search", lambda *a, **k: [])
-    monkeypatch.setattr("cognitive_castle.reranker.rerank", lambda q, docs, **kw: [1.0] * len(docs))
+    monkeypatch.setattr("prosaic_castle.reranker.rerank", lambda q, docs, **kw: [1.0] * len(docs))
     result = _new_pipeline_search("Alice", palace_path, "w", "r", 5, cfg, mode="fast")
     assert [r["id"] for r in result] == ["z-inside"]
     assert result[0]["entity_match"] is True

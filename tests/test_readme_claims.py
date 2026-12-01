@@ -20,7 +20,7 @@ import pytest
 # ---------------------------------------------------------------------------
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-MEMPALACE_PKG = REPO_ROOT / "cognitive_castle"
+MEMPALACE_PKG = REPO_ROOT / "prosaic_castle"
 README_PATH = REPO_ROOT / "README.md"
 
 
@@ -102,8 +102,8 @@ class TestClosetsExist:
         )
 
     def test_closets_importable(self):
-        """get_closets_collection should be importable from cognitive_castle.palace."""
-        from cognitive_castle.palace import get_closets_collection
+        """get_closets_collection should be importable from prosaic_castle.palace."""
+        from prosaic_castle.palace import get_closets_collection
 
         assert callable(get_closets_collection)
 
@@ -167,8 +167,8 @@ class TestStripNoise:
         )
 
     def test_strip_noise_importable(self):
-        """strip_noise should be importable from cognitive_castle.normalize."""
-        from cognitive_castle.normalize import strip_noise
+        """strip_noise should be importable from prosaic_castle.normalize."""
+        from prosaic_castle.normalize import strip_noise
 
         assert callable(strip_noise)
 
@@ -193,10 +193,10 @@ class TestDiaryIngest:
     def test_diary_ingest_importable(self):
         """diary_ingest should be importable."""
         try:
-            importlib.import_module("cognitive_castle.diary_ingest")
+            importlib.import_module("prosaic_castle.diary_ingest")
         except ImportError:
             pytest.fail(
-                "cognitive_castle.diary_ingest is not importable. Module must exist and import cleanly."
+                "prosaic_castle.diary_ingest is not importable. Module must exist and import cleanly."
             )
 
 
@@ -220,10 +220,10 @@ class TestFactChecker:
     def test_fact_checker_importable(self):
         """fact_checker should be importable."""
         try:
-            importlib.import_module("cognitive_castle.fact_checker")
+            importlib.import_module("prosaic_castle.fact_checker")
         except ImportError:
             pytest.fail(
-                "cognitive_castle.fact_checker is not importable. Module must exist and import cleanly."
+                "prosaic_castle.fact_checker is not importable. Module must exist and import cleanly."
             )
 
 
@@ -257,7 +257,7 @@ class TestTunnelFunctions:
 
     def test_tunnel_functions_importable(self):
         """find_tunnels, traverse, graph_stats should be importable."""
-        from cognitive_castle.palace_graph import find_tunnels, traverse, graph_stats
+        from prosaic_castle.palace_graph import find_tunnels, traverse, graph_stats
 
         assert callable(find_tunnels)
         assert callable(traverse)
@@ -284,10 +284,10 @@ class TestClosetLLM:
     def test_closet_llm_importable(self):
         """closet_llm should be importable."""
         try:
-            importlib.import_module("cognitive_castle.closet_llm")
+            importlib.import_module("prosaic_castle.closet_llm")
         except ImportError:
             pytest.fail(
-                "cognitive_castle.closet_llm is not importable. Module must exist and import cleanly."
+                "prosaic_castle.closet_llm is not importable. Module must exist and import cleanly."
             )
 
 
@@ -309,8 +309,8 @@ class TestMineLock:
         )
 
     def test_mine_lock_importable(self):
-        """mine_lock should be importable from cognitive_castle.palace."""
-        from cognitive_castle.palace import mine_lock
+        """mine_lock should be importable from prosaic_castle.palace."""
+        from prosaic_castle.palace import mine_lock
 
         assert callable(mine_lock)
 
@@ -426,7 +426,7 @@ class TestDialectNotLosslessInDocs:
     that no longer exists (website removed in PR #64), so this test now
     scans every markdown surface that still ships in the repo — README,
     CHANGELOG, ROADMAP, CONTRIBUTING, AGENTS, CLAUDE, MISSION, SECURITY,
-    docs/**, .claude-plugin/**, cognitive_castle/instructions/** — for
+    docs/**, .claude-plugin/**, prosaic_castle/instructions/** — for
     any line mentioning `dialect.py` and asserts none of them call it
     lossless.
     """

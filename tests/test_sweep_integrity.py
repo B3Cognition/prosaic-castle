@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from cognitive_castle.sweeper import sweep
+from prosaic_castle.sweeper import sweep
 
 
 def record(uuid, text="A preserved decision", timestamp="2026-10-23T12:00:00Z"):

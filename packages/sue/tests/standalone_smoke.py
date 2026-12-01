@@ -8,6 +8,7 @@ class ImportGuard:
     def find_spec(self, fullname, path=None, target=None):
         if fullname.split(".")[0] in {
             "cognitive_castle",
+            "prosaic_castle",
             "lancedb",
             "torch",
             "spacy",
