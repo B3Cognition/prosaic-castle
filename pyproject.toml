@@ -1,6 +1,6 @@
 [project]
 name = "prosaic-castle"
-version = "3.4.2"
+version = "4.0.0"
 description = "Prosaic Castle — independent read-only LanceDB memory provider, FTS-first by default."
 readme = "PROSAIC_CASTLE.md"
 requires-python = ">=3.10"
@@ -32,6 +32,11 @@ dependencies = [
 prosaic-castle = "prosaic_castle.cli:main"
 prosaic-castle-mcp = "prosaic_castle.mcp_server:main"
 prosaic-castle-provider = "prosaic_castle.provider_worker:main"
+
+[project.urls]
+Repository = "https://github.com/B3Cognition/prosaic-castle"
+Issues = "https://github.com/B3Cognition/prosaic-castle/issues"
+Changelog = "https://github.com/B3Cognition/prosaic-castle/blob/main/CHANGELOG.md"
 
 [project.entry-points."prosaic_castle.backends"]
 lancedb = "prosaic_castle.backends.lancedb_backend:LanceDBBackend"

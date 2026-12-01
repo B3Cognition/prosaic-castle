@@ -1,6 +1,6 @@
 {
   "name": "prosaic-castle",
-  "version": "3.4.2",
+  "version": "4.0.0",
   "description": "Persistent verbatim memory for Codex: local MCP search, exact recall, and background conversation capture.",
   "author": {
     "name": "Ladislav Bihari"

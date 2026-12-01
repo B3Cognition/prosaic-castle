@@ -92,8 +92,9 @@ not certify public 0.9.7 tool compatibility. A separately qualified Runtime
 release is required before granting model-facing memory tools.
 
 The worker protocol is version 1; profiles are `memory-fts-v1` (default) and
-`memory-v1` (explicit hybrid opt-in). Worker 3.4.2 and adapter 0.1.0 release
-preparation does not publish packages or enable memory in a consuming host.
+`memory-v1` (explicit hybrid opt-in). Adapter 0.1.1 uses this protocol with
+Prosaic Castle 4.0.0. For a complete pipeline example, see the Integration Lab's
+[Castle pipeline patterns](https://github.com/B3Cognition/prosaic-integration-lab/blob/main/docs/castle-pipeline-patterns.md).
 
 Run tests with `python -m pytest` in a Runtime-only environment, then build with
 `python -m build`. No external model endpoint or user corpus is required for the

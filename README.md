@@ -13,6 +13,10 @@ or the [MCP client guides](docs/MCP_CLIENTS.md). The distribution
 It can share a Python environment with Cognitive Castle. Both applications can
 still point to the same palace through the default `~/.castle` settings.
 
+For a pipeline example, see the Integration Lab's
+[Castle pipeline patterns](https://github.com/B3Cognition/prosaic-integration-lab/blob/main/docs/castle-pipeline-patterns.md).
+Maintainers can find PyPI setup and release steps in the [release guide](docs/RELEASING.md).
+
 The [pinned candidate manifest](pilot/candidate.json) and
 [real-world memory pilot](docs/pilot/README.md) refer to a qualified build from
 before the namespace migration. Candidates are unpublished. CI fixtures cover

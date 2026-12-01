@@ -1,6 +1,6 @@
 {
   "name": "prosaic-castle",
-  "version": "3.4.2",
+  "version": "4.0.0",
   "description": "Prosaic Castle gives Claude Code agents persistent verbatim memory with LanceDB-backed local search, MCP tools and auto-save hooks.",
   "author": { "name": "Ladislav Bihari" },
   "license": "MIT",

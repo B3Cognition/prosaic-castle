@@ -1,0 +1,127 @@
+name: Publish Prosaic Castle to PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag on main (for example v4.0.0)
+        required: true
+        type: string
+      publish:
+        description: Upload both distributions to PyPI after release approval
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pypi-${{ inputs.tag }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+
+jobs:
+  build:
+    name: Build / ${{ matrix.distribution }}
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distribution: prosaic-castle
+            project: .
+          - distribution: b3-prosaic-memory-castle
+            project: adapters/prosaic
+    env:
+      RELEASE_TAG: ${{ inputs.tag }}
+      DISTRIBUTION: ${{ matrix.distribution }}
+      PROJECT: ${{ matrix.project }}
+      SOURCE_DATE_EPOCH: "1700000000"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check out the tagged release from main
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Use a stable worker release tag such as v4.0.0"
+            exit 1
+          fi
+          commit=$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")
+          git merge-base --is-ancestor "$commit" "$GITHUB_SHA"
+          if ! git cat-file -e "$commit:.github/workflows/publish.yml"; then
+            echo "::error::Release tag predates the Prosaic Castle publishing workflow"
+            exit 1
+          fi
+          git checkout --detach "$commit"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - name: Verify the tag and distribution metadata
+        run: |
+          python - <<'PY'
+          import os
+          import tomllib
+          from pathlib import Path
+
+          def project(root):
+              return tomllib.loads((root / "pyproject.toml").read_text())["project"]
+
+          tag = os.environ["RELEASE_TAG"]
+          worker = project(Path("."))
+          if worker["name"] != "prosaic-castle" or tag != f'v{worker["version"]}':
+              raise SystemExit(f"{tag} does not match the Prosaic Castle worker metadata")
+
+          distribution = project(Path(os.environ["PROJECT"]))
+          if distribution["name"] != os.environ["DISTRIBUTION"]:
+              raise SystemExit(f'Unexpected distribution: {distribution["name"]}')
+          print(f'{distribution["name"]}=={distribution["version"]} ({tag})')
+          PY
+      - name: Install build tools
+        run: python -m pip install build==1.6.1 hatchling==1.33.0 setuptools==84.2.1 wheel==0.48.0 twine==7.0.0
+      - name: Build and verify the wheel and source distribution
+        run: |
+          python scripts/ci_build_artifacts.py --project "$PROJECT" --output "$RUNNER_TEMP/release"
+          python -m twine check --strict "$RUNNER_TEMP"/release/direct/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: dist-${{ matrix.distribution }}
+          path: ${{ runner.temp }}/release/direct/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: qualification-${{ matrix.distribution }}
+          path: ${{ runner.temp }}/release/qualification.json
+          if-no-files-found: error
+
+  publish:
+    name: Publish / ${{ matrix.distribution }}
+    if: inputs.publish
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: ${{ matrix.environment }}
+    permissions:
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distribution: prosaic-castle
+            environment: pypi-worker
+          - distribution: b3-prosaic-memory-castle
+            environment: pypi-adapter
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: dist-${{ matrix.distribution }}
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/

@@ -29,7 +29,7 @@ def test_base_install_does_not_request_model_execution_dependencies():
 def test_fork_metadata_owns_independent_commands_and_entry_points():
     metadata = tomllib.loads((ROOT / "pyproject.toml").read_text())
     project = metadata["project"]
-    assert (project["name"], project["version"]) == ("prosaic-castle", "3.4.2")
+    assert (project["name"], project["version"]) == ("prosaic-castle", "4.0.0")
     assert project["scripts"] == {
         "prosaic-castle": "prosaic_castle.cli:main",
         "prosaic-castle-mcp": "prosaic_castle.mcp_server:main",
@@ -44,6 +44,13 @@ def test_fork_metadata_owns_independent_commands_and_entry_points():
     assert metadata["tool"]["hatch"]["build"]["targets"]["wheel"]["packages"] == [
         "prosaic_castle",
     ]
+
+
+def test_lab_adapter_release_has_no_worker_dependency():
+    metadata = tomllib.loads((ROOT / "adapters/prosaic/pyproject.toml").read_text())
+    project = metadata["project"]
+    assert (project["name"], project["version"]) == ("b3-prosaic-memory-castle", "0.1.1")
+    assert {Requirement(value).name for value in project["dependencies"]} == {"b3-prosaic-runtime"}
 
 
 def test_public_provider_help_does_not_import_model_or_rule_engines():

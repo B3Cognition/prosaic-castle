@@ -1,102 +1,53 @@
-# Releasing Cognitive Castle
+# Releasing Prosaic Castle
 
-This workflow is preserved as upstream release documentation. For current
-Prosaic Castle artifact builds, see [the build guide](../PROSAIC_CASTLE.md#repository-and-unpublished-pilot).
+| PyPI project | Version | Source directory | GitHub environment |
+| --- | --- | --- | --- |
+| `prosaic-castle` | `4.0.0` | Repository root | `pypi-worker` |
+| `b3-prosaic-memory-castle` | `0.1.1` | `adapters/prosaic` | `pypi-adapter` |
 
-One-liner: bump the four version files, tag on `develop`, push tag,
-create a GitHub Release, and let the `Publish to PyPI` workflow do the
-rest.
+Both distributions are built from the same commit, tagged with the worker
+version. SUE has its own distribution and release process. The Integration Lab
+uses the adapter in the host environment and runs the worker separately.
 
-## Prerequisites (one-time, per project on PyPI)
+## First-time PyPI setup
 
-Trusted Publishing has to be configured at PyPI before the first
-release will upload. Without it, `publish.yml` will run and fail at the
-final upload step.
+1. In GitHub's repository settings, create the two environments listed above
+   and restrict deployment to `main`.
+2. In [PyPI account publishing settings](https://pypi.org/manage/account/publishing/),
+   add a [pending Trusted Publisher](https://docs.pypi.org/trusted-publishers/creating-a-project-through-oidc/)
+   for each project in the table. Use owner `B3Cognition`, repository
+   `prosaic-castle`, workflow filename `publish.yml`, and the project's matching
+   environment. The two environments give the new projects distinct identities
+   during first publication. The workflow uses short-lived credentials.
 
-1. Register the project name on PyPI (create an empty placeholder, or
-   let the first Trusted-Publishing run create it).
-2. Go to
-   [pypi.org → your project → Publishing](https://pypi.org/manage/project/cognitive-castle/settings/publishing/)
-   and add a **new Trusted Publisher** with these values:
-   - Owner: `B3Cognition`
-   - Repository: `cognitive-castle`
-   - Workflow filename: `publish.yml`
-   - Environment: `pypi`
-3. In this repo → Settings → Environments → create an environment
-   named **`pypi`** (no secrets needed; the OIDC token is the
-   credential).
+## Build and publish
 
-Once that's done, every future release publishes hands-free.
+1. After release approval and merge, check that **Version Guard** passed on
+   the release PR and **Installed artifacts** passed on the exact `main` commit
+   for both native Linux architectures. Tag that commit `v4.0.0` and push the
+   tag. Keep the tag on that commit when retrying a release.
+2. In GitHub Actions, run **Publish Prosaic Castle to PyPI** from `main` with
+   tag `v4.0.0` and leave **publish** unchecked. Each build job verifies the tag
+   and package name, builds one wheel and sdist, checks wheel payload equality
+   against a rebuild from the sdist, and runs strict Twine metadata checks.
+   The workflow keeps the packages and SHA-256 qualification reports as
+   separate downloadable artifacts.
+3. Review the rehearsal. After confirming publication, dispatch the same workflow
+   with the same tag and **publish** checked. This run rebuilds both distributions
+   from the tagged commit. Each publish job downloads its distribution's
+   artifacts from that run. Compare the published wheel and sdist hashes with
+   the qualification reports from the publishing run.
 
-## Cutting a release
+If you configure environment reviewers, they can check the qualification
+reports from the publishing run before approving the uploads. If one package
+fails before uploading any files, rerun only failed jobs in that run so the
+other package is left alone. If any file was uploaded before a failure, compare
+the files on PyPI with the qualification report before retrying.
 
-```bash
-# From a clean develop
-git checkout develop && git pull
+For version updates, keep the worker's `pyproject.toml`, Python version, and
+plugin manifests in sync. Keep the adapter's `pyproject.toml` aligned with
+`prosaic_memory_castle.__version__`. Preserve the historical pilot bundle
+and its checksums.
 
-# 1. Bump the 4 version sources
-NEW=3.5.0
-sed -i "s/^__version__ = \".*\"/__version__ = \"${NEW}\"/" cognitive_castle/version.py
-sed -i "0,/^version = \".*\"/s//version = \"${NEW}\"/" pyproject.toml
-sed -i 's/"version": "[^"]*"/"version": "'"${NEW}"'"/' .claude-plugin/marketplace.json
-sed -i 's/"version": "[^"]*"/"version": "'"${NEW}"'"/' .claude-plugin/plugin.json
-sed -i 's/"version": "[^"]*"/"version": "'"${NEW}"'"/' .codex-plugin/plugin.json
-
-# 2. Update CHANGELOG.md with the new [<NEW>] section
-
-# 3. Commit + PR + merge (release PR is the standard develop merge flow)
-git checkout -b release/v${NEW}
-git commit -am "release: v${NEW}"
-gh pr create --base develop --title "release: v${NEW}"
-gh pr merge --merge --delete-branch
-
-# 4. Tag on develop
-git checkout develop && git pull
-git tag -a v${NEW} -m "v${NEW}"
-git push origin v${NEW}
-
-# 5. Create the GitHub Release
-gh release create v${NEW} \
-  --title "v${NEW} — headline" \
-  --target develop \
-  --generate-notes
-```
-
-Step 5 triggers `publish.yml`. Monitor with:
-
-```bash
-gh run watch
-```
-
-## What the publish workflow does
-
-1. Checks out the tag
-2. Verifies `cognitive_castle/version.py` matches the tag
-3. Builds an sdist + wheel with `python -m build`
-4. Runs `twine check dist/*` for metadata sanity
-5. Uploads with `pypa/gh-action-pypi-publish` using OIDC — no API
-   token stored in the repo
-
-## Manual retry
-
-If the publish job fails after fixing something (e.g. a Trusted
-Publisher configuration mistake), retry without cutting a new release:
-
-```bash
-gh workflow run publish.yml --field tag=v3.4.0
-```
-
-The workflow re-runs against that tag's checkout.
-
-## Rollback
-
-PyPI does not allow re-uploading the same version. If a bad release
-lands, yank it on PyPI and cut a `.postN` release:
-
-```bash
-NEW=3.5.0.post1  # postN releases are for packaging fixes only
-```
-
-Yank the bad version on PyPI (project settings → yank release) so `pip
-install cognitive-castle` skips it while leaving reproducibility for
-users who pinned it.
+The [historical Cognitive Castle release guide](https://github.com/B3Cognition/prosaic-castle/blob/35ae2128799dfb34a1ab214f71a650ddaa01c5d8/docs/RELEASING.md)
+remains available at its original revision.

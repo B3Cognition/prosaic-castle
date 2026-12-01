@@ -1,12 +1,31 @@
 # Changelog
 
-All notable changes to [Cognitive Castle](https://github.com/B3Cognition/cognitive-castle) (formerly MemPalace) are documented in this file.
+This file documents [Prosaic Castle](https://github.com/B3Cognition/prosaic-castle)
+releases and retains the history of
+[Cognitive Castle](https://github.com/B3Cognition/cognitive-castle) (formerly MemPalace).
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ---
 
-## [Unreleased]
+## [4.0.0] — release candidate
+
+### Changed
+
+- The independent worker distribution exposes `prosaic_castle` and the
+  `prosaic-castle`, `prosaic-castle-mcp`, and `prosaic-castle-provider` commands.
+  Update imports and command invocations when migrating from the pilot.
+  Existing palace data and the worker protocol remain compatible.
+- The Lab host adapter is packaged as `b3-prosaic-memory-castle` 0.1.1. It
+  connects to the worker in a separate process and preserves the existing
+  host API and opt-in behavior.
+
+### Packaging
+
+- Add a manual PyPI Trusted Publishing workflow for the worker and host
+  adapter with artifact validation and upload disabled by default.
+
+## Inherited 3.4.2 pilot and upstream changes
 
 ### Added
 - Prepare Castle 3.4.2 and optional `b3-prosaic-memory-castle` 0.1.0 for scoped,
