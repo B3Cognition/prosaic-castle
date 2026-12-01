@@ -1,5 +1,7 @@
 # Prosaic Castle
 
+[![Package version][version-shield]](CHANGELOG.md)
+
 Independent Prosaic memory provider and separately installable experimental SUE
 engine. This repository preserves Cognitive Castle history and legacy modes.
 The pilot provider uses scoped, read-only LanceDB FTS; dense retrieval and
@@ -120,7 +122,7 @@ Its setup instructions and feature claims describe the upstream project.
 
 **Local-first persistent memory for AI agents.** Verbatim. No API key. 96.6% R@5 on LongMemEval.
 
-[![][version-shield]][release-link]
+[![][upstream-version-shield]][release-link]
 [![][python-shield]][python-link]
 [![][license-shield]][license-link]
 
@@ -535,7 +537,8 @@ Original benchmark methodology and the "wings/rooms/drawers" naming
 preserved with credit to the upstream authors.
 
 <!-- Link Definitions -->
-[version-shield]: https://img.shields.io/badge/version-3.4.2-4dc9f6?style=flat-square&labelColor=0a0e14
+[version-shield]: https://img.shields.io/badge/version-4.0.0-4dc9f6?style=flat-square&labelColor=0a0e14
+[upstream-version-shield]: https://img.shields.io/badge/version-3.4.2-4dc9f6?style=flat-square&labelColor=0a0e14
 [release-link]: https://github.com/B3Cognition/cognitive-castle/releases
 [python-shield]: https://img.shields.io/badge/python-3.9+-7dd8f8?style=flat-square&labelColor=0a0e14&logo=python&logoColor=7dd8f8
 [python-link]: https://www.python.org/

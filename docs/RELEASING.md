@@ -44,10 +44,10 @@ fails before uploading any files, rerun only failed jobs in that run so the
 other package is left alone. If any file was uploaded before a failure, compare
 the files on PyPI with the qualification report before retrying.
 
-For version updates, keep the worker's `pyproject.toml`, Python version, and
-plugin manifests in sync. Keep the adapter's `pyproject.toml` aligned with
-`prosaic_memory_castle.__version__`. Preserve the historical pilot bundle
-and its checksums.
+For version updates, keep the worker's `pyproject.toml`, Python version,
+README badge, and plugin manifests in sync. Keep the adapter's
+`pyproject.toml` aligned with `prosaic_memory_castle.__version__`. Preserve
+the historical pilot bundle and its checksums.
 
 The [historical Cognitive Castle release guide](https://github.com/B3Cognition/prosaic-castle/blob/35ae2128799dfb34a1ab214f71a650ddaa01c5d8/docs/RELEASING.md)
 remains available at its original revision.
