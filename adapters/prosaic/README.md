@@ -18,7 +18,7 @@ models. SUE and SOAR stay outside both provider profiles.
 from prosaic_memory_castle import CastleMemoryProvider, WorkerCommand
 
 provider = CastleMemoryProvider(
-    WorkerCommand(('/opt/castle/bin/castle-provider',)),
+    WorkerCommand(('/opt/prosaic-castle/bin/prosaic-castle-provider',)),
     palace_path='/srv/memory/project-a', namespace='project-a',
     config_path='/etc/castle/project-a.json', allowed_wings=('project', 'convos'),
 )

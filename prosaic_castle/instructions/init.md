@@ -52,9 +52,9 @@ If this fails, report the error and stop.
 
 ## Step 6: Configure MCP server
 
-Run the following command to register the Cognitive Castle MCP server with Claude:
+Run the following command to register the Prosaic Castle MCP server with Claude:
 
-    claude mcp add castle -- prosaic-castle-mcp
+    claude mcp add prosaic-castle -- prosaic-castle-mcp
 
 If this fails, report the error but continue to the next step (MCP
 configuration can be done manually later).
