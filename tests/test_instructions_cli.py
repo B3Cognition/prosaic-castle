@@ -24,6 +24,15 @@ def test_run_instructions_all_available(capsys):
         assert len(out) > 0
 
 
+def test_init_instructions_install_and_register_the_fork(capsys):
+    run_instructions("init")
+    output = capsys.readouterr().out
+    assert "pip show prosaic-castle" in output
+    assert "git clone https://github.com/B3Cognition/prosaic-castle.git" in output
+    assert "claude mcp add prosaic-castle -- prosaic-castle-mcp" in output
+    assert "/prosaic-castle:mine" in output
+
+
 def test_run_instructions_invalid_name(capsys):
     """Invalid name should sys.exit(1) and print error to stderr."""
     with pytest.raises(SystemExit) as exc_info:

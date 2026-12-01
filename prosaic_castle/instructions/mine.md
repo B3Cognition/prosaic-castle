@@ -1,4 +1,4 @@
-# Cognitive Castle Mine
+# Prosaic Castle Mine
 
 When the user invokes this skill, follow these steps:
 
@@ -59,6 +59,6 @@ completion, summarize the results including:
 ## 6. Suggest next steps
 
 After mining completes, suggest the user try:
-- /castle:search -- search the newly mined content
-- /castle:status -- check the current state of their palace
+- /prosaic-castle:search -- search the newly mined content
+- /prosaic-castle:status -- check the current state of their palace
 - Mine more data from additional sources

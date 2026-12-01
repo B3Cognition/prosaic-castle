@@ -1,6 +1,6 @@
-# Cognitive Castle Search
+# Prosaic Castle Search
 
-When the user wants to search their Cognitive Castle memories, follow these steps:
+When the user wants to search their Prosaic Castle memories, follow these steps:
 
 ## 1. Parse the Search Query
 

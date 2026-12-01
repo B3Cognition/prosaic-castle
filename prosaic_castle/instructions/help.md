@@ -1,4 +1,4 @@
-# Cognitive Castle
+# Prosaic Castle
 
 AI memory system. Store everything, find anything. Local, free, no API key.
 
@@ -8,11 +8,11 @@ AI memory system. Store everything, find anything. Local, free, no API key.
 
 | Command              | Description                    |
 |----------------------|--------------------------------|
-| /castle:init      | Install and set up Cognitive Castle   |
-| /castle:search    | Search your memories           |
-| /castle:mine      | Mine projects and conversations|
-| /castle:status    | Palace overview and stats      |
-| /castle:help      | This help message              |
+| /prosaic-castle:init      | Install and set up Prosaic Castle   |
+| /prosaic-castle:search    | Search your memories           |
+| /prosaic-castle:mine      | Mine projects and conversations|
+| /prosaic-castle:status    | Palace overview and stats      |
+| /prosaic-castle:help      | This help message              |
 
 ---
 
@@ -101,6 +101,6 @@ and SQLite for the knowledge graph. No cloud services or API keys required.
 
 ## Getting Started
 
-1. /castle:init -- Set up your palace
-2. /castle:mine -- Mine a project or conversation
-3. /castle:search -- Find what you stored
+1. /prosaic-castle:init -- Set up your palace
+2. /prosaic-castle:mine -- Mine a project or conversation
+3. /prosaic-castle:search -- Find what you stored

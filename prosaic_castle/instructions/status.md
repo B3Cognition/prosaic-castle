@@ -1,4 +1,4 @@
-# Cognitive Castle Status
+# Prosaic Castle Status
 
 Display the current state of the user's memory palace.
 
@@ -33,12 +33,12 @@ Present these alongside the palace counts in a unified summary.
 
 Based on the current state, suggest one relevant action:
 
-- Empty palace (zero memories): Suggest "Try /castle:mine to add data from
+- Empty palace (zero memories): Suggest "Try /prosaic-castle:mine to add data from
   files, URLs, or text."
 - Has data but no knowledge graph (memories exist but KG stats show zero
   triples): Suggest "Consider adding knowledge graph triples for richer
   queries."
-- Healthy palace (has memories and KG data): Suggest "Use /castle:search to
+- Healthy palace (has memories and KG data): Suggest "Use /prosaic-castle:search to
   query your memories."
 
 ## Output Style
