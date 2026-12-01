@@ -13,11 +13,11 @@ def _load(path: Path) -> dict:
 
 def test_plugin_json_valid_structure():
     data = _load(PLUGIN_DIR / "plugin.json")
-    assert data["name"] == "castle"
+    assert data["name"] == "prosaic-castle"
     assert data["version"]  # non-empty string
     assert data["description"]
     assert "mcpServers" in data
-    assert data["mcpServers"]["castle"]["command"] == "castle-mcp"
+    assert data["mcpServers"]["prosaic-castle"]["command"] == "prosaic-castle-mcp"
     # No chromadb / mempalace keyword leftovers
     keywords = data.get("keywords", [])
     assert "chromadb" not in keywords
@@ -31,19 +31,19 @@ def test_plugin_json_no_mempalace_references():
 
 def test_marketplace_json_valid_structure():
     data = _load(PLUGIN_DIR / "marketplace.json")
-    assert data["name"] == "cognitive-castle"
+    assert data["name"] == "prosaic-castle"
     assert "owner" in data
     plugins = data["plugins"]
     assert len(plugins) >= 1
-    castle = next((p for p in plugins if p["name"] == "castle"), None)
-    assert castle is not None, "marketplace must list a plugin named 'castle'"
+    castle = next((p for p in plugins if p["name"] == "prosaic-castle"), None)
+    assert castle is not None, "marketplace must list a plugin named 'prosaic-castle'"
     assert castle["source"] == "./.claude-plugin"
 
 
 def test_mcp_json_points_at_castle_mcp():
     data = _load(PLUGIN_DIR / ".mcp.json")
-    assert "castle" in data
-    assert data["castle"]["command"] == "castle-mcp"
+    assert "prosaic-castle" in data
+    assert data["prosaic-castle"]["command"] == "prosaic-castle-mcp"
 
 
 def test_hooks_json_references_castle_wrappers():
@@ -60,16 +60,16 @@ def test_hooks_json_references_castle_wrappers():
 
 
 def test_version_sync_with_package():
-    """plugin.json and marketplace.json should match cognitive_castle.version."""
-    from cognitive_castle.version import __version__
+    """plugin.json and marketplace.json should match prosaic_castle.version."""
+    from prosaic_castle.version import __version__
 
     plugin_data = _load(PLUGIN_DIR / "plugin.json")
     marketplace_data = _load(PLUGIN_DIR / "marketplace.json")
     assert plugin_data["version"] == __version__, (
         f"plugin.json version {plugin_data['version']!r} != "
-        f"cognitive_castle.version.__version__ {__version__!r}"
+        f"prosaic_castle.version.__version__ {__version__!r}"
     )
-    castle_plugin = next(p for p in marketplace_data["plugins"] if p["name"] == "castle")
+    castle_plugin = next(p for p in marketplace_data["plugins"] if p["name"] == "prosaic-castle")
     assert castle_plugin["version"] == __version__
 
 

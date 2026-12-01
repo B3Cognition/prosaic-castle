@@ -91,10 +91,10 @@ def apply_bench_info_weight(ranked, threshold: float, min_factor: float):
     """Demote low-novelty sessions in a (session_id, score, novelty) list.
 
     2026-07-26 spec, Benchmark gate (Component 5). Mirrors
-    ``cognitive_castle.fusion.info_weight_factor`` — imported, not
+    ``prosaic_castle.fusion.info_weight_factor`` — imported, not
     reimplemented — so bench numbers measure the production formula.
     """
-    from cognitive_castle.fusion import info_weight_factor
+    from prosaic_castle.fusion import info_weight_factor
 
     weighted = [
         (sid, score * info_weight_factor(nov, threshold, min_factor), nov)
@@ -210,12 +210,12 @@ def _bench_corpus_novelties(collection, corpus, corpus_ids, corpus_timestamps):
     collection already built for this question — no extra embedding pass —
     by re-querying with each document's own text and filtering hits down to
     the prior set client-side, then handing them to
-    ``cognitive_castle.novelty_tagger.novelty_from_hits`` (Task 9) for the
+    ``prosaic_castle.novelty_tagger.novelty_from_hits`` (Task 9) for the
     ``1 - max_cosine`` math. Never reimplements that math.
 
     First-item convention (no priors) → novelty 1.0, same as production.
     """
-    from cognitive_castle.novelty_tagger import novelty_from_hits
+    from prosaic_castle.novelty_tagger import novelty_from_hits
 
     n = len(corpus)
     all_ids = [f"doc_{i}" for i in range(n)]
@@ -355,7 +355,7 @@ def build_palace_and_retrieve_aaak(entry, granularity="session", n_results=50):
     Query still uses raw question text — tests whether compressed representations
     retain enough semantic signal for retrieval.
     """
-    from cognitive_castle.dialect import Dialect
+    from prosaic_castle.dialect import Dialect
 
     dialect = Dialect()
 
@@ -3512,7 +3512,7 @@ if __name__ == "__main__":
         "R@5 gate (2026-07-26 spec, Component 5). Novelty-tags each "
         "question's per-session corpus (prior-only by --info-weight's "
         "haystack_dates position) and demotes low-novelty near-duplicate "
-        "sessions via the production cognitive_castle.fusion.info_weight_factor "
+        "sessions via the production prosaic_castle.fusion.info_weight_factor "
         "formula before R@5 evaluation. Only wired for the default 'raw' mode. "
         "Manual gate — run baseline and --info-weight, compare R@5.",
     )

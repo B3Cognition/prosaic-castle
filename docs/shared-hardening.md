@@ -16,10 +16,10 @@ The following observable corrections are intentional:
   migration, preserving the original files.
 - Writers and maintenance share a mutation lock. An active lock cannot be bypassed
   by deleting its inode or by forcing stale-lock cleanup.
-- `castle reindex --palace PATH` rebuilds vectors from stored records, retaining
+- `prosaic-castle reindex --palace PATH` rebuilds vectors from stored records, retaining
   IDs, exact text, history and unique backups. `--recover` handles interrupted
   promotion. `--sources` checks source existence; import new material separately
-  with `castle mine`. `--yes` never authorizes deleting an existing backup.
+  with `prosaic-castle mine`. `--yes` never authorizes deleting an existing backup.
   Intent files are flushed on every platform; directory-entry fsync is POSIX-only.
   Recovery is tested across interrupted promotion, without a universal power-loss
   durability guarantee for Windows directory renames.

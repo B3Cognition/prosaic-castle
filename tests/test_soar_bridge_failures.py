@@ -5,7 +5,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from cognitive_castle import soar_bridge as bridge
+from prosaic_castle import soar_bridge as bridge
 
 
 def test_unavailable_soar_does_not_resort_judged_hits(monkeypatch):

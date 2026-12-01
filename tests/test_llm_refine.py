@@ -1,4 +1,4 @@
-"""Tests for cognitive_castle.llm_refine.
+"""Tests for prosaic_castle.llm_refine.
 
 Uses a fake provider for deterministic, offline tests. No network.
 """
@@ -6,8 +6,8 @@ Uses a fake provider for deterministic, offline tests. No network.
 from dataclasses import dataclass
 
 
-from cognitive_castle.llm_client import LLMError, LLMResponse
-from cognitive_castle.llm_refine import (
+from prosaic_castle.llm_client import LLMError, LLMResponse
+from prosaic_castle.llm_refine import (
     _apply_classifications,
     _build_user_prompt,
     _collect_contexts,

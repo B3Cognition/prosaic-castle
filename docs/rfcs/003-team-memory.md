@@ -1,5 +1,8 @@
 # RFC 003 — Team Memory (multi-user palaces)
 
+This upstream draft retains the original CLI examples. See the [MCP client
+guide](../MCP_CLIENTS.md) for current Prosaic Castle commands.
+
 **Status:** Draft — exploration only, no implementation commitment
 **Date:** 2026-07-26
 **Author:** Ladislav Bihari (drafted with Claude)

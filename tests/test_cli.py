@@ -1,4 +1,4 @@
-"""Tests for cognitive_castle.cli — the main CLI dispatcher."""
+"""Tests for prosaic_castle.cli — the main CLI dispatcher."""
 
 import argparse
 import shlex
@@ -8,8 +8,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from cognitive_castle import cli
-from cognitive_castle.cli import (
+from prosaic_castle import cli
+from prosaic_castle.cli import (
     cmd_hook,
     cmd_init,
     cmd_instructions,
@@ -26,21 +26,21 @@ from cognitive_castle.cli import (
 # ── cmd_status ─────────────────────────────────────────────────────────
 
 
-@patch("cognitive_castle.cli.CognitiveCastleConfig")
+@patch("prosaic_castle.cli.CognitiveCastleConfig")
 def test_cmd_status_default_palace(mock_config_cls):
     mock_config_cls.return_value.palace_path = "/fake/palace"
     args = argparse.Namespace(palace=None)
     mock_miner = MagicMock()
-    with patch.dict("sys.modules", {"cognitive_castle.miner": mock_miner}):
+    with patch.dict("sys.modules", {"prosaic_castle.miner": mock_miner}):
         cmd_status(args)
         mock_miner.status.assert_called_once_with(palace_path="/fake/palace")
 
 
-@patch("cognitive_castle.cli.CognitiveCastleConfig")
+@patch("prosaic_castle.cli.CognitiveCastleConfig")
 def test_cmd_status_custom_palace(mock_config_cls):
     args = argparse.Namespace(palace="~/my_palace")
     mock_miner = MagicMock()
-    with patch.dict("sys.modules", {"cognitive_castle.miner": mock_miner}):
+    with patch.dict("sys.modules", {"prosaic_castle.miner": mock_miner}):
         cmd_status(args)
         import os
 
@@ -51,13 +51,13 @@ def test_cmd_status_custom_palace(mock_config_cls):
 # ── cmd_search ─────────────────────────────────────────────────────────
 
 
-@patch("cognitive_castle.cli.CognitiveCastleConfig")
+@patch("prosaic_castle.cli.CognitiveCastleConfig")
 def test_cmd_search_error_exits(mock_config_cls):
     mock_config_cls.return_value.palace_path = "/fake/palace"
     args = argparse.Namespace(palace=None, query="q", wing=None, room=None, results=5, mode="max")
-    from cognitive_castle.searcher import SearchError
+    from prosaic_castle.searcher import SearchError
 
-    with patch("cognitive_castle.searcher.search", side_effect=SearchError("fail")):
+    with patch("prosaic_castle.searcher.search", side_effect=SearchError("fail")):
         with patch("os._exit", side_effect=SystemExit(1)) as mock_exit:
             with pytest.raises(SystemExit) as exc_info:
                 cmd_search(args)
@@ -70,7 +70,7 @@ def test_cmd_search_error_exits(mock_config_cls):
 
 def test_cmd_instructions_calls_run_instructions():
     args = argparse.Namespace(name="help")
-    with patch("cognitive_castle.instructions_cli.run_instructions") as mock_run:
+    with patch("prosaic_castle.instructions_cli.run_instructions") as mock_run:
         cmd_instructions(args)
         mock_run.assert_called_once_with(name="help")
 
@@ -80,7 +80,7 @@ def test_cmd_instructions_calls_run_instructions():
 
 def test_cmd_hook_calls_run_hook():
     args = argparse.Namespace(hook="session-start", harness="claude-code")
-    with patch("cognitive_castle.hooks_cli.run_hook") as mock_run:
+    with patch("prosaic_castle.hooks_cli.run_hook") as mock_run:
         cmd_hook(args)
         mock_run.assert_called_once_with(hook_name="session-start", harness="claude-code")
 
@@ -88,42 +88,42 @@ def test_cmd_hook_calls_run_hook():
 # ── cmd_init ───────────────────────────────────────────────────────────
 
 
-@patch("cognitive_castle.cli.CognitiveCastleConfig")
+@patch("prosaic_castle.cli.CognitiveCastleConfig")
 def test_cmd_init_no_entities(mock_config_cls, tmp_path):
     args = argparse.Namespace(dir=str(tmp_path), yes=True)
     with (
-        patch("cognitive_castle.entity_detector.scan_for_detection", return_value=[]),
-        patch("cognitive_castle.room_detector_local.detect_rooms_local") as mock_rooms,
-        patch("cognitive_castle.cli._maybe_run_mine_after_init"),
+        patch("prosaic_castle.entity_detector.scan_for_detection", return_value=[]),
+        patch("prosaic_castle.room_detector_local.detect_rooms_local") as mock_rooms,
+        patch("prosaic_castle.cli._maybe_run_mine_after_init"),
     ):
         cmd_init(args)
         mock_rooms.assert_called_once_with(project_dir=str(tmp_path), yes=True)
         mock_config_cls.return_value.init.assert_called_once()
 
 
-@patch("cognitive_castle.cli.CognitiveCastleConfig")
+@patch("prosaic_castle.cli.CognitiveCastleConfig")
 def test_cmd_init_with_entities(mock_config_cls, tmp_path):
     fake_files = [tmp_path / "a.txt"]
     detected = {"people": [{"name": "Alice"}], "projects": [], "uncertain": []}
     confirmed = {"people": ["Alice"], "projects": []}
     args = argparse.Namespace(dir=str(tmp_path), yes=True)
     with (
-        patch("cognitive_castle.entity_detector.scan_for_detection", return_value=fake_files),
-        patch("cognitive_castle.entity_detector.detect_entities", return_value=detected),
-        patch("cognitive_castle.entity_detector.confirm_entities", return_value=confirmed),
-        patch("cognitive_castle.room_detector_local.detect_rooms_local"),
+        patch("prosaic_castle.entity_detector.scan_for_detection", return_value=fake_files),
+        patch("prosaic_castle.entity_detector.detect_entities", return_value=detected),
+        patch("prosaic_castle.entity_detector.confirm_entities", return_value=confirmed),
+        patch("prosaic_castle.room_detector_local.detect_rooms_local"),
         # Pass 0 (corpus_origin) needs real file IO; this test mocks
         # builtins.open globally for the entities.json write, which would
         # break Pass 0's file-reading path. Patch Pass 0 out — a separate
         # suite (tests/test_corpus_origin_integration.py) covers it directly.
-        patch("cognitive_castle.cli._run_pass_zero", return_value=None),
+        patch("prosaic_castle.cli._run_pass_zero", return_value=None),
         patch("builtins.open", MagicMock()),
-        patch("cognitive_castle.cli._maybe_run_mine_after_init"),
+        patch("prosaic_castle.cli._maybe_run_mine_after_init"),
     ):
         cmd_init(args)
 
 
-@patch("cognitive_castle.cli.CognitiveCastleConfig")
+@patch("prosaic_castle.cli.CognitiveCastleConfig")
 def test_cmd_init_normalizes_wing_name_for_topics_registry(mock_config_cls, tmp_path):
     """Regression for #1194: hyphenated dir names must be normalized to the
     same slug ``mempalace.yaml`` uses, otherwise ``topics_by_wing`` keys
@@ -141,18 +141,18 @@ def test_cmd_init_normalizes_wing_name_for_topics_registry(mock_config_cls, tmp_
     confirmed = {"people": ["Alice"], "projects": [], "topics": ["Bun"]}
     args = argparse.Namespace(dir=str(project), yes=True)
     with (
-        patch("cognitive_castle.entity_detector.scan_for_detection", return_value=fake_files),
-        patch("cognitive_castle.entity_detector.detect_entities", return_value=detected),
-        patch("cognitive_castle.entity_detector.confirm_entities", return_value=confirmed),
-        patch("cognitive_castle.miner.add_to_known_entities") as mock_register,
-        patch("cognitive_castle.room_detector_local.detect_rooms_local"),
+        patch("prosaic_castle.entity_detector.scan_for_detection", return_value=fake_files),
+        patch("prosaic_castle.entity_detector.detect_entities", return_value=detected),
+        patch("prosaic_castle.entity_detector.confirm_entities", return_value=confirmed),
+        patch("prosaic_castle.miner.add_to_known_entities") as mock_register,
+        patch("prosaic_castle.room_detector_local.detect_rooms_local"),
         patch("builtins.open", MagicMock()),
-        patch("cognitive_castle.cli._maybe_run_mine_after_init"),
+        patch("prosaic_castle.cli._maybe_run_mine_after_init"),
         # Pass-zero corpus-origin detection runs unconditionally inside
         # cmd_init now (#1221 / #1223). It accesses CognitiveCastleConfig fields
         # that don't survive MagicMock stringification, so stub it out —
         # this test only cares about the wing-slug write to the registry.
-        patch("cognitive_castle.cli._run_pass_zero", return_value=None),
+        patch("prosaic_castle.cli._run_pass_zero", return_value=None),
     ):
         mock_register.return_value = "/tmp/known_entities.json"
         cmd_init(args)
@@ -201,10 +201,10 @@ def test_cmd_init_honors_palace_flag(tmp_path, monkeypatch):
         return None
 
     with (
-        patch("cognitive_castle.entity_detector.scan_for_detection", return_value=[]),
-        patch("cognitive_castle.room_detector_local.detect_rooms_local"),
-        patch("cognitive_castle.cli._run_pass_zero", side_effect=fake_pass_zero),
-        patch("cognitive_castle.cli._maybe_run_mine_after_init"),
+        patch("prosaic_castle.entity_detector.scan_for_detection", return_value=[]),
+        patch("prosaic_castle.room_detector_local.detect_rooms_local"),
+        patch("prosaic_castle.cli._run_pass_zero", side_effect=fake_pass_zero),
+        patch("prosaic_castle.cli._maybe_run_mine_after_init"),
     ):
         cmd_init(args)
 
@@ -218,17 +218,17 @@ def test_cmd_init_honors_palace_flag(tmp_path, monkeypatch):
     assert os.environ.get("CASTLE_PALACE_PATH") == os.path.abspath(expected)
 
 
-@patch("cognitive_castle.cli.CognitiveCastleConfig")
+@patch("prosaic_castle.cli.CognitiveCastleConfig")
 def test_cmd_init_with_entities_zero_total(mock_config_cls, tmp_path, capsys):
     """When entities detected but total is 0, prints 'No entities' message."""
     fake_files = [tmp_path / "a.txt"]
     detected = {"people": [], "projects": [], "uncertain": []}
     args = argparse.Namespace(dir=str(tmp_path), yes=False)
     with (
-        patch("cognitive_castle.entity_detector.scan_for_detection", return_value=fake_files),
-        patch("cognitive_castle.entity_detector.detect_entities", return_value=detected),
-        patch("cognitive_castle.room_detector_local.detect_rooms_local"),
-        patch("cognitive_castle.cli._maybe_run_mine_after_init"),
+        patch("prosaic_castle.entity_detector.scan_for_detection", return_value=fake_files),
+        patch("prosaic_castle.entity_detector.detect_entities", return_value=detected),
+        patch("prosaic_castle.room_detector_local.detect_rooms_local"),
+        patch("prosaic_castle.cli._maybe_run_mine_after_init"),
     ):
         cmd_init(args)
     out = capsys.readouterr().out
@@ -260,14 +260,14 @@ def _fake_scanned(tmp_path, n=3):
 
 def test_maybe_run_mine_prompt_accepted_runs_mine(tmp_path):
     """Empty / 'y' / 'yes' on the prompt triggers mine() in-process."""
-    from cognitive_castle.cli import _maybe_run_mine_after_init
+    from prosaic_castle.cli import _maybe_run_mine_after_init
 
     args = _init_args(tmp_path, yes=False, auto_mine=False)
     cfg = _fake_cfg(tmp_path)
     scanned = _fake_scanned(tmp_path, n=3)
     with (
-        patch("cognitive_castle.miner.mine") as mock_mine,
-        patch("cognitive_castle.miner.scan_project", return_value=scanned),
+        patch("prosaic_castle.miner.mine") as mock_mine,
+        patch("prosaic_castle.miner.scan_project", return_value=scanned),
         patch("builtins.input", return_value=""),
     ):
         _maybe_run_mine_after_init(args, cfg)
@@ -280,13 +280,13 @@ def test_maybe_run_mine_prompt_accepted_runs_mine(tmp_path):
 
 def test_maybe_run_mine_prompt_yes_accepted_runs_mine(tmp_path):
     """Explicit 'y' answer also runs mine()."""
-    from cognitive_castle.cli import _maybe_run_mine_after_init
+    from prosaic_castle.cli import _maybe_run_mine_after_init
 
     args = _init_args(tmp_path, yes=False, auto_mine=False)
     cfg = _fake_cfg(tmp_path)
     with (
-        patch("cognitive_castle.miner.mine") as mock_mine,
-        patch("cognitive_castle.miner.scan_project", return_value=[]),
+        patch("prosaic_castle.miner.mine") as mock_mine,
+        patch("prosaic_castle.miner.scan_project", return_value=[]),
         patch("builtins.input", return_value="Y"),
     ):
         _maybe_run_mine_after_init(args, cfg)
@@ -295,13 +295,13 @@ def test_maybe_run_mine_prompt_yes_accepted_runs_mine(tmp_path):
 
 def test_maybe_run_mine_prompt_declined_prints_hint(tmp_path, capsys):
     """'n' answer skips mine() and prints the resume hint."""
-    from cognitive_castle.cli import _maybe_run_mine_after_init
+    from prosaic_castle.cli import _maybe_run_mine_after_init
 
     args = _init_args(tmp_path, yes=False, auto_mine=False)
     cfg = _fake_cfg(tmp_path)
     with (
-        patch("cognitive_castle.miner.mine") as mock_mine,
-        patch("cognitive_castle.miner.scan_project", return_value=[]),
+        patch("prosaic_castle.miner.mine") as mock_mine,
+        patch("prosaic_castle.miner.scan_project", return_value=[]),
         patch("builtins.input", return_value="n"),
     ):
         _maybe_run_mine_after_init(args, cfg)
@@ -310,20 +310,20 @@ def test_maybe_run_mine_prompt_declined_prints_hint(tmp_path, capsys):
     # shlex.quote is a no-op on POSIX-safe paths but wraps Windows paths
     # (which contain backslashes) in single quotes, so the assertion has
     # to mirror what the production code actually emits.
-    assert f"castle mine {shlex.quote(str(tmp_path))}" in out
+    assert f"prosaic-castle mine {shlex.quote(str(tmp_path))}" in out
     assert "Skipped" in out
 
 
 def test_yes_flag_suppresses_mine_prompt(tmp_path):
     """--yes should suppress 'Mine this directory now?' without requiring --auto-mine."""
-    from cognitive_castle.cli import _maybe_run_mine_after_init
+    from prosaic_castle.cli import _maybe_run_mine_after_init
 
     args = _init_args(tmp_path, yes=True, auto_mine=False)
     cfg = _fake_cfg(tmp_path)
     scanned = _fake_scanned(tmp_path, n=2)
     with (
-        patch("cognitive_castle.miner.mine") as mock_mine,
-        patch("cognitive_castle.miner.scan_project", return_value=scanned),
+        patch("prosaic_castle.miner.mine") as mock_mine,
+        patch("prosaic_castle.miner.scan_project", return_value=scanned),
         patch("builtins.input", side_effect=AssertionError("input() must not be called")),
     ):
         _maybe_run_mine_after_init(args, cfg)
@@ -336,14 +336,14 @@ def test_yes_flag_suppresses_mine_prompt(tmp_path):
 
 def test_maybe_run_mine_auto_mine_skips_prompt(tmp_path):
     """`--auto-mine` runs mine() automatically without calling input()."""
-    from cognitive_castle.cli import _maybe_run_mine_after_init
+    from prosaic_castle.cli import _maybe_run_mine_after_init
 
     args = _init_args(tmp_path, yes=False, auto_mine=True)
     cfg = _fake_cfg(tmp_path)
     scanned = _fake_scanned(tmp_path, n=2)
     with (
-        patch("cognitive_castle.miner.mine") as mock_mine,
-        patch("cognitive_castle.miner.scan_project", return_value=scanned),
+        patch("prosaic_castle.miner.mine") as mock_mine,
+        patch("prosaic_castle.miner.scan_project", return_value=scanned),
         patch("builtins.input", side_effect=AssertionError("input() must not be called")),
     ):
         _maybe_run_mine_after_init(args, cfg)
@@ -356,13 +356,13 @@ def test_maybe_run_mine_auto_mine_skips_prompt(tmp_path):
 
 def test_maybe_run_mine_yes_and_auto_mine_fully_noninteractive(tmp_path):
     """`--yes --auto-mine` together: never call input(), always mine."""
-    from cognitive_castle.cli import _maybe_run_mine_after_init
+    from prosaic_castle.cli import _maybe_run_mine_after_init
 
     args = _init_args(tmp_path, yes=True, auto_mine=True)
     cfg = _fake_cfg(tmp_path)
     with (
-        patch("cognitive_castle.miner.mine") as mock_mine,
-        patch("cognitive_castle.miner.scan_project", return_value=[]),
+        patch("prosaic_castle.miner.mine") as mock_mine,
+        patch("prosaic_castle.miner.scan_project", return_value=[]),
         patch("builtins.input", side_effect=AssertionError("input() must not be called")),
     ):
         _maybe_run_mine_after_init(args, cfg)
@@ -372,15 +372,15 @@ def test_maybe_run_mine_yes_and_auto_mine_fully_noninteractive(tmp_path):
 def test_maybe_run_mine_decline_quotes_path_with_spaces(tmp_path, capsys):
     """The resume hint must shell-quote the project dir so paths with
     spaces / metacharacters produce a copy-paste-safe command."""
-    from cognitive_castle.cli import _maybe_run_mine_after_init
+    from prosaic_castle.cli import _maybe_run_mine_after_init
 
     spaced_dir = tmp_path / "my project dir"
     spaced_dir.mkdir()
     args = argparse.Namespace(dir=str(spaced_dir), yes=False, auto_mine=False)
     cfg = _fake_cfg(tmp_path)
     with (
-        patch("cognitive_castle.miner.mine"),
-        patch("cognitive_castle.miner.scan_project", return_value=[]),
+        patch("prosaic_castle.miner.mine"),
+        patch("prosaic_castle.miner.scan_project", return_value=[]),
         patch("builtins.input", return_value="n"),
     ):
         _maybe_run_mine_after_init(args, cfg)
@@ -388,21 +388,21 @@ def test_maybe_run_mine_decline_quotes_path_with_spaces(tmp_path, capsys):
     # shlex.quote wraps paths with spaces (and Windows backslashes) in
     # single quotes — the assertion must use the same shlex form so the
     # test passes on every platform's tmp_path layout.
-    assert f"castle mine {shlex.quote(str(spaced_dir))}" in out
+    assert f"prosaic-castle mine {shlex.quote(str(spaced_dir))}" in out
     # Bare unquoted form must NOT appear — that's the bug we're guarding.
-    assert f"castle mine {spaced_dir} " not in out
-    assert f"castle mine {spaced_dir}`" not in out
+    assert f"prosaic-castle mine {spaced_dir} " not in out
+    assert f"prosaic-castle mine {spaced_dir}`" not in out
 
 
 def test_maybe_run_mine_eof_on_stdin_treated_as_decline(tmp_path, capsys):
     """Piped / non-interactive stdin (EOFError) declines without crashing."""
-    from cognitive_castle.cli import _maybe_run_mine_after_init
+    from prosaic_castle.cli import _maybe_run_mine_after_init
 
     args = _init_args(tmp_path, yes=False, auto_mine=False)
     cfg = _fake_cfg(tmp_path)
     with (
-        patch("cognitive_castle.miner.mine") as mock_mine,
-        patch("cognitive_castle.miner.scan_project", return_value=[]),
+        patch("prosaic_castle.miner.mine") as mock_mine,
+        patch("prosaic_castle.miner.scan_project", return_value=[]),
         patch("builtins.input", side_effect=EOFError),
     ):
         _maybe_run_mine_after_init(args, cfg)
@@ -412,13 +412,13 @@ def test_maybe_run_mine_eof_on_stdin_treated_as_decline(tmp_path, capsys):
 
 def test_maybe_run_mine_failure_surfaces_via_exit(tmp_path, capsys):
     """Mine errors are not swallowed — they exit non-zero with an error line."""
-    from cognitive_castle.cli import _maybe_run_mine_after_init
+    from prosaic_castle.cli import _maybe_run_mine_after_init
 
     args = _init_args(tmp_path, yes=False, auto_mine=True)
     cfg = _fake_cfg(tmp_path)
     with (
-        patch("cognitive_castle.miner.mine", side_effect=RuntimeError("boom")),
-        patch("cognitive_castle.miner.scan_project", return_value=[]),
+        patch("prosaic_castle.miner.mine", side_effect=RuntimeError("boom")),
+        patch("prosaic_castle.miner.scan_project", return_value=[]),
     ):
         with pytest.raises(SystemExit) as exc_info:
             _maybe_run_mine_after_init(args, cfg)
@@ -434,7 +434,7 @@ def test_maybe_run_mine_estimate_appears_before_prompt(tmp_path, capsys):
     info is a footgun on a real corpus where mine takes minutes. The user
     must see scope before being asked to confirm.
     """
-    from cognitive_castle.cli import _maybe_run_mine_after_init
+    from prosaic_castle.cli import _maybe_run_mine_after_init
 
     args = _init_args(tmp_path, yes=False, auto_mine=False)
     cfg = _fake_cfg(tmp_path)
@@ -447,8 +447,8 @@ def test_maybe_run_mine_estimate_appears_before_prompt(tmp_path, capsys):
         return "n"
 
     with (
-        patch("cognitive_castle.miner.mine"),
-        patch("cognitive_castle.miner.scan_project", return_value=scanned),
+        patch("prosaic_castle.miner.mine"),
+        patch("prosaic_castle.miner.scan_project", return_value=scanned),
         patch("builtins.input", side_effect=fake_input),
     ):
         _maybe_run_mine_after_init(args, cfg)
@@ -462,7 +462,7 @@ def test_maybe_run_mine_estimate_appears_before_prompt(tmp_path, capsys):
 # ── cmd_mine ───────────────────────────────────────────────────────────
 
 
-@patch("cognitive_castle.cli.CognitiveCastleConfig")
+@patch("prosaic_castle.cli.CognitiveCastleConfig")
 def test_cmd_mine_projects_mode(mock_config_cls):
     mock_config_cls.return_value.palace_path = "/fake/palace"
     args = argparse.Namespace(
@@ -477,7 +477,7 @@ def test_cmd_mine_projects_mode(mock_config_cls):
         include_ignored=[],
         extract="exchange",
     )
-    with patch("cognitive_castle.miner.mine") as mock_mine:
+    with patch("prosaic_castle.miner.mine") as mock_mine:
         cmd_mine(args)
         mock_mine.assert_called_once_with(
             project_dir="/src",
@@ -492,7 +492,7 @@ def test_cmd_mine_projects_mode(mock_config_cls):
         )
 
 
-@patch("cognitive_castle.cli.CognitiveCastleConfig")
+@patch("prosaic_castle.cli.CognitiveCastleConfig")
 def test_cmd_mine_convos_mode(mock_config_cls):
     mock_config_cls.return_value.palace_path = "/fake/palace"
     args = argparse.Namespace(
@@ -508,7 +508,7 @@ def test_cmd_mine_convos_mode(mock_config_cls):
         extract="general",
         skip_kg=True,
     )
-    with patch("cognitive_castle.convo_miner.mine_convos") as mock_mine:
+    with patch("prosaic_castle.convo_miner.mine_convos") as mock_mine:
         cmd_mine(args)
         mock_mine.assert_called_once_with(
             convo_dir="/chats",
@@ -522,7 +522,7 @@ def test_cmd_mine_convos_mode(mock_config_cls):
         )
 
 
-@patch("cognitive_castle.cli.CognitiveCastleConfig")
+@patch("prosaic_castle.cli.CognitiveCastleConfig")
 def test_cmd_mine_include_ignored_comma_split(mock_config_cls):
     mock_config_cls.return_value.palace_path = "/fake/palace"
     args = argparse.Namespace(
@@ -537,7 +537,7 @@ def test_cmd_mine_include_ignored_comma_split(mock_config_cls):
         include_ignored=["a.txt,b.txt", "c.txt"],
         extract="exchange",
     )
-    with patch("cognitive_castle.miner.mine") as mock_mine:
+    with patch("prosaic_castle.miner.mine") as mock_mine:
         cmd_mine(args)
         mock_mine.assert_called_once()
         call_kwargs = mock_mine.call_args[1]
@@ -547,13 +547,13 @@ def test_cmd_mine_include_ignored_comma_split(mock_config_cls):
 # ── cmd_wakeup ─────────────────────────────────────────────────────────
 
 
-@patch("cognitive_castle.cli.CognitiveCastleConfig")
+@patch("prosaic_castle.cli.CognitiveCastleConfig")
 def test_cmd_wakeup(mock_config_cls, capsys):
     mock_config_cls.return_value.palace_path = "/fake/palace"
     args = argparse.Namespace(palace=None, wing=None)
     mock_stack = MagicMock()
     mock_stack.wake_up.return_value = "Hello world context"
-    with patch("cognitive_castle.layers.MemoryStack", return_value=mock_stack):
+    with patch("prosaic_castle.layers.MemoryStack", return_value=mock_stack):
         cmd_wakeup(args)
     out = capsys.readouterr().out
     assert "Hello world context" in out
@@ -565,14 +565,14 @@ def test_cmd_wakeup(mock_config_cls, capsys):
 
 def test_cmd_split_basic():
     args = argparse.Namespace(dir="/chats", output_dir=None, dry_run=False, min_sessions=2)
-    with patch("cognitive_castle.split_mega_files.main") as mock_main:
+    with patch("prosaic_castle.split_mega_files.main") as mock_main:
         cmd_split(args)
         mock_main.assert_called_once()
 
 
 def test_cmd_split_all_options():
     args = argparse.Namespace(dir="/chats", output_dir="/out", dry_run=True, min_sessions=5)
-    with patch("cognitive_castle.split_mega_files.main") as mock_main:
+    with patch("prosaic_castle.split_mega_files.main") as mock_main:
         cmd_split(args)
         mock_main.assert_called_once()
     # sys.argv should be restored
@@ -583,16 +583,16 @@ def test_cmd_split_all_options():
 
 
 def test_main_no_args_prints_help(capsys):
-    with patch("sys.argv", ["cognitive-castle"]):
+    with patch("sys.argv", ["prosaic-castle"]):
         main()
     out = capsys.readouterr().out
-    assert "Cognitive Castle" in out or "castle" in out.lower()
+    assert "Prosaic Castle" in out or "castle" in out.lower()
 
 
 def test_main_status_dispatches():
     with (
-        patch("sys.argv", ["cognitive-castle", "status"]),
-        patch("cognitive_castle.cli.cmd_status") as mock_cmd,
+        patch("sys.argv", ["prosaic-castle", "status"]),
+        patch("prosaic_castle.cli.cmd_status") as mock_cmd,
     ):
         main()
         mock_cmd.assert_called_once()
@@ -600,8 +600,8 @@ def test_main_status_dispatches():
 
 def test_main_search_dispatches():
     with (
-        patch("sys.argv", ["cognitive-castle", "search", "my query"]),
-        patch("cognitive_castle.cli.cmd_search") as mock_cmd,
+        patch("sys.argv", ["prosaic-castle", "search", "my query"]),
+        patch("prosaic_castle.cli.cmd_search") as mock_cmd,
     ):
         main()
         mock_cmd.assert_called_once()
@@ -609,8 +609,8 @@ def test_main_search_dispatches():
 
 def test_main_init_dispatches():
     with (
-        patch("sys.argv", ["cognitive-castle", "init", "/some/dir"]),
-        patch("cognitive_castle.cli.cmd_init") as mock_cmd,
+        patch("sys.argv", ["prosaic-castle", "init", "/some/dir"]),
+        patch("prosaic_castle.cli.cmd_init") as mock_cmd,
     ):
         main()
         mock_cmd.assert_called_once()
@@ -618,8 +618,8 @@ def test_main_init_dispatches():
 
 def test_main_mine_dispatches():
     with (
-        patch("sys.argv", ["cognitive-castle", "mine", "/some/dir"]),
-        patch("cognitive_castle.cli.cmd_mine") as mock_cmd,
+        patch("sys.argv", ["prosaic-castle", "mine", "/some/dir"]),
+        patch("prosaic_castle.cli.cmd_mine") as mock_cmd,
     ):
         main()
         mock_cmd.assert_called_once()
@@ -627,8 +627,8 @@ def test_main_mine_dispatches():
 
 def test_main_wakeup_dispatches():
     with (
-        patch("sys.argv", ["cognitive-castle", "wake-up"]),
-        patch("cognitive_castle.cli.cmd_wakeup") as mock_cmd,
+        patch("sys.argv", ["prosaic-castle", "wake-up"]),
+        patch("prosaic_castle.cli.cmd_wakeup") as mock_cmd,
     ):
         main()
         mock_cmd.assert_called_once()
@@ -636,36 +636,36 @@ def test_main_wakeup_dispatches():
 
 def test_main_split_dispatches():
     with (
-        patch("sys.argv", ["cognitive-castle", "split", "/chats"]),
-        patch("cognitive_castle.cli.cmd_split") as mock_cmd,
+        patch("sys.argv", ["prosaic-castle", "split", "/chats"]),
+        patch("prosaic_castle.cli.cmd_split") as mock_cmd,
     ):
         main()
         mock_cmd.assert_called_once()
 
 
 def test_mcp_command_prints_setup_guidance(monkeypatch, capsys):
-    monkeypatch.setattr(sys, "argv", ["cognitive-castle", "mcp"])
+    monkeypatch.setattr(sys, "argv", ["prosaic-castle", "mcp"])
 
     main()
 
     captured = capsys.readouterr()
-    assert "Cognitive Castle MCP quick setup:" in captured.out
-    assert "claude mcp add castle -- castle-mcp" in captured.out
+    assert "Prosaic Castle MCP quick setup:" in captured.out
+    assert "claude mcp add prosaic-castle -- prosaic-castle-mcp" in captured.out
     assert "\nOptional custom palace:\n" in captured.out
-    assert "castle-mcp --palace /path/to/palace" in captured.out
+    assert "prosaic-castle-mcp --palace /path/to/palace" in captured.out
     assert "[--palace /path/to/palace]" not in captured.out
     assert captured.err == ""
 
 
 def test_mcp_command_uses_custom_palace_path_when_provided(monkeypatch, capsys):
-    monkeypatch.setattr(sys, "argv", ["cognitive-castle", "--palace", "~/tmp/my palace", "mcp"])
+    monkeypatch.setattr(sys, "argv", ["prosaic-castle", "--palace", "~/tmp/my palace", "mcp"])
 
     main()
 
     captured = capsys.readouterr()
     expanded = str(Path("~/tmp/my palace").expanduser())
 
-    assert "castle-mcp --palace" in captured.out
+    assert "prosaic-castle-mcp --palace" in captured.out
     assert expanded in captured.out
     assert "Optional custom palace:" not in captured.out
     assert "[--palace /path/to/palace]" not in captured.out
@@ -673,7 +673,7 @@ def test_mcp_command_uses_custom_palace_path_when_provided(monkeypatch, capsys):
 
 
 def test_main_hook_no_subcommand_prints_help(capsys):
-    with patch("sys.argv", ["cognitive-castle", "hook"]):
+    with patch("sys.argv", ["prosaic-castle", "hook"]):
         main()
     out = capsys.readouterr().out
     assert "hook" in out.lower() or "run" in out.lower()
@@ -684,7 +684,7 @@ def test_main_hook_run_dispatches():
         patch(
             "sys.argv",
             [
-                "cognitive-castle",
+                "prosaic-castle",
                 "hook",
                 "run",
                 "--hook",
@@ -693,14 +693,14 @@ def test_main_hook_run_dispatches():
                 "claude-code",
             ],
         ),
-        patch("cognitive_castle.cli.cmd_hook") as mock_cmd,
+        patch("prosaic_castle.cli.cmd_hook") as mock_cmd,
     ):
         main()
         mock_cmd.assert_called_once()
 
 
 def test_main_instructions_no_subcommand_prints_help(capsys):
-    with patch("sys.argv", ["cognitive-castle", "instructions"]):
+    with patch("sys.argv", ["prosaic-castle", "instructions"]):
         main()
     out = capsys.readouterr().out
     assert "instructions" in out.lower() or "init" in out.lower()
@@ -708,8 +708,8 @@ def test_main_instructions_no_subcommand_prints_help(capsys):
 
 def test_main_instructions_dispatches():
     with (
-        patch("sys.argv", ["cognitive-castle", "instructions", "help"]),
-        patch("cognitive_castle.cli.cmd_instructions") as mock_cmd,
+        patch("sys.argv", ["prosaic-castle", "instructions", "help"]),
+        patch("prosaic_castle.cli.cmd_instructions") as mock_cmd,
     ):
         main()
         mock_cmd.assert_called_once()
@@ -717,8 +717,8 @@ def test_main_instructions_dispatches():
 
 def test_main_repair_dispatches():
     with (
-        patch("sys.argv", ["cognitive-castle", "repair"]),
-        patch("cognitive_castle.cli.cmd_repair") as mock_cmd,
+        patch("sys.argv", ["prosaic-castle", "repair"]),
+        patch("prosaic_castle.cli.cmd_repair") as mock_cmd,
     ):
         main()
         mock_cmd.assert_called_once()
@@ -726,8 +726,8 @@ def test_main_repair_dispatches():
 
 def test_main_compress_dispatches():
     with (
-        patch("sys.argv", ["cognitive-castle", "compress"]),
-        patch("cognitive_castle.cli.cmd_compress") as mock_cmd,
+        patch("sys.argv", ["prosaic-castle", "compress"]),
+        patch("prosaic_castle.cli.cmd_compress") as mock_cmd,
     ):
         main()
         mock_cmd.assert_called_once()
@@ -753,7 +753,7 @@ def test_cmd_repair_trailing_slash_does_not_recurse():
     import os
 
     args = argparse.Namespace(palace="/tmp/fake_palace/")
-    with patch("cognitive_castle.cli.os.path.isdir", return_value=False):
+    with patch("prosaic_castle.cli.os.path.isdir", return_value=False):
         cmd_repair(args)
     # Verify the rstrip logic: palace_path should not end with separator
     palace_path = os.path.expanduser(args.palace).rstrip(os.sep)
@@ -762,16 +762,16 @@ def test_cmd_repair_trailing_slash_does_not_recurse():
 
 
 def test_reindex_command_is_registered():
-    """`castle reindex` is a discoverable subcommand."""
+    """`prosaic-castle reindex` is a discoverable subcommand."""
     import io
     import sys
     from contextlib import redirect_stdout
 
-    from cognitive_castle.cli import main
+    from prosaic_castle.cli import main
 
     buf = io.StringIO()
     sys_argv_save = sys.argv
-    sys.argv = ["castle", "--help"]
+    sys.argv = ["prosaic-castle", "--help"]
     try:
         with redirect_stdout(buf):
             try:
@@ -785,8 +785,8 @@ def test_reindex_command_is_registered():
 
 def test_reindex_preserves_palace_and_delegates_stored_record_rebuild(tmp_path, monkeypatch):
     from argparse import Namespace
-    from cognitive_castle.cli import cmd_reindex
-    from cognitive_castle.reindex import ReindexResult
+    from prosaic_castle.cli import cmd_reindex
+    from prosaic_castle.reindex import ReindexResult
 
     calls = []
 
@@ -794,7 +794,7 @@ def test_reindex_preserves_palace_and_delegates_stored_record_rebuild(tmp_path, 
         calls.append((path, source_paths))
         return ReindexResult("complete", str(path), str(path / "backup"), 3)
 
-    monkeypatch.setattr("cognitive_castle.reindex.reindex_palace", rebuild)
+    monkeypatch.setattr("prosaic_castle.reindex.reindex_palace", rebuild)
 
     palace = tmp_path / "palace"
     palace.mkdir()
@@ -812,7 +812,7 @@ def test_reindex_preserves_palace_and_delegates_stored_record_rebuild(tmp_path, 
 
 
 def test_reindex_rejects_unpaired_embedder_flags(monkeypatch, capsys, tmp_path):
-    """`castle reindex --embedder X` without --embedder-dim must be a usage error.
+    """`prosaic-castle reindex --embedder X` without --embedder-dim must be a usage error.
 
     The CLI exposes two paired flags so users can't accidentally set the model
     without the dim (which would later fail with a cryptic LanceDB cast error
@@ -821,7 +821,7 @@ def test_reindex_rejects_unpaired_embedder_flags(monkeypatch, capsys, tmp_path):
     """
     import argparse
     import pytest
-    from cognitive_castle.cli import cmd_reindex
+    from prosaic_castle.cli import cmd_reindex
 
     args = argparse.Namespace(
         palace=str(tmp_path / "palace"),
@@ -846,7 +846,7 @@ def test_reindex_rejects_unpaired_dim_flag(monkeypatch, capsys, tmp_path):
     """Reverse case: --embedder-dim without --embedder is also a usage error."""
     import argparse
     import pytest
-    from cognitive_castle.cli import cmd_reindex
+    from prosaic_castle.cli import cmd_reindex
 
     args = argparse.Namespace(
         palace=str(tmp_path / "palace"),
@@ -897,8 +897,8 @@ def test_search_default_mode_is_max():
 
 
 def test_mcp_list_tools_prints_castle_tools(capsys):
-    """`castle mcp --list-tools` prints one castle_* name per line + count."""
-    from cognitive_castle.cli import build_parser, cmd_mcp
+    """`prosaic-castle mcp --list-tools` prints one castle_* name per line + count."""
+    from prosaic_castle.cli import build_parser, cmd_mcp
 
     args = build_parser().parser.parse_args(["mcp", "--list-tools"])
     cmd_mcp(args)
@@ -911,20 +911,20 @@ def test_mcp_list_tools_prints_castle_tools(capsys):
 
 
 def test_mcp_no_flag_prints_setup_instructions(capsys):
-    """Default `castle mcp` (no --list-tools) prints setup instructions."""
-    from cognitive_castle.cli import build_parser, cmd_mcp
+    """Default `prosaic-castle mcp` (no --list-tools) prints setup instructions."""
+    from prosaic_castle.cli import build_parser, cmd_mcp
 
     args = build_parser().parser.parse_args(["mcp"])
     cmd_mcp(args)
     out = capsys.readouterr().out
-    assert "castle-mcp" in out
-    assert "claude mcp add castle" in out
+    assert "prosaic-castle-mcp" in out
+    assert "claude mcp add prosaic-castle" in out
     # Pointer to --list-tools
     assert "--list-tools" in out
 
 
 def test_search_parser_accepts_info_weight():
-    from cognitive_castle.cli import build_parser
+    from prosaic_castle.cli import build_parser
 
     args = build_parser().parser.parse_args(["search", "q", "--info-weight"])
     assert args.info_weight is True
@@ -933,7 +933,7 @@ def test_search_parser_accepts_info_weight():
 
 
 def test_repair_backfill_novelty_invokes_backfill(monkeypatch, capsys):
-    from cognitive_castle.cli import build_parser, cmd_repair
+    from prosaic_castle.cli import build_parser, cmd_repair
 
     called = {}
 
@@ -941,8 +941,8 @@ def test_repair_backfill_novelty_invokes_backfill(monkeypatch, capsys):
         called["ran"] = True
         return {"tagged": 3, "skipped": 1, "failed": 0}
 
-    monkeypatch.setattr("cognitive_castle.novelty_tagger.backfill_novelty", fake_backfill)
-    monkeypatch.setattr("cognitive_castle.palace.get_collection", lambda *a, **k: object())
+    monkeypatch.setattr("prosaic_castle.novelty_tagger.backfill_novelty", fake_backfill)
+    monkeypatch.setattr("prosaic_castle.palace.get_collection", lambda *a, **k: object())
     args = build_parser().parser.parse_args(["repair", "--backfill-novelty"])
     cmd_repair(args)
     out = capsys.readouterr().out

@@ -16,18 +16,18 @@ retrieval ranking alone is not a reliable specification boundary.
 
 ```bash
 # Default: local Ollama on http://127.0.0.1:11434, qwen3.5:latest.
-castle sue review --drawer DRAWER_ID --drawer CONTEXT_DRAWER_ID \
+prosaic-castle sue review --drawer DRAWER_ID --drawer CONTEXT_DRAWER_ID \
   --decision "What does enabled mean, and when is an audit event required?"
 
 # Read the saved run; no new model call. Omit RUN_ID to list recent runs.
-castle sue status RUN_ID
+prosaic-castle sue status RUN_ID
 
 # Explicit external processing of this selected bundle through Codex.
-castle sue review --drawer DRAWER_ID --decision "What does enabled mean?" \
+prosaic-castle sue review --drawer DRAWER_ID --decision "What does enabled mean?" \
   --provider codex --model gpt-5.6-luna --lens parmenides --wait
 
 # A different palace: put the global option before the command.
-castle --palace /path/to/palace sue status
+prosaic-castle --palace /path/to/palace sue status
 ```
 
 Install/run the selected Ollama model separately, or use your installed and
@@ -83,7 +83,7 @@ there is no automatic provider retry across runs.
 The bundled engine is the repaired Echelon `a4286d83` dialectic implementation
 (policy `2026-09-24`, trace schema 2). Its four source files are preserved
 byte-for-byte with hashes and MIT license in
-[`cognitive_castle/_vendor/sue/`](../cognitive_castle/_vendor/sue/UPSTREAM.json).
+[`prosaic_castle/_vendor/sue/`](../prosaic_castle/_vendor/sue/UPSTREAM.json).
 Castle adds an explicit per-operator response instruction for smaller models;
 the trace records this prompt policy. Upstream validation and dialogue routing
 are unchanged. A successful provider call can still be rejected by validation.
@@ -153,7 +153,7 @@ proof of truth.
 | Requirement interpretation with SUE | A bounded specification and its source references | Questions about ambiguity, missing conditions, and incompatible interpretations; not whether the implementation satisfies the requirements |
 
 Castle already has a temporal SQLite knowledge graph and
-[`fact_checker.py`](../cognitive_castle/fact_checker.py). The checker detects
+[`fact_checker.py`](../prosaic_castle/fact_checker.py). The checker detects
 similar registered names, mismatched relationships, and stale relationships
 against local records. Its relationship extraction uses narrow English
 patterns. An empty findings list means no supported issue was detected; it

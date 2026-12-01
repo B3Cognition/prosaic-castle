@@ -28,9 +28,9 @@ and ingestion paths that create embeddings. Install the adapter only in consumer
 that select memory. Core, Runtime and Harness do not import Castle. Runtime
 needs the generic `custom_tool_errors_v1` capability; the candidate patch is
 qualified separately before any release version is selected.
-Castle's distribution still declares its existing neural dependencies. This
-change avoids their serving-time import and model loading for FTS; it does not
-introduce a separate slim worker package or change ingestion behavior.
+Install the base distribution for FTS. The `dense` extra supplies the hybrid
+profile's neural dependencies and `legacy` also supplies spaCy for older
+ingestion and search commands.
 
 ## Operator setup
 
@@ -41,8 +41,8 @@ serving, provision models explicitly beforehand; its model loading is forced
 offline. CPU selection applies to embeddings and reranking.
 
 ```sh
-castle provider prepare --palace /srv/castle/project --namespace project-opaque-id --config-dir /srv/castle/config
-castle-provider --palace /srv/castle/project --namespace project-opaque-id --config /srv/castle/config/config.json --wing approved_project
+prosaic-castle provider prepare --palace /srv/castle/project --namespace project-opaque-id --config-dir /srv/castle/config
+prosaic-castle-provider --palace /srv/castle/project --namespace project-opaque-id --config /srv/castle/config/config.json --wing approved_project
 # Explicit hybrid opt-in: add --profile memory-v1 to the worker command.
 # Explicit FTS recency opt-in: add --recency-boost (without hybrid selection).
 ```
@@ -69,7 +69,7 @@ identity, creates a table, rebuilds FTS or changes source permissions. In the FT
 profile, an unverified dense identity does not degrade health; unusable FTS fails
 health and search. Hybrid serving preserves its existing degraded-signal behavior
 and requires a provisioned reranker at startup. Preparation explicitly repairs
-FTS if needed, verifies it and binds the namespace. Use `castle optimize` as an
+FTS if needed, verifies it and binds the namespace. Use `prosaic-castle optimize` as an
 explicit maintenance operation if an old FTS index needs repair.
 
 FTS recall takes up to 100 scoped candidates before grouping and hydration.
@@ -110,7 +110,7 @@ Use explicit migration to copy selected state, verify hashes/counts and retain
 the originals. It never implicitly imports an unselected sibling store:
 
 ```sh
-castle provider migrate --palace /srv/castle/project --legacy-graph /reviewed/knowledge_graph.sqlite3 --legacy-registry /reviewed/entity_registry.json
+prosaic-castle provider migrate --palace /srv/castle/project --legacy-graph /reviewed/knowledge_graph.sqlite3 --legacy-registry /reviewed/entity_registry.json
 ```
 
 Migration uses SQLite's backup API to capture committed WAL records, publishes
@@ -157,10 +157,10 @@ All supported ingestion, maintenance and MCP record mutations share a palace
 lock; direct third-party backend writes must provide their own coordination.
 Stale-lock cleanup clears payloads without unlinking lock inodes.
 
-`castle reindex --palace PATH` re-embeds stored records with their IDs, exact text
+`prosaic-castle reindex --palace PATH` re-embeds stored records with their IDs, exact text
 and raw metadata preserved. Graph, registry, SUE reviews and older backups stay
 in place. Two recoverable directory renames promote a verified staged index;
-this is not an atomic directory swap. Use `castle reindex --palace PATH --recover`
+this is not an atomic directory swap. Use `prosaic-castle reindex --palace PATH --recover`
 after interruption. Discard old collection handles after maintenance.
 
 ## SOAR and SUE

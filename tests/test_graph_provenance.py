@@ -4,7 +4,7 @@ import sqlite3
 
 import pytest
 
-from cognitive_castle.knowledge_graph import KnowledgeGraph
+from prosaic_castle.knowledge_graph import KnowledgeGraph
 
 
 def test_repeated_fact_retains_both_sources(tmp_path):

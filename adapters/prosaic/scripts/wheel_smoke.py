@@ -18,7 +18,13 @@ def main():
     actual_import = builtins.__import__
 
     def guarded(name, *args, **kwargs):
-        if name.split(".")[0] in {"cognitive_castle", "torch", "spacy", "prosaic_harness"}:
+        if name.split(".")[0] in {
+            "cognitive_castle",
+            "prosaic_castle",
+            "torch",
+            "spacy",
+            "prosaic_harness",
+        }:
             raise AssertionError("optional dependency imported")
         return actual_import(name, *args, **kwargs)
 
@@ -36,7 +42,14 @@ def main():
     ]
     installed = {d.metadata["Name"].lower().replace("_", "-") for d in metadata.distributions()}
     assert (
-        not {"b3-cognitive-castle", "cognitive-castle", "torch", "spacy", "b3-prosaic-harness"}
+        not {
+            "b3-cognitive-castle",
+            "cognitive-castle",
+            "prosaic-castle",
+            "torch",
+            "spacy",
+            "b3-prosaic-harness",
+        }
         & installed
     )
     with tempfile.TemporaryDirectory() as temporary:

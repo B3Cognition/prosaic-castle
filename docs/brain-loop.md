@@ -41,7 +41,7 @@ obligations until addressed; a revision reason alone cannot discard them.
 
 Include `protocol_version: 1` on **every** `castle_problem_*` request, including status and page. Use the connected tool schema as the authority for accepted properties; caller policy flags are not part of these arguments.
 
-The corresponding CLI accepts a bounded JSON request file, for example `castle --palace PATH brain begin --input request.json`, or a JSON line on standard input. It uses the same protocol and trusted policy. The page cursor is an object returned by the runtime; pass it back unchanged with the returned next offset.
+The corresponding CLI accepts a bounded JSON request file, for example `prosaic-castle --palace PATH brain begin --input request.json`, or a JSON line on standard input. It uses the same protocol and trusted policy. The page cursor is an object returned by the runtime; pass it back unchanged with the returned next offset.
 
 An inline source has `{id, text, provenance}`. It remains `caller_attributed` even if its metadata claims a user role, trusted URL, approval or archive origin. A hash establishes snapshot identity, not source authority or factual truth. Obligations have `{id, text, source_id, start, end}`; the text must equal the exact indicated substring. The request itself is addressable as source `problem`. Offsets are Unicode codepoint indexes in the original, unnormalized string, with an exclusive end, not UTF-8 byte offsets.
 
@@ -114,13 +114,13 @@ Strict new MCP methods all require `protocol_version: 1`:
 - `castle_memory_read`: `source_id`, `expected_hash`, optional `offset` (default0), `limit` (default2048, maximum2048 codepoints). Exact pages return `text_hash`, `next_offset`, `complete`; changed hashes fail visibly.
 - `castle_memory_status`: indexed chunk count and paginated recorded coverage observations. Optional `after` is the previous page’s `next_after` sequence cursor (default0); `limit` defaults to16 and accepts1–16. A null `next_after` ends the currently available history. Pages contain metadata only and fit the32KiB MCP envelope under the2s status deadline. Denied/unconfigured hosts cannot initialize or disclose the sidecar.
 
-CLI equivalents accept `--input FILE` or `--input -`: `castle memory remember`, `castle memory read`, `castle memory recall` (alias of `castle brain recall`), and `castle memory status`. Status without input supplies the protocol version.
+CLI equivalents accept `--input FILE` or `--input -`: `prosaic-castle memory remember`, `prosaic-castle memory read`, `prosaic-castle memory recall` (alias of `prosaic-castle brain recall`), and `prosaic-castle memory status`. Status without input supplies the protocol version.
 
 Operator-only original conversation root registration and bounded incremental ingestion:
 
 ```sh
-castle --palace /absolute/palace memory register-root --name codex --path /absolute/original/codex/sessions --format codex
-castle --palace /absolute/palace memory ingest --root codex --path /absolute/original/codex/sessions/session.jsonl
+prosaic-castle --palace /absolute/palace memory register-root --name codex --path /absolute/original/codex/sessions --format codex
+prosaic-castle --palace /absolute/palace memory ingest --root codex --path /absolute/original/codex/sessions/session.jsonl
 ```
 
 Use `--format claude` for an authorized original Claude conversation root. A private bounded `.memory/roots.json` permits at most eight named roots. Parent and worker independently validate containment and reject symlinks. One invocation processes one bounded slice; repeat explicitly to advance. Incomplete tails and unsupported/oversized records remain coverage gaps. Durable metadata distinguishes pending tails/records, unsupported and malformed records, oversized segments, changed generations, write attempts, known failed receipts and indexed records. Each observation has an opaque source key, generation, byte range, original record start and explicit hash scope; streaming oversized hashes cover only the recorded segment. Earlier generations remain queryable. Observations are historical evidence of recorded ingestion attempts, not unresolved counts or verification of the current source file; status never reopens a transcript. A later indexed-record observation can resolve an earlier pending attempt for the same generation/range. If storage itself fails, the earlier attempt may remain `unknown_or_interrupted`; no durable failure is fabricated. Checkpoint advancement and its coverage observations commit atomically. No arbitrary workspace/import fallback, automatic backfill or embedding capture is enabled. These operations have no MCP registration/ingestion tool.

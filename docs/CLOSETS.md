@@ -15,7 +15,7 @@ An agent searching "who built the auth?" hits the closet first (fast scan of sho
 
 ### When are closets created?
 
-Closets are created during `castle mine`. For each file mined:
+Closets are created during `prosaic-castle mine`. For each file mined:
 1. Content is chunked into drawers (verbatim, ~800 chars each)
 2. Topics, entities, and quotes are extracted from the content
 3. A closet is created with pointer lines to those drawers
@@ -40,7 +40,7 @@ There are no stale topics: each re-mine is a clean rebuild for that source file.
 
 ### Do closets survive palace rebuilds?
 
-Closets are stored in the `castle_closets` LanceDB collection alongside `castle_drawers`. If you delete and rebuild the palace, closets are recreated during the next `castle mine`.
+Closets are stored in the `castle_closets` LanceDB collection alongside `castle_drawers`. If you delete and rebuild the palace, closets are recreated during the next `prosaic-castle mine`.
 
 ## How search uses closets
 
@@ -74,14 +74,14 @@ If no closets exist (palace created before this feature) — or all closet hits 
 
 ## For developers
 
-Closet functions live in `cognitive-castle/palace.py`:
+Closet functions live in `prosaic_castle/palace.py`:
 - `get_closets_collection()` — get the closets LanceDB collection
 - `build_closet_lines()` — extract topics/entities/quotes into pointer lines
 - `upsert_closet_lines()` — write lines to closets respecting the char limit (overwrites existing IDs; does not append — call `purge_file_closets` first when re-mining)
 - `purge_file_closets()` — delete every closet for a given source file before rebuild
 - `CLOSET_CHAR_LIMIT` / `CLOSET_EXTRACT_WINDOW` — size constants
 
-The closet-first search path lives in `cognitive-castle/searcher.py`:
+The closet-first search path lives in `prosaic_castle/searcher.py`:
 - `_extract_drawer_ids_from_closet()` — parse `→drawer_a,drawer_b` pointers out of a closet document
 - `_closet_first_hits()` — query closets, parse pointers, hydrate matching drawers, return chunk-level hits or `None` to fall back
 

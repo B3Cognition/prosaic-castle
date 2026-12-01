@@ -5,8 +5,8 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from cognitive_castle.backends import registry
-from cognitive_castle.backends.lancedb_backend import LanceDBBackend
+from prosaic_castle.backends import registry
+from prosaic_castle.backends.lancedb_backend import LanceDBBackend
 
 
 @pytest.fixture(autouse=True)
@@ -25,13 +25,15 @@ def test_discovery_skips_broken_extensions_and_preserves_explicit_override(monke
         SimpleNamespace(name="invalid", load=lambda: object),
         SimpleNamespace(name="valid", load=lambda: LanceDBBackend),
     ]
-    discover = MagicMock(return_value=SimpleNamespace(select=lambda **kw: entries))
+    select = MagicMock(return_value=entries)
+    discover = MagicMock(return_value=SimpleNamespace(select=select))
     monkeypatch.setattr(registry.metadata, "entry_points", discover)
     registry.register("override", LanceDBBackend)
     assert registry.available_backends() == ["override", "valid"]
     assert registry.get_backend_class("valid") is LanceDBBackend
     overridden.assert_not_called()
     discover.assert_called_once()
+    select.assert_called_once_with(group="prosaic_castle.backends")
     with pytest.raises(KeyError, match="unknown backend"):
         registry.get_backend_class("missing")
 

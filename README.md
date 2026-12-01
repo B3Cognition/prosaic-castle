@@ -6,16 +6,21 @@ The pilot provider uses scoped, read-only LanceDB FTS; dense retrieval and
 recency boosting are opt-in. Memory and SUE remain disabled in the host until
 explicitly enabled. Installing a package enables neither.
 
-Start with [install and smoke instructions](PROSAIC_CASTLE.md), the
-[three-package candidate manifest](pilot/candidate.json), and the
-[real-world memory pilot](docs/pilot/README.md). Candidates are unpublished;
-there is no PyPI publishing workflow. CI fixtures establish mechanics, not
-real-world usefulness. SUE is advisory and has no demonstrated incremental
-review-quality benefit in the current Lab comparison.
+Start with [installation and namespace migration](PROSAIC_CASTLE.md#install-and-run)
+or the [MCP client guides](docs/MCP_CLIENTS.md). The distribution
+`prosaic-castle` installs the `prosaic_castle` Python package and the
+`prosaic-castle`, `prosaic-castle-mcp`, and `prosaic-castle-provider` commands.
+It can share a Python environment with Cognitive Castle. Both applications can
+still point to the same palace through the default `~/.castle` settings.
 
-The original Cognitive Castle documentation is retained below for compatibility;
-its install commands, model runners and feature claims describe that project,
-not the default Prosaic provider profile. Never coinstall both distributions.
+The [pinned candidate manifest](pilot/candidate.json) and
+[real-world memory pilot](docs/pilot/README.md) refer to a qualified build from
+before the namespace migration. Candidates are unpublished. CI fixtures cover
+mechanics. SUE is advisory and has no demonstrated incremental review-quality
+benefit in the current Lab comparison.
+
+The original Cognitive Castle README follows as historical documentation.
+Its setup instructions and feature claims describe the upstream project.
 
 ---
 

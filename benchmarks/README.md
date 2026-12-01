@@ -5,8 +5,8 @@ Run the exact same benchmarks we report. Clone, install, run.
 ## Setup
 
 ```bash
-git clone https://github.com/B3Cognition/cognitive-castle.git
-cd cognitive-castle
+git clone https://github.com/B3Cognition/prosaic-castle.git
+cd prosaic-castle
 pip install -e ".[dev]"
 ```
 

@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from cognitive_castle._vendor.sue import sue_dialectic as vendor
+from prosaic_castle._vendor.sue import sue_dialectic as vendor
 
 SOURCE = "Only administrators may export data.\nConsent must be current.\n"
 CLAIM = "Administrators export with current consent."
@@ -58,7 +58,7 @@ def answer(op, result=None, **changes):
 @pytest.mark.parametrize("lens", list(vendor.LENSES))
 @pytest.mark.parametrize("scenario", ["success", "silence", "partial", "revision", "exhaustion"])
 def test_reducer_matches_unchanged_vendor(monkeypatch, tmp_path, lens, scenario):
-    from cognitive_castle import brain_engine as engine
+    from prosaic_castle import brain_engine as engine
 
     path = vendor.LENSES[lens]["path"]
     replies = [answer(op) for op in path]
@@ -103,7 +103,7 @@ def test_reducer_matches_unchanged_vendor(monkeypatch, tmp_path, lens, scenario)
 
 
 def test_invalid_reducer_does_not_mutate_input():
-    from cognitive_castle import brain_engine as engine
+    from prosaic_castle import brain_engine as engine
 
     state = engine.initial_state(CLAIM)
     other, failure = engine.advance(state, {}, SOURCE.splitlines())
@@ -111,7 +111,7 @@ def test_invalid_reducer_does_not_mutate_input():
 
 
 def test_repeated_cycle_stops_without_claiming_missing_dimensions():
-    from cognitive_castle import brain_engine as engine
+    from prosaic_castle import brain_engine as engine
 
     state = engine.initial_state(CLAIM, cycle_guard=True)
     for op, result in [
@@ -138,7 +138,7 @@ def test_repeated_cycle_stops_without_claiming_missing_dimensions():
 
 
 def test_cycle_guard_retains_legacy_and_new_information():
-    from cognitive_castle import brain_engine as engine
+    from prosaic_castle import brain_engine as engine
 
     legacy = engine.initial_state(CLAIM)
     guarded = engine.initial_state(CLAIM, cycle_guard=True)
@@ -163,7 +163,7 @@ def test_cycle_guard_retains_legacy_and_new_information():
 
 
 def test_cycle_guard_allows_addressing_a_previously_open_issue():
-    from cognitive_castle import brain_engine as engine
+    from prosaic_castle import brain_engine as engine
 
     state = engine.initial_state(CLAIM, cycle_guard=True)
     for op, result, refs in [

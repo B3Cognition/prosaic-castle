@@ -81,11 +81,12 @@ def test_release_is_dependency_free_and_rebuilds_identically(release):
     assert "Version: 0.1.0\n" in metadata
     assert "License-Expression: MIT\n" in metadata
     assert "Requires-Dist:" not in metadata
-    assert not any(name.startswith("cognitive_castle/") for name in direct)
+    assert not any(name.startswith(("cognitive_castle/", "prosaic_castle/")) for name in direct)
     manifest = json.loads(direct["castle_sue/SOURCES.json"])
     for item in manifest["files"]:
         data = direct[item["destination"]]
-        assert data == (REPO / item["source"]).read_bytes()
+        source = item["source"].replace("cognitive_castle/", "prosaic_castle/", 1)
+        assert data == (REPO / source).read_bytes()
         assert hashlib.sha256(data).hexdigest() == item["sha256"]
     assert "castle_sue/_vendor/sue/LICENSE" in direct
     assert "castle_sue/_vendor/sue/UPSTREAM.json" in direct
@@ -163,7 +164,7 @@ def test_build_rejects_modified_canonical_snapshot(release, tmp_path):
 )
 def test_all_lenses_match_public_castle_engine(release, lens, scenario):
     import castle_sue
-    from cognitive_castle import brain_engine as public
+    from prosaic_castle import brain_engine as public
 
     # Reuse the established scripted scenarios; never patch an installed engine.
     sys.path.insert(0, str(REPO / "tests"))
@@ -248,7 +249,7 @@ if {order!r} == 'hostile_aliases':
     for name in aliases:
         sys.modules[name] = types.ModuleType(name)
 if {order!r} == 'castle_first':
-    from cognitive_castle import brain_engine as legacy
+    from prosaic_castle import brain_engine as legacy
 before = {{name: sys.modules.get(name) for name in aliases}}
 original_import = builtins.__import__
 original_spec = importlib.util.spec_from_file_location
@@ -268,7 +269,7 @@ assert pickle.loads(pickle.dumps(failure)) == failure
 typing.get_type_hints(type(failure))
 typing.get_type_hints(private.v1.runner.ModelInvocation)
 if {order!r} == 'standalone_first':
-    from cognitive_castle import brain_engine as legacy
+    from prosaic_castle import brain_engine as legacy
 if {order!r} != 'hostile_aliases':
     assert private.v1 is not legacy.vendor.v1
     assert private.v1.runner is not legacy.vendor.v1.runner

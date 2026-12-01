@@ -9,7 +9,7 @@ pattern as the project miner's.
 Written BEFORE the fix.
 """
 
-from cognitive_castle.convo_miner import MAX_FILE_SIZE
+from prosaic_castle.convo_miner import MAX_FILE_SIZE
 
 
 class TestConvoMinerSizeCap:

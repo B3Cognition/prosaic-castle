@@ -1,9 +1,9 @@
-"""Tests for cognitive_castle.convo_scanner."""
+"""Tests for prosaic_castle.convo_scanner."""
 
 import json
 from pathlib import Path
 
-from cognitive_castle.convo_scanner import (
+from prosaic_castle.convo_scanner import (
     _decode_slug_fallback,
     _extract_cwd_from_session,
     _resolve_project_name,

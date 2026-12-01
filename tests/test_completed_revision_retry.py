@@ -2,8 +2,8 @@ import os
 
 import pytest
 
-from cognitive_castle import convo_miner, diary_ingest, miner
-from cognitive_castle.revisions import revision_completed
+from prosaic_castle import convo_miner, diary_ingest, miner
+from prosaic_castle.revisions import revision_completed
 
 
 @pytest.mark.parametrize("kind", ["project", "convos", "diary"])

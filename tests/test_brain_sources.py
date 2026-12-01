@@ -18,7 +18,7 @@ macos_native = pytest.mark.skipif(
 
 
 def _sources():
-    return importlib.import_module("cognitive_castle.brain_sources")
+    return importlib.import_module("prosaic_castle.brain_sources")
 
 
 def test_public_capabilities_import_without_native_or_models():
@@ -259,7 +259,7 @@ def test_host_death_kills_reader_and_releases_inherited_lock(tmp_path):
     ]
     script = (
         f"import sys;sys.path.insert(0,{package_root!r});"
-        "from cognitive_castle import brain_sources as s;"
+        "from prosaic_castle import brain_sources as s;"
         f"fd=s._admission();s._supervise({{}},fd,worker_command={command!r})"
     )
     host = subprocess.Popen([sys.executable, "-I", "-c", script])
@@ -366,7 +366,7 @@ class _FakeQuery:
     ],
 )
 def test_size_admission_precedes_native_payload_projection(sizes, reason):
-    from cognitive_castle.brain_reader import Unavailable, _read_table
+    from prosaic_castle.brain_reader import Unavailable, _read_table
 
     rows = [
         dict(id=index + 1, text_bytes=text, metadata_bytes=metadata, text_sha256=b"0" * 32)
@@ -379,7 +379,7 @@ def test_size_admission_precedes_native_payload_projection(sizes, reason):
 
 
 def test_version_change_aborts_before_payload_projection():
-    from cognitive_castle.brain_reader import Unavailable, _read_table
+    from prosaic_castle.brain_reader import Unavailable, _read_table
 
     table = _FakeTable(
         [dict(id=1, text_bytes=1, metadata_bytes=2, text_sha256=b"0" * 32)], change_version=True
@@ -536,7 +536,7 @@ def test_reparented_reader_descendant_remains_in_aggregate_rss(tmp_path, monkeyp
 def test_process_group_scan_does_not_treat_kernel_pid_zero_as_own_group(monkeypatch):
     from types import SimpleNamespace
     import psutil
-    from cognitive_castle import brain_reader_guardian as guardian
+    from prosaic_castle import brain_reader_guardian as guardian
 
     monkeypatch.setattr(
         psutil, "process_iter", lambda: iter([SimpleNamespace(pid=0), SimpleNamespace(pid=42)])

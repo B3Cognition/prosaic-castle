@@ -1,4 +1,4 @@
-"""Unit tests for `cognitive_castle.share`."""
+"""Unit tests for `prosaic_castle.share`."""
 
 import json
 import shlex
@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from cognitive_castle.share import (
+from prosaic_castle.share import (
     SUPPORTED_CLIENTS,
     default_config_path,
     generate,
@@ -22,8 +22,8 @@ from cognitive_castle.share import (
 
 def test_snippet_codex_unpinned_is_bare():
     out = snippet_codex(palace=None)
-    assert "[mcp_servers.castle]" in out
-    assert 'command = "castle-mcp"' in out
+    assert "[mcp_servers.prosaic-castle]" in out
+    assert 'command = "prosaic-castle-mcp"' in out
     # No args line when unpinned
     assert "args" not in out
 
@@ -43,32 +43,36 @@ def test_snippet_codex_paths_round_trip_through_toml(path):
 
     palace = Path(path)
     data = tomllib.loads(snippet_codex(palace))
-    assert data["mcp_servers"]["castle"]["args"] == ["--palace", str(palace)]
+    assert data["mcp_servers"]["prosaic-castle"]["args"] == ["--palace", str(palace)]
 
 
 def test_snippet_json_mcp_shape_unpinned():
     out = snippet_json_mcp(palace=None)
     data = json.loads(out)
-    assert data == {"mcpServers": {"castle": {"command": "castle-mcp"}}}
+    assert data == {"mcpServers": {"prosaic-castle": {"command": "prosaic-castle-mcp"}}}
 
 
 def test_snippet_json_mcp_shape_pinned():
     out = snippet_json_mcp(palace=Path("/tmp/p"))
     data = json.loads(out)
-    server = data["mcpServers"]["castle"]
-    assert server["command"] == "castle-mcp"
+    server = data["mcpServers"]["prosaic-castle"]
+    assert server["command"] == "prosaic-castle-mcp"
     assert server["args"] == ["--palace", str(Path("/tmp/p"))]
 
 
 def test_snippet_claude_unpinned():
     out = snippet_claude(palace=None)
-    assert out.strip() == "claude mcp add castle -- castle-mcp"
+    assert out.strip() == "claude mcp add prosaic-castle -- prosaic-castle-mcp"
 
 
 def test_snippet_claude_pinned_quotes_path_with_spaces():
     out = snippet_claude(palace=Path("/tmp/with space/palace"))
     # shlex.quote wraps in single quotes when spaces are present
-    assert shlex.split(out)[-3:] == ["castle-mcp", "--palace", str(Path("/tmp/with space/palace"))]
+    assert shlex.split(out)[-3:] == [
+        "prosaic-castle-mcp",
+        "--palace",
+        str(Path("/tmp/with space/palace")),
+    ]
 
 
 def test_generate_unknown_client_raises():
@@ -113,12 +117,12 @@ def test_write_snippet_codex_creates_file_and_returns_path(tmp_path):
     assert written == target
     assert target.exists()
     content = target.read_text()
-    assert "[mcp_servers.castle]" in content
+    assert "[mcp_servers.prosaic-castle]" in content
 
 
 def test_write_snippet_codex_noop_when_already_registered(tmp_path, capsys):
     target = tmp_path / "config.toml"
-    target.write_text('[mcp_servers.castle]\ncommand = "castle-mcp"\n')
+    target.write_text('[mcp_servers.prosaic-castle]\ncommand = "prosaic-castle-mcp"\n')
 
     snippet = snippet_codex(palace=None)
     result = write_snippet("codex", snippet, path=target)
@@ -127,33 +131,34 @@ def test_write_snippet_codex_noop_when_already_registered(tmp_path, capsys):
     stderr = capsys.readouterr().err
     assert "already has" in stderr
     # File unchanged
-    assert target.read_text() == '[mcp_servers.castle]\ncommand = "castle-mcp"\n'
+    assert target.read_text() == '[mcp_servers.prosaic-castle]\ncommand = "prosaic-castle-mcp"\n'
 
 
-def test_write_snippet_cursor_merges_into_existing_json(tmp_path):
+def test_write_snippet_cursor_coexists_with_upstream_registration(tmp_path):
     target = tmp_path / "mcp.json"
-    target.write_text(json.dumps({"mcpServers": {"otherThing": {"command": "x"}}}))
+    target.write_text(json.dumps({"mcpServers": {"castle": {"command": "castle-mcp"}}}))
 
     snippet = snippet_json_mcp(palace=None)
     written = write_snippet("cursor", snippet, path=target)
 
     assert written == target
     data = json.loads(target.read_text())
-    # Both entries present
-    assert "castle" in data["mcpServers"]
-    assert "otherThing" in data["mcpServers"]
+    assert data["mcpServers"] == {
+        "castle": {"command": "castle-mcp"},
+        "prosaic-castle": {"command": "prosaic-castle-mcp"},
+    }
 
 
 def test_write_snippet_cursor_noop_when_castle_already_present(tmp_path, capsys):
     target = tmp_path / "mcp.json"
-    target.write_text(json.dumps({"mcpServers": {"castle": {"command": "pre-existing"}}}))
+    target.write_text(json.dumps({"mcpServers": {"prosaic-castle": {"command": "pre-existing"}}}))
     snippet = snippet_json_mcp(palace=None)
     result = write_snippet("cursor", snippet, path=target)
     assert result is None
     assert "already has" in capsys.readouterr().err
     # Pre-existing config preserved
     data = json.loads(target.read_text())
-    assert data["mcpServers"]["castle"]["command"] == "pre-existing"
+    assert data["mcpServers"]["prosaic-castle"]["command"] == "pre-existing"
 
 
 def test_write_snippet_cursor_invalid_json_raises(tmp_path):

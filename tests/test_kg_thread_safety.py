@@ -1,7 +1,7 @@
 """TDD: KnowledgeGraph.close() must hold self._lock."""
 
 import inspect
-from cognitive_castle.knowledge_graph import KnowledgeGraph
+from prosaic_castle.knowledge_graph import KnowledgeGraph
 
 
 class TestKGCloseLock:

@@ -1,11 +1,11 @@
-# How to Use Cognitive Castle Hooks (Auto-Save)
+# How to Use Prosaic Castle Hooks (Auto-Save)
 
-Cognitive Castle hooks act as an "Auto-Save" feature. They help your AI keep a permanent memory without you needing to run manual commands.
+Prosaic Castle hooks act as an "Auto-Save" feature. They help your AI keep a permanent memory without you needing to run manual commands.
 
 > **Recommended:** install Castle via Claude Code's plugin marketplace instead of the manual config below:
 > ```
-> /plugin marketplace add B3Cognition/cognitive-castle
-> /plugin install castle@cognitive-castle
+> /plugin marketplace add B3Cognition/prosaic-castle
+> /plugin install prosaic-castle@prosaic-castle
 > ```
 > The plugin auto-registers the Stop + PreCompact hooks. The manual config below is documented for users who need fine-grained control or for non-Claude-Code agents.
 
@@ -48,7 +48,9 @@ chmod +x /absolute/path/to/hooks/castle-stop-hook.sh
 chmod +x /absolute/path/to/hooks/castle-precompact-hook.sh
 ```
 
-**Note:** Replace `/absolute/path/to/hooks/` with the actual path to the hook scripts. When installed via the plugin, they live at `~/.claude/plugins/castle/hooks/`. When cloned manually, they live at `.claude-plugin/hooks/` within the repository.
+Replace `/absolute/path/to/hooks/` with the absolute path to the checkout's
+`.claude-plugin/hooks/` directory. The wrappers use `prosaic-castle` on PATH
+or a Python interpreter that can import `prosaic_castle`.
 
 ### 3. What changed (v3.1.0+)
 
@@ -63,11 +65,12 @@ Both hooks now have **two-layer capture**:
 The hooks capture conversations going forward, but you probably have months of past sessions. Run this once to mine them all:
 
 ```bash
-castle mine ~/.claude/projects/ --mode convos
+prosaic-castle mine ~/.claude/projects/ --mode convos
 ```
 
 ### 5. Configuration
 
-- **`SAVE_INTERVAL=15`** — How many human messages between saves
-- **`CASTLE_PYTHON`** — Python interpreter with cognitive-castle installed. Auto-detects: env var → repo venv → system python3
-- **`CASTLE_DIR`** — Optional directory for auto-ingest via `castle mine`
+- **`SAVE_INTERVAL`** is set to 15 user messages in the Stop handler.
+- **`CASTLE_PYTHON`** can select a Python interpreter with `prosaic_castle`
+  installed for ingestion subprocesses.
+- **`CASTLE_DIR`** — Optional directory for auto-ingest via `prosaic-castle mine`

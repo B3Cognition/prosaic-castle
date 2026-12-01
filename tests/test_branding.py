@@ -1,5 +1,5 @@
 # tests/test_branding.py
-"""Ensure all user-facing strings say 'Cognitive Castle', never 'MemPalace'."""
+"""Ensure all user-facing strings say 'Prosaic Castle', never 'MemPalace'."""
 
 import subprocess
 import sys
@@ -7,7 +7,7 @@ import sys
 
 def _run(args):
     return subprocess.run(
-        [sys.executable, "-m", "cognitive_castle.cli"] + args,
+        [sys.executable, "-m", "prosaic_castle.cli"] + args,
         capture_output=True,
         text=True,
     )
@@ -28,11 +28,11 @@ def test_mine_help_no_mempalace():
 
 
 def test_mcp_output_no_mempalace(tmp_path, monkeypatch):
-    """cmd_mcp prints the setup command — must say 'castle-mcp', not 'mempalace-mcp'."""
+    """cmd_mcp prints the setup command — must say 'prosaic-castle-mcp', not 'mempalace-mcp'."""
     import argparse
     import io
     import contextlib
-    from cognitive_castle.cli import cmd_mcp
+    from prosaic_castle.cli import cmd_mcp
 
     args = argparse.Namespace(palace=None)
     buf = io.StringIO()
@@ -40,14 +40,14 @@ def test_mcp_output_no_mempalace(tmp_path, monkeypatch):
         cmd_mcp(args)
     out = buf.getvalue()
     assert "mempalace" not in out.lower(), f"Found 'mempalace' in cmd_mcp output:\n{out}"
-    assert "castle-mcp" in out, f"Expected 'castle-mcp' in cmd_mcp output:\n{out}"
+    assert "prosaic-castle-mcp" in out, f"Expected 'prosaic-castle-mcp' in cmd_mcp output:\n{out}"
 
 
 def test_mine_banner_no_mempalace(tmp_path):
-    """The mine banner must say 'Cognitive Castle Mine', not 'MemPalace Mine'."""
+    """The mine banner must say 'Prosaic Castle Mine', not 'MemPalace Mine'."""
     import io
     import contextlib
-    from cognitive_castle.miner import mine
+    from prosaic_castle.miner import mine
 
     (tmp_path / "castle.yaml").write_text(
         "wing: testproj\nrooms:\n  - name: general\n    patterns: ['*']\n"
@@ -66,4 +66,4 @@ def test_mine_banner_no_mempalace(tmp_path):
         )
     out = buf.getvalue()
     assert "MemPalace" not in out, f"Found 'MemPalace' in mine output:\n{out}"
-    assert "Cognitive Castle" in out, f"Expected 'Cognitive Castle' in mine output:\n{out}"
+    assert "Prosaic Castle" in out, f"Expected 'Prosaic Castle' in mine output:\n{out}"

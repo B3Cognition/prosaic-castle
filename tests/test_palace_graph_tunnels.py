@@ -1,4 +1,4 @@
-"""Tests for explicit tunnel helpers in cognitive_castle.palace_graph."""
+"""Tests for explicit tunnel helpers in prosaic_castle.palace_graph."""
 
 import os
 import stat
@@ -8,7 +8,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 with patch.dict("sys.modules", {"chromadb": MagicMock()}):
-    import cognitive_castle.palace_graph as palace_graph
+    import prosaic_castle.palace_graph as palace_graph
 
 
 def _use_tmp_tunnel_file(monkeypatch, tmp_path):

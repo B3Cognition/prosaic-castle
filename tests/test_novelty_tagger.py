@@ -1,11 +1,11 @@
-"""Unit tests for cognitive_castle.novelty_tagger (2026-07-26 spec)."""
+"""Unit tests for prosaic_castle.novelty_tagger (2026-07-26 spec)."""
 
 import json
 from unittest.mock import MagicMock
 
 import pyarrow as pa
 
-from cognitive_castle.novelty_tagger import backfill_novelty, compute_novelty, novelty_from_hits
+from prosaic_castle.novelty_tagger import backfill_novelty, compute_novelty, novelty_from_hits
 
 
 def _row(id_, distance, filed_at, source_file="f.md"):

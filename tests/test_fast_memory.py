@@ -4,7 +4,7 @@ import sqlite3
 
 import pytest
 
-from cognitive_castle.fast_memory import MemoryStore, _Unavailable
+from prosaic_castle.fast_memory import MemoryStore, _Unavailable
 
 persistence = pytest.mark.skipif(os.name != "posix", reason="private POSIX persistence")
 
@@ -98,7 +98,7 @@ def test_busy_and_quota_preserve_commits(tmp_path, monkeypatch):
     with sqlite3.connect(store.db_path) as conn:
         conn.execute("BEGIN IMMEDIATE")
         assert store.remember("b", "second")["status"] == "busy"
-    monkeypatch.setattr("cognitive_castle.fast_memory.MAX_STORE_BYTES", 1)
+    monkeypatch.setattr("prosaic_castle.fast_memory.MAX_STORE_BYTES", 1)
     assert store.remember("c", "third")["status"] == "quota"
     assert store.read_sources(ids)["sources"][0]["text"] == "first"
 
@@ -152,7 +152,7 @@ def test_sqlite_full_rolls_back_partial_write(tmp_path, monkeypatch):
     store = MemoryStore(tmp_path / "memory")
     first = store.remember("first", "original exact words")
     monkeypatch.setattr(
-        "cognitive_castle.fast_memory.MAX_STORE_BYTES", store.db_path.stat().st_size + 4096
+        "prosaic_castle.fast_memory.MAX_STORE_BYTES", store.db_path.stat().st_size + 4096
     )
     assert store.remember("large", "z" * 65536)["status"] == "quota"
     assert store.read_sources(first["ids"])["sources"][0]["text"] == "original exact words"
@@ -162,7 +162,7 @@ def test_sqlite_full_rolls_back_partial_write(tmp_path, monkeypatch):
 @pytest.mark.parametrize("unsupported", ["platform", "nofollow"])
 def test_unsupported_privacy_never_mutates(tmp_path, monkeypatch, unsupported):
     from types import SimpleNamespace
-    import cognitive_castle.fast_memory as module
+    import prosaic_castle.fast_memory as module
 
     store = MemoryStore(tmp_path / "fresh")
     if unsupported == "platform":
@@ -178,7 +178,7 @@ def test_unsupported_privacy_never_mutates(tmp_path, monkeypatch, unsupported):
 
 @persistence
 def test_source_contract_trusted_provenance_and_brain_binding(tmp_path):
-    from cognitive_castle.brain_loop import BrainLoop
+    from prosaic_castle.brain_loop import BrainLoop
 
     store = MemoryStore(tmp_path / "memory")
     caller = {"origin": "external", "local_only": False, "text_hash": "forged", "label": "ž" * 195}

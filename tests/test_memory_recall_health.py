@@ -5,9 +5,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from cognitive_castle.context import CastleContext, PalacePaths
-from cognitive_castle.memory import recall_health
-from cognitive_castle.memory_types import MemoryError
+from prosaic_castle.context import CastleContext, PalacePaths
+from prosaic_castle.memory import recall_health
+from prosaic_castle.memory_types import MemoryError
 
 
 class NoVectorOrFTS:
@@ -22,7 +22,7 @@ def test_invalid_auxiliary_files_never_certify_kg_only_recall(tmp_path, bad):
     root = tmp_path / "palace"
     paths = PalacePaths.resolve(root)
     paths.state_dir.mkdir(parents=True)
-    from cognitive_castle.knowledge_graph import KnowledgeGraph
+    from prosaic_castle.knowledge_graph import KnowledgeGraph
 
     graph = KnowledgeGraph(str(paths.knowledge_graph))
     graph.close()
@@ -45,7 +45,7 @@ def test_invalid_auxiliary_files_never_certify_kg_only_recall(tmp_path, bad):
 
 def test_valid_empty_graph_is_a_usable_empty_kg_signal(tmp_path):
     paths = PalacePaths.resolve(tmp_path)
-    from cognitive_castle.knowledge_graph import KnowledgeGraph
+    from prosaic_castle.knowledge_graph import KnowledgeGraph
 
     graph = KnowledgeGraph(str(paths.knowledge_graph))
     graph.close()

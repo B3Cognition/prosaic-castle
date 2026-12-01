@@ -8,7 +8,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from cognitive_castle.hooks_cli import (
+from prosaic_castle.hooks_cli import (
     SAVE_INTERVAL,
     _count_human_messages,
     _extract_recent_messages,
@@ -36,7 +36,7 @@ def _isolate_background_processes():
     Tests exercising launch arguments or errors can override this mock locally.
     Keep the launch boundary mocked while still testing the hook's routing.
     """
-    with patch("cognitive_castle.hooks_cli.subprocess.Popen") as launch:
+    with patch("prosaic_castle.hooks_cli.subprocess.Popen") as launch:
         launch.return_value.pid = 999_999_999
         yield launch
 
@@ -183,15 +183,15 @@ def _capture_hook_output(hook_fn, data, harness="claude-code", state_dir=None):
 
     buf = io.StringIO()
     patches = [
-        patch("cognitive_castle.hooks_cli._output", side_effect=lambda d: buf.write(json.dumps(d)))
+        patch("prosaic_castle.hooks_cli._output", side_effect=lambda d: buf.write(json.dumps(d)))
     ]
     if state_dir:
-        patches.append(patch("cognitive_castle.hooks_cli.STATE_DIR", state_dir))
+        patches.append(patch("prosaic_castle.hooks_cli.STATE_DIR", state_dir))
     # Mock CognitiveCastleConfig so tests don't depend on user's ~/.mempalace/config.json
     mock_config = MagicMock()
     type(mock_config).hook_silent_save = PropertyMock(return_value=True)
     type(mock_config).hook_desktop_toast = PropertyMock(return_value=False)
-    patches.append(patch("cognitive_castle.config.CognitiveCastleConfig", return_value=mock_config))
+    patches.append(patch("prosaic_castle.config.CognitiveCastleConfig", return_value=mock_config))
     with contextlib.ExitStack() as stack:
         for p in patches:
             stack.enter_context(p)
@@ -200,7 +200,7 @@ def _capture_hook_output(hook_fn, data, harness="claude-code", state_dir=None):
 
 
 def test_stop_hook_passthrough_when_active(tmp_path):
-    with patch("cognitive_castle.hooks_cli.STATE_DIR", tmp_path):
+    with patch("prosaic_castle.hooks_cli.STATE_DIR", tmp_path):
         result = _capture_hook_output(
             hook_stop,
             {"session_id": "test", "stop_hook_active": True, "transcript_path": ""},
@@ -210,7 +210,7 @@ def test_stop_hook_passthrough_when_active(tmp_path):
 
 
 def test_stop_hook_passthrough_when_active_string(tmp_path):
-    with patch("cognitive_castle.hooks_cli.STATE_DIR", tmp_path):
+    with patch("prosaic_castle.hooks_cli.STATE_DIR", tmp_path):
         result = _capture_hook_output(
             hook_stop,
             {"session_id": "test", "stop_hook_active": "true", "transcript_path": ""},
@@ -241,7 +241,7 @@ def test_stop_hook_saves_silently_at_interval(tmp_path):
     )
     save_result = {"count": 15, "themes": ["hooks", "notifications"]}
     with patch(
-        "cognitive_castle.hooks_cli._save_diary_direct", return_value=save_result
+        "prosaic_castle.hooks_cli._save_diary_direct", return_value=save_result
     ) as mock_save:
         result = _capture_hook_output(
             hook_stop,
@@ -266,7 +266,7 @@ def test_stop_hook_derives_wing_from_transcript_path(tmp_path):
     )
     save_result = {"count": 15, "themes": []}
     with patch(
-        "cognitive_castle.hooks_cli._save_diary_direct", return_value=save_result
+        "prosaic_castle.hooks_cli._save_diary_direct", return_value=save_result
     ) as mock_save:
         _capture_hook_output(
             hook_stop,
@@ -286,12 +286,12 @@ def test_stop_hook_tracks_save_point(tmp_path):
 
     # First call saves silently with systemMessage notification
     save_result = {"count": 15, "themes": ["hooks"]}
-    with patch("cognitive_castle.hooks_cli._save_diary_direct", return_value=save_result):
+    with patch("prosaic_castle.hooks_cli._save_diary_direct", return_value=save_result):
         result = _capture_hook_output(hook_stop, data, state_dir=tmp_path)
     assert "systemMessage" in result
 
     # Second call with same count passes through (already saved)
-    with patch("cognitive_castle.hooks_cli._save_diary_direct") as mock_save:
+    with patch("prosaic_castle.hooks_cli._save_diary_direct") as mock_save:
         result = _capture_hook_output(hook_stop, data, state_dir=tmp_path)
     assert result == {}
     mock_save.assert_not_called()
@@ -368,13 +368,13 @@ def test_output_writes_to_real_stdout_fd_when_mcp_server_loaded():
     """_output() must reach fd 1 even when mcp_server has redirected sys.stdout."""
     import types
 
-    fake_module = types.ModuleType("cognitive_castle.mcp_server")
+    fake_module = types.ModuleType("prosaic_castle.mcp_server")
 
     read_fd, write_fd = os.pipe()
     try:
         fake_module._REAL_STDOUT_FD = write_fd
-        with patch.dict("sys.modules", {"cognitive_castle.mcp_server": fake_module}):
-            from cognitive_castle.hooks_cli import _output
+        with patch.dict("sys.modules", {"prosaic_castle.mcp_server": fake_module}):
+            from prosaic_castle.hooks_cli import _output
 
             _output({"systemMessage": "test"})
 
@@ -404,7 +404,7 @@ def test_output_falls_back_to_fd1_when_mcp_server_absent():
                 k: v for k, v in __import__("sys").modules.items() if "mcp_server" not in k
             }
             with patch.dict("sys.modules", modules_without_mcp, clear=True):
-                from cognitive_castle.hooks_cli import _output
+                from prosaic_castle.hooks_cli import _output
 
                 _output({"continue": True})
         finally:
@@ -427,7 +427,7 @@ def test_output_falls_back_to_fd1_when_mcp_server_absent():
 
 
 def test_log_writes_to_hook_log(tmp_path):
-    with patch("cognitive_castle.hooks_cli.STATE_DIR", tmp_path):
+    with patch("prosaic_castle.hooks_cli.STATE_DIR", tmp_path):
         _log("test message")
     log_path = tmp_path / "hook.log"
     assert log_path.is_file()
@@ -437,7 +437,7 @@ def test_log_writes_to_hook_log(tmp_path):
 
 def test_log_oserror_is_silenced(tmp_path):
     """_log should not raise if the directory cannot be created."""
-    with patch("cognitive_castle.hooks_cli.STATE_DIR", Path("/nonexistent/deeply/nested/dir")):
+    with patch("prosaic_castle.hooks_cli.STATE_DIR", Path("/nonexistent/deeply/nested/dir")):
         # Should not raise
         _log("this will fail silently")
 
@@ -448,7 +448,7 @@ def test_log_oserror_is_silenced(tmp_path):
 def test_maybe_auto_ingest_no_env(tmp_path):
     """Without MEMPAL_DIR or transcript_path, does nothing."""
     with patch.dict("os.environ", {}, clear=True):
-        with patch("cognitive_castle.hooks_cli.STATE_DIR", tmp_path):
+        with patch("prosaic_castle.hooks_cli.STATE_DIR", tmp_path):
             _maybe_auto_ingest()  # should not raise
 
 
@@ -457,9 +457,9 @@ def test_maybe_auto_ingest_with_env(tmp_path):
     mempal_dir = tmp_path / "project"
     mempal_dir.mkdir()
     with patch.dict("os.environ", {"MEMPAL_DIR": str(mempal_dir)}):
-        with patch("cognitive_castle.hooks_cli.STATE_DIR", tmp_path):
-            with patch("cognitive_castle.hooks_cli._MINE_PID_FILE", tmp_path / "mine.pid"):
-                with patch("cognitive_castle.hooks_cli.subprocess.Popen") as mock_popen:
+        with patch("prosaic_castle.hooks_cli.STATE_DIR", tmp_path):
+            with patch("prosaic_castle.hooks_cli._MINE_PID_FILE", tmp_path / "mine.pid"):
+                with patch("prosaic_castle.hooks_cli.subprocess.Popen") as mock_popen:
                     _maybe_auto_ingest()
                     mock_popen.assert_called_once()
                     cmd = mock_popen.call_args[0][0]
@@ -469,22 +469,24 @@ def test_maybe_auto_ingest_with_env(tmp_path):
 
 
 def test_maybe_auto_ingest_uses_castle_console_script(tmp_path):
-    """Spawned mine command uses the `castle` console script, not python -m.
+    """Spawned mine command uses the `prosaic-castle` console script, not python -m.
 
-    The `castle` console script is in the same venv as the hook's Python
+    The `prosaic-castle` console script is in the same venv as the hook's Python
     interpreter. Spawning it directly avoids the `python -m <name>` pattern
-    which cannot accept the hyphenated distribution name `cognitive-castle`.
+    which cannot accept the hyphenated distribution name `prosaic-castle`.
     """
     mempal_dir = tmp_path / "project"
     mempal_dir.mkdir()
     with patch.dict("os.environ", {"MEMPAL_DIR": str(mempal_dir)}):
-        with patch("cognitive_castle.hooks_cli.STATE_DIR", tmp_path):
-            with patch("cognitive_castle.hooks_cli._MINE_PID_FILE", tmp_path / "mine.pid"):
-                with patch("cognitive_castle.hooks_cli._castle_script", return_value="castle"):
-                    with patch("cognitive_castle.hooks_cli.subprocess.Popen") as mock_popen:
+        with patch("prosaic_castle.hooks_cli.STATE_DIR", tmp_path):
+            with patch("prosaic_castle.hooks_cli._MINE_PID_FILE", tmp_path / "mine.pid"):
+                with patch(
+                    "prosaic_castle.hooks_cli._castle_script", return_value="prosaic-castle"
+                ):
+                    with patch("prosaic_castle.hooks_cli.subprocess.Popen") as mock_popen:
                         _maybe_auto_ingest()
                         cmd = mock_popen.call_args[0][0]
-                        assert cmd[0] == "castle"
+                        assert cmd[0] == "prosaic-castle"
 
 
 def test_mine_sync_with_env_uses_projects_mode(tmp_path):
@@ -492,8 +494,8 @@ def test_mine_sync_with_env_uses_projects_mode(tmp_path):
     mempal_dir = tmp_path / "project"
     mempal_dir.mkdir()
     with patch.dict("os.environ", {"MEMPAL_DIR": str(mempal_dir)}):
-        with patch("cognitive_castle.hooks_cli.STATE_DIR", tmp_path):
-            with patch("cognitive_castle.hooks_cli.subprocess.run") as mock_run:
+        with patch("prosaic_castle.hooks_cli.STATE_DIR", tmp_path):
+            with patch("prosaic_castle.hooks_cli.subprocess.run") as mock_run:
                 _mine_sync()
                 mock_run.assert_called_once()
                 cmd = mock_run.call_args[0][0]
@@ -501,16 +503,16 @@ def test_mine_sync_with_env_uses_projects_mode(tmp_path):
 
 
 def test_mine_sync_uses_castle_console_script(tmp_path):
-    """Sync mine command uses the `castle` console script, not python -m."""
+    """Sync mine command uses the `prosaic-castle` console script, not python -m."""
     mempal_dir = tmp_path / "project"
     mempal_dir.mkdir()
     with patch.dict("os.environ", {"MEMPAL_DIR": str(mempal_dir)}):
-        with patch("cognitive_castle.hooks_cli.STATE_DIR", tmp_path):
-            with patch("cognitive_castle.hooks_cli._castle_script", return_value="castle"):
-                with patch("cognitive_castle.hooks_cli.subprocess.run") as mock_run:
+        with patch("prosaic_castle.hooks_cli.STATE_DIR", tmp_path):
+            with patch("prosaic_castle.hooks_cli._castle_script", return_value="prosaic-castle"):
+                with patch("prosaic_castle.hooks_cli.subprocess.run") as mock_run:
                     _mine_sync()
                     cmd = mock_run.call_args[0][0]
-                    assert cmd[0] == "castle"
+                    assert cmd[0] == "prosaic-castle"
 
 
 def test_maybe_auto_ingest_ignores_transcript_arg_path(tmp_path):
@@ -526,9 +528,9 @@ def test_maybe_auto_ingest_ignores_transcript_arg_path(tmp_path):
     transcript = convo_dir / "session.jsonl"
     transcript.write_text("")
     with patch.dict("os.environ", {}, clear=True):
-        with patch("cognitive_castle.hooks_cli.STATE_DIR", tmp_path):
-            with patch("cognitive_castle.hooks_cli._MINE_PID_FILE", tmp_path / "mine.pid"):
-                with patch("cognitive_castle.hooks_cli.subprocess.Popen") as mock_popen:
+        with patch("prosaic_castle.hooks_cli.STATE_DIR", tmp_path):
+            with patch("prosaic_castle.hooks_cli._MINE_PID_FILE", tmp_path / "mine.pid"):
+                with patch("prosaic_castle.hooks_cli.subprocess.Popen") as mock_popen:
                     _maybe_auto_ingest()
                     mock_popen.assert_not_called()
 
@@ -545,8 +547,8 @@ def test_mine_sync_ignores_transcript(tmp_path):
     transcript = convo_dir / "session.jsonl"
     transcript.write_text("")
     with patch.dict("os.environ", {}, clear=True):
-        with patch("cognitive_castle.hooks_cli.STATE_DIR", tmp_path):
-            with patch("cognitive_castle.hooks_cli.subprocess.run") as mock_run:
+        with patch("prosaic_castle.hooks_cli.STATE_DIR", tmp_path):
+            with patch("prosaic_castle.hooks_cli.subprocess.run") as mock_run:
                 _mine_sync()
                 mock_run.assert_not_called()
 
@@ -556,10 +558,10 @@ def test_maybe_auto_ingest_oserror(tmp_path):
     mempal_dir = tmp_path / "project"
     mempal_dir.mkdir()
     with patch.dict("os.environ", {"MEMPAL_DIR": str(mempal_dir)}):
-        with patch("cognitive_castle.hooks_cli.STATE_DIR", tmp_path):
-            with patch("cognitive_castle.hooks_cli._MINE_PID_FILE", tmp_path / "mine.pid"):
+        with patch("prosaic_castle.hooks_cli.STATE_DIR", tmp_path):
+            with patch("prosaic_castle.hooks_cli._MINE_PID_FILE", tmp_path / "mine.pid"):
                 with patch(
-                    "cognitive_castle.hooks_cli.subprocess.Popen", side_effect=OSError("fail")
+                    "prosaic_castle.hooks_cli.subprocess.Popen", side_effect=OSError("fail")
                 ):
                     _maybe_auto_ingest()  # should not raise
 
@@ -569,9 +571,9 @@ def test_maybe_auto_ingest_skips_when_mine_running(tmp_path):
     mempal_dir = tmp_path / "project"
     mempal_dir.mkdir()
     with patch.dict("os.environ", {"MEMPAL_DIR": str(mempal_dir)}):
-        with patch("cognitive_castle.hooks_cli.STATE_DIR", tmp_path):
-            with patch("cognitive_castle.hooks_cli._mine_already_running", return_value=True):
-                with patch("cognitive_castle.hooks_cli.subprocess.Popen") as mock_popen:
+        with patch("prosaic_castle.hooks_cli.STATE_DIR", tmp_path):
+            with patch("prosaic_castle.hooks_cli._mine_already_running", return_value=True):
+                with patch("prosaic_castle.hooks_cli.subprocess.Popen") as mock_popen:
                     _maybe_auto_ingest()
                     mock_popen.assert_not_called()
 
@@ -581,7 +583,7 @@ def test_maybe_auto_ingest_skips_when_mine_running(tmp_path):
 
 def test_mine_already_running_no_file(tmp_path):
     """Returns False when no PID file exists."""
-    with patch("cognitive_castle.hooks_cli._MINE_PID_FILE", tmp_path / "mine.pid"):
+    with patch("prosaic_castle.hooks_cli._MINE_PID_FILE", tmp_path / "mine.pid"):
         assert _mine_already_running() is False
 
 
@@ -589,7 +591,7 @@ def test_mine_already_running_dead_pid(tmp_path):
     """Returns False when PID file contains a PID that no longer exists."""
     pid_file = tmp_path / "mine.pid"
     pid_file.write_text("999999999")  # almost certainly not a real PID
-    with patch("cognitive_castle.hooks_cli._MINE_PID_FILE", pid_file):
+    with patch("prosaic_castle.hooks_cli._MINE_PID_FILE", pid_file):
         assert _mine_already_running() is False
 
 
@@ -597,7 +599,7 @@ def test_mine_already_running_live_pid(tmp_path):
     """Returns True when PID file contains the current process's own PID."""
     pid_file = tmp_path / "mine.pid"
     pid_file.write_text(str(os.getpid()))  # current process is definitely alive
-    with patch("cognitive_castle.hooks_cli._MINE_PID_FILE", pid_file):
+    with patch("prosaic_castle.hooks_cli._MINE_PID_FILE", pid_file):
         assert _mine_already_running() is True
 
 
@@ -605,7 +607,7 @@ def test_mine_already_running_corrupt_file(tmp_path):
     """Returns False when PID file contains non-integer content."""
     pid_file = tmp_path / "mine.pid"
     pid_file.write_text("not-a-pid")
-    with patch("cognitive_castle.hooks_cli._MINE_PID_FILE", pid_file):
+    with patch("prosaic_castle.hooks_cli._MINE_PID_FILE", pid_file):
         assert _mine_already_running() is False
 
 
@@ -715,7 +717,7 @@ def test_stop_hook_oserror_on_last_save_read(tmp_path):
     # Write invalid content to last save file
     (tmp_path / "test_last_save").write_text("not_a_number")
     save_result = {"count": 15, "themes": ["testing"]}
-    with patch("cognitive_castle.hooks_cli._save_diary_direct", return_value=save_result):
+    with patch("prosaic_castle.hooks_cli._save_diary_direct", return_value=save_result):
         result = _capture_hook_output(
             hook_stop,
             {"session_id": "test", "stop_hook_active": False, "transcript_path": str(transcript)},
@@ -737,8 +739,8 @@ def test_stop_hook_oserror_on_write(tmp_path):
         raise OSError("disk full")
 
     save_result = {"count": 15, "themes": []}
-    with patch("cognitive_castle.hooks_cli.STATE_DIR", tmp_path):
-        with patch("cognitive_castle.hooks_cli._save_diary_direct", return_value=save_result):
+    with patch("prosaic_castle.hooks_cli.STATE_DIR", tmp_path):
+        with patch("prosaic_castle.hooks_cli._save_diary_direct", return_value=save_result):
             with patch.object(Path, "write_text", bad_write_text):
                 result = _capture_hook_output(
                     hook_stop,
@@ -760,7 +762,7 @@ def test_precompact_with_mempal_dir(tmp_path):
     mempal_dir = tmp_path / "project"
     mempal_dir.mkdir()
     with patch.dict("os.environ", {"MEMPAL_DIR": str(mempal_dir)}):
-        with patch("cognitive_castle.hooks_cli.subprocess.run") as mock_run:
+        with patch("prosaic_castle.hooks_cli.subprocess.run") as mock_run:
             result = _capture_hook_output(
                 hook_precompact,
                 {"session_id": "test"},
@@ -775,7 +777,7 @@ def test_precompact_with_mempal_dir_oserror(tmp_path):
     mempal_dir = tmp_path / "project"
     mempal_dir.mkdir()
     with patch.dict("os.environ", {"MEMPAL_DIR": str(mempal_dir)}):
-        with patch("cognitive_castle.hooks_cli.subprocess.run", side_effect=OSError("fail")):
+        with patch("prosaic_castle.hooks_cli.subprocess.run", side_effect=OSError("fail")):
             result = _capture_hook_output(
                 hook_precompact,
                 {"session_id": "test"},
@@ -790,7 +792,7 @@ def test_precompact_with_timeout(tmp_path):
     mempal_dir.mkdir()
     with patch.dict("os.environ", {"MEMPAL_DIR": str(mempal_dir)}):
         with patch(
-            "cognitive_castle.hooks_cli.subprocess.run",
+            "prosaic_castle.hooks_cli.subprocess.run",
             side_effect=subprocess.TimeoutExpired(cmd="mine", timeout=60),
         ):
             result = _capture_hook_output(
@@ -811,15 +813,15 @@ def test_precompact_mines_only_the_active_transcript(tmp_path, monkeypatch):
     ``tool-results/*.txt`` dump on each fire (109K junk drawers and 20 full
     revisions of one 594 MB session on a real palace), and it ran the
     palace-wide KG backlog each time. A hook fire files one transcript and
-    leaves enrichment to an explicit ``castle mine``.
+    leaves enrichment to an explicit ``prosaic-castle mine``.
     """
     transcript = tmp_path / "t.jsonl"
     # _ingest_transcript skips files smaller than 100 bytes, so pad it.
     transcript.write_text("x" * 200)
     (tmp_path / "sibling.jsonl").write_text("x" * 200)
     monkeypatch.delenv("MEMPAL_DIR", raising=False)
-    with patch("cognitive_castle.hooks_cli.subprocess.Popen") as mock_popen:
-        with patch("cognitive_castle.hooks_cli.subprocess.run") as mock_run:
+    with patch("prosaic_castle.hooks_cli.subprocess.Popen") as mock_popen:
+        with patch("prosaic_castle.hooks_cli.subprocess.run") as mock_run:
             result = _capture_hook_output(
                 hook_precompact,
                 {"session_id": "test", "transcript_path": str(transcript)},
@@ -844,13 +846,13 @@ def test_transcript_ingest_skips_oversized_transcript(tmp_path, monkeypatch):
     the hook logs and skips instead of starting a multi-GB background job
     every SAVE_INTERVAL exchanges.
     """
-    from cognitive_castle.hooks_cli import _ingest_transcript
+    from prosaic_castle.hooks_cli import _ingest_transcript
 
-    monkeypatch.setattr("cognitive_castle.hooks_cli.STATE_DIR", tmp_path)
+    monkeypatch.setattr("prosaic_castle.hooks_cli.STATE_DIR", tmp_path)
     monkeypatch.setenv("CASTLE_HOOK_MAX_TRANSCRIPT_MB", "1")
     transcript = tmp_path / "t.jsonl"
     transcript.write_bytes(b"x" * (1024 * 1024 + 1))
-    with patch("cognitive_castle.hooks_cli.subprocess.Popen") as mock_popen:
+    with patch("prosaic_castle.hooks_cli.subprocess.Popen") as mock_popen:
         _ingest_transcript(str(transcript))
     mock_popen.assert_not_called()
     assert "Skipping transcript ingest" in (tmp_path / "hook.log").read_text()
@@ -858,13 +860,13 @@ def test_transcript_ingest_skips_oversized_transcript(tmp_path, monkeypatch):
 
 
 def test_transcript_ingest_cap_zero_disables_the_cap(tmp_path, monkeypatch):
-    from cognitive_castle.hooks_cli import _ingest_transcript
+    from prosaic_castle.hooks_cli import _ingest_transcript
 
-    monkeypatch.setattr("cognitive_castle.hooks_cli.STATE_DIR", tmp_path)
+    monkeypatch.setattr("prosaic_castle.hooks_cli.STATE_DIR", tmp_path)
     monkeypatch.setenv("CASTLE_HOOK_MAX_TRANSCRIPT_MB", "0")
     transcript = tmp_path / "t.jsonl"
     transcript.write_bytes(b"x" * (2 * 1024 * 1024))
-    with patch("cognitive_castle.hooks_cli.subprocess.Popen") as mock_popen:
+    with patch("prosaic_castle.hooks_cli.subprocess.Popen") as mock_popen:
         mock_popen.return_value.pid = os.getpid()
         _ingest_transcript(str(transcript))
     mock_popen.assert_called_once()
@@ -874,7 +876,7 @@ def test_pid_alive_never_trusts_init_or_the_process_group():
     """pid 1 is launchd/init and pid 0 is our own process group: ``os.kill``
     reports both alive forever. A pid file holding either (seen in the wild:
     ``mine.pid`` = 1) would block every future mine."""
-    from cognitive_castle.hooks_cli import _pid_alive
+    from prosaic_castle.hooks_cli import _pid_alive
 
     assert _pid_alive(1) is False
     assert _pid_alive(0) is False
@@ -885,26 +887,26 @@ def test_transcript_ingest_does_not_double_spawn(tmp_path, monkeypatch):
     """A second hook fire must not start a second mine over the same palace.
 
     Observed in the wild: Stop and PreCompact fired ~2 s apart and each ran a
-    full `castle mine ... --mode convos --wing sessions`, two processes at
+    full `prosaic-castle mine ... --mode convos --wing sessions`, two processes at
     ~180% CPU writing into one palace. _ingest_transcript had no lock at all;
     the pid guard lived only on the project-file path (_maybe_auto_ingest).
     """
-    from cognitive_castle.hooks_cli import _ingest_transcript
+    from prosaic_castle.hooks_cli import _ingest_transcript
 
-    monkeypatch.setattr("cognitive_castle.hooks_cli.STATE_DIR", tmp_path)
+    monkeypatch.setattr("prosaic_castle.hooks_cli.STATE_DIR", tmp_path)
     transcript = tmp_path / "t.jsonl"
     transcript.write_text("x" * 200)
 
     # First fire: spawns, and hands the lock to a pid that is alive (our own,
     # standing in for the mine child).
-    with patch("cognitive_castle.hooks_cli.subprocess.Popen") as first:
+    with patch("prosaic_castle.hooks_cli.subprocess.Popen") as first:
         first.return_value.pid = os.getpid()
         _ingest_transcript(str(transcript))
     first.assert_called_once()
     assert (tmp_path / "mine_transcript.pid").read_text() == str(os.getpid())
 
     # Second fire while that "mine" is still alive: must skip.
-    with patch("cognitive_castle.hooks_cli.subprocess.Popen") as second:
+    with patch("prosaic_castle.hooks_cli.subprocess.Popen") as second:
         second.return_value.pid = os.getpid()
         _ingest_transcript(str(transcript))
     second.assert_not_called()
@@ -912,15 +914,15 @@ def test_transcript_ingest_does_not_double_spawn(tmp_path, monkeypatch):
 
 def test_transcript_ingest_reclaims_a_stale_lock(tmp_path, monkeypatch):
     """A lock left by a crashed mine must not block ingest forever."""
-    from cognitive_castle.hooks_cli import _ingest_transcript
+    from prosaic_castle.hooks_cli import _ingest_transcript
 
-    monkeypatch.setattr("cognitive_castle.hooks_cli.STATE_DIR", tmp_path)
+    monkeypatch.setattr("prosaic_castle.hooks_cli.STATE_DIR", tmp_path)
     transcript = tmp_path / "t.jsonl"
     transcript.write_text("x" * 200)
     # Never a live process here — stands in for a dead holder.
     (tmp_path / "mine_transcript.pid").write_text("999999999")
 
-    with patch("cognitive_castle.hooks_cli.subprocess.Popen") as mock_popen:
+    with patch("prosaic_castle.hooks_cli.subprocess.Popen") as mock_popen:
         mock_popen.return_value.pid = os.getpid()
         _ingest_transcript(str(transcript))
     mock_popen.assert_called_once()
@@ -928,28 +930,28 @@ def test_transcript_ingest_reclaims_a_stale_lock(tmp_path, monkeypatch):
 
 def test_transcript_ingest_releases_lock_when_spawn_fails(tmp_path, monkeypatch):
     """A failed Popen must not leave the hook's own pid in the lock file."""
-    from cognitive_castle.hooks_cli import _ingest_transcript
+    from prosaic_castle.hooks_cli import _ingest_transcript
 
-    monkeypatch.setattr("cognitive_castle.hooks_cli.STATE_DIR", tmp_path)
+    monkeypatch.setattr("prosaic_castle.hooks_cli.STATE_DIR", tmp_path)
     transcript = tmp_path / "t.jsonl"
     transcript.write_text("x" * 200)
 
-    with patch("cognitive_castle.hooks_cli.subprocess.Popen", side_effect=OSError("no exec")):
+    with patch("prosaic_castle.hooks_cli.subprocess.Popen", side_effect=OSError("no exec")):
         _ingest_transcript(str(transcript))
     assert not (tmp_path / "mine_transcript.pid").exists()
 
 
 def test_transcript_lock_is_separate_from_project_mine_lock(tmp_path, monkeypatch):
     """A running project mine must not block transcript ingest, and vice versa."""
-    from cognitive_castle.hooks_cli import _ingest_transcript
+    from prosaic_castle.hooks_cli import _ingest_transcript
 
-    monkeypatch.setattr("cognitive_castle.hooks_cli.STATE_DIR", tmp_path)
-    monkeypatch.setattr("cognitive_castle.hooks_cli._MINE_PID_FILE", tmp_path / "mine.pid")
+    monkeypatch.setattr("prosaic_castle.hooks_cli.STATE_DIR", tmp_path)
+    monkeypatch.setattr("prosaic_castle.hooks_cli._MINE_PID_FILE", tmp_path / "mine.pid")
     (tmp_path / "mine.pid").write_text(str(os.getpid()))  # live project mine
     transcript = tmp_path / "t.jsonl"
     transcript.write_text("x" * 200)
 
-    with patch("cognitive_castle.hooks_cli.subprocess.Popen") as mock_popen:
+    with patch("prosaic_castle.hooks_cli.subprocess.Popen") as mock_popen:
         mock_popen.return_value.pid = os.getpid()
         _ingest_transcript(str(transcript))
     mock_popen.assert_called_once()
@@ -957,15 +959,15 @@ def test_transcript_lock_is_separate_from_project_mine_lock(tmp_path, monkeypatc
 
 def test_spawn_mine_claims_lock_atomically(tmp_path, monkeypatch):
     """Two spawns racing for mine.pid: only the first one runs."""
-    from cognitive_castle.hooks_cli import _spawn_mine
+    from prosaic_castle.hooks_cli import _spawn_mine
 
-    monkeypatch.setattr("cognitive_castle.hooks_cli.STATE_DIR", tmp_path)
-    monkeypatch.setattr("cognitive_castle.hooks_cli._MINE_PID_FILE", tmp_path / "mine.pid")
+    monkeypatch.setattr("prosaic_castle.hooks_cli.STATE_DIR", tmp_path)
+    monkeypatch.setattr("prosaic_castle.hooks_cli._MINE_PID_FILE", tmp_path / "mine.pid")
 
-    with patch("cognitive_castle.hooks_cli.subprocess.Popen") as mock_popen:
+    with patch("prosaic_castle.hooks_cli.subprocess.Popen") as mock_popen:
         mock_popen.return_value.pid = os.getpid()
-        _spawn_mine(["castle", "mine", "x"])
-        _spawn_mine(["castle", "mine", "x"])
+        _spawn_mine(["prosaic-castle", "mine", "x"])
+        _spawn_mine(["prosaic-castle", "mine", "x"])
     assert mock_popen.call_count == 1
 
 
@@ -976,8 +978,8 @@ def test_run_hook_dispatches_session_start(tmp_path):
     """run_hook reads stdin JSON and dispatches to correct handler."""
     stdin_data = json.dumps({"session_id": "run-test"})
     with patch("sys.stdin", io.StringIO(stdin_data)):
-        with patch("cognitive_castle.hooks_cli.STATE_DIR", tmp_path):
-            with patch("cognitive_castle.hooks_cli._output") as mock_output:
+        with patch("prosaic_castle.hooks_cli.STATE_DIR", tmp_path):
+            with patch("prosaic_castle.hooks_cli._output") as mock_output:
                 run_hook("session-start", "claude-code")
     mock_output.assert_called_once_with({})
 
@@ -995,8 +997,8 @@ def test_run_hook_dispatches_stop(tmp_path):
         }
     )
     with patch("sys.stdin", io.StringIO(stdin_data)):
-        with patch("cognitive_castle.hooks_cli.STATE_DIR", tmp_path):
-            with patch("cognitive_castle.hooks_cli._output") as mock_output:
+        with patch("prosaic_castle.hooks_cli.STATE_DIR", tmp_path):
+            with patch("prosaic_castle.hooks_cli._output") as mock_output:
                 run_hook("stop", "claude-code")
     mock_output.assert_called_once_with({})
 
@@ -1004,8 +1006,8 @@ def test_run_hook_dispatches_stop(tmp_path):
 def test_run_hook_dispatches_precompact(tmp_path):
     stdin_data = json.dumps({"session_id": "run-test"})
     with patch("sys.stdin", io.StringIO(stdin_data)):
-        with patch("cognitive_castle.hooks_cli.STATE_DIR", tmp_path):
-            with patch("cognitive_castle.hooks_cli._output") as mock_output:
+        with patch("prosaic_castle.hooks_cli.STATE_DIR", tmp_path):
+            with patch("prosaic_castle.hooks_cli._output") as mock_output:
                 run_hook("precompact", "claude-code")
     mock_output.assert_called_once_with({})
 
@@ -1021,8 +1023,8 @@ def test_run_hook_unknown_hook():
 def test_run_hook_invalid_json(tmp_path):
     """Invalid stdin JSON should not crash — falls back to empty dict."""
     with patch("sys.stdin", io.StringIO("not valid json")):
-        with patch("cognitive_castle.hooks_cli.STATE_DIR", tmp_path):
-            with patch("cognitive_castle.hooks_cli._output") as mock_output:
+        with patch("prosaic_castle.hooks_cli.STATE_DIR", tmp_path):
+            with patch("prosaic_castle.hooks_cli._output") as mock_output:
                 run_hook("session-start", "claude-code")
     mock_output.assert_called_once_with({})
 
@@ -1070,8 +1072,8 @@ def test_count_rejects_traversal_path():
 
 def test_count_logs_warning_on_rejected_path(tmp_path):
     """_count_human_messages should log a warning when a non-empty path is rejected."""
-    with patch("cognitive_castle.hooks_cli.STATE_DIR", tmp_path):
-        with patch("cognitive_castle.hooks_cli._log") as mock_log:
+    with patch("prosaic_castle.hooks_cli.STATE_DIR", tmp_path):
+        with patch("prosaic_castle.hooks_cli._log") as mock_log:
             _count_human_messages("../../etc/passwd")
     mock_log.assert_called_once()
     assert "rejected" in mock_log.call_args[0][0].lower()
@@ -1102,7 +1104,7 @@ def test_stop_hook_rejects_injected_stop_hook_active(tmp_path):
         [{"message": {"role": "user", "content": f"msg {i}"}} for i in range(SAVE_INTERVAL)],
     )
     with patch(
-        "cognitive_castle.hooks_cli._save_diary_direct", return_value={"count": 1, "themes": []}
+        "prosaic_castle.hooks_cli._save_diary_direct", return_value={"count": 1, "themes": []}
     ) as mock_save:
         _capture_hook_output(
             hook_stop,

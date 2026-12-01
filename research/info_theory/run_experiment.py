@@ -402,7 +402,7 @@ def _stage_llm_surprise(
 
     # Provider — graceful degradation on any failure.
     try:
-        from cognitive_castle.llm_client import get_provider
+        from prosaic_castle.llm_client import get_provider
 
         provider = get_provider(config.llm_provider_name, model=config.llm_model)
     except Exception as e:  # noqa: BLE001 — degrade on ANY provider setup error

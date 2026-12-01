@@ -5,8 +5,8 @@ import sys
 
 project_dir = sys.argv[1] if len(sys.argv) > 1 else "~/projects/my_app"
 print("Step 1: Initialize rooms from folder structure")
-print(f"  castle init {project_dir}")
+print(f"  prosaic-castle init {project_dir}")
 print("\nStep 2: Mine everything")
-print(f"  castle mine {project_dir}")
+print(f"  prosaic-castle mine {project_dir}")
 print("\nStep 3: Search")
-print("  castle search 'why did we choose this approach'")
+print("  prosaic-castle search 'why did we choose this approach'")

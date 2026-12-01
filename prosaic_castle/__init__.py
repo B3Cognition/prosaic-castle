@@ -1,5 +1,5 @@
-"""Public identity of the independent Prosaic Castle distribution."""
+"""Prosaic Castle's local CLI and scoped memory provider."""
 
-__version__ = "3.4.2"
+from .version import __version__  # noqa: E402
 
 __all__ = ["__version__"]

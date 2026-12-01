@@ -1,6 +1,6 @@
 ---
-description: Set up Cognitive Castle — install the package, initialize a palace, configure MCP server, and verify everything works.
+description: Set up the Prosaic Castle palace and verify its MCP connection.
 allowed-tools: Bash, Read, Write, Edit, Glob, Grep
 ---
 
-Invoke the generic castle skill (using the Skill tool) with the `init` command, then follow its instructions.
+Invoke the `prosaic-castle` skill (using the Skill tool) with the `init` command, then follow its instructions.

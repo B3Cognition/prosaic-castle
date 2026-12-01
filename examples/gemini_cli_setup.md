@@ -1,26 +1,26 @@
 # Gemini CLI Integration Guide
 
-This guide explains how to set up Cognitive Castle as a permanent memory for the [Gemini CLI](https://github.com/google/gemini-cli).
+This guide explains how to set up Prosaic Castle as a permanent memory for the [Gemini CLI](https://github.com/google/gemini-cli).
 
 ## Prerequisites
 
-- Python 3.9+
+- Python 3.10+
 - Gemini CLI installed and configured
 
 ## 1. Installation
 
-On many Linux systems, installing Python packages globally is restricted. We recommend using a local virtual environment within the Cognitive Castle directory.
+On many Linux systems, installing Python packages globally is restricted. We recommend using a local virtual environment within the Prosaic Castle directory.
 
 ```bash
 # Clone the repository (if you haven't already)
-git clone https://github.com/B3Cognition/cognitive-castle.git
-cd cognitive-castle
+git clone https://github.com/B3Cognition/prosaic-castle.git
+cd prosaic-castle
 
 # Create a virtual environment
 python3 -m venv .venv
 
-# Install dependencies and Cognitive Castle in editable mode
-.venv/bin/pip install -e .
+# Install dependencies and Prosaic Castle in editable mode
+.venv/bin/pip install -e ".[legacy]"
 ```
 
 ## 2. Initialization
@@ -29,7 +29,7 @@ Set up your "Palace" (the database) and configure your identity.
 
 ```bash
 # Initialize the palace in the current directory
-.venv/bin/python3 -m castle init .
+.venv/bin/python3 -m prosaic_castle init .
 ```
 
 ### Identity and Wings (Optional but Recommended)
@@ -40,10 +40,10 @@ You can manually define who you are and what projects you work on by creating/ed
 
 ## 3. Connect to Gemini CLI (MCP)
 
-Register Cognitive Castle as an MCP server so Gemini CLI can use its tools.
+Register Prosaic Castle as an MCP server so Gemini CLI can use its tools.
 
 ```bash
-gemini mcp add castle /absolute/path/to/cognitive-castle/.venv/bin/python3 -m cognitive_castle.mcp_server --scope user
+gemini mcp add prosaic-castle /absolute/path/to/prosaic-castle/.venv/bin/prosaic-castle-mcp --scope user
 ```
 *Note: Use the absolute path to ensure it works from any directory.*
 
@@ -62,7 +62,7 @@ Edit your `~/.gemini/settings.json` and add the following:
         "hooks": [
           {
             "type": "command",
-            "command": "/absolute/path/to/cognitive-castle/.claude-plugin/hooks/castle-precompact-hook.sh"
+            "command": "/absolute/path/to/prosaic-castle/.claude-plugin/hooks/castle-precompact-hook.sh"
           }
         ]
       }
@@ -73,23 +73,23 @@ Edit your `~/.gemini/settings.json` and add the following:
 
 Make sure the hook scripts are executable:
 ```bash
-chmod +x hooks/*.sh
+chmod +x .claude-plugin/hooks/castle-precompact-hook.sh
 ```
 
 ## 5. Usage
 
 Once connected, Gemini CLI will automatically:
-- Start the Cognitive Castle server on launch.
+- Start the Prosaic Castle server on launch.
 - Use `castle_search` to find relevant past discussions.
 - Use the `PreCompress` hook to save new memories before they are lost.
 
 ### Manual Mining
 If you want the AI to learn from your existing code or docs immediately, run the "mine" command:
 ```bash
-.venv/bin/python3 -m castle mine /path/to/your/project
+.venv/bin/python3 -m prosaic_castle mine /path/to/your/project
 ```
 
 ### Verification
 In a Gemini CLI session, you can run:
-- `/mcp list`: Verify `castle` is `CONNECTED`.
+- `/mcp list`: Verify `prosaic-castle` is `CONNECTED`.
 - `/hooks panel`: Verify the `PreCompress` hook is active.

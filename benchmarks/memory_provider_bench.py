@@ -89,20 +89,20 @@ def _forbid_network_and_optional_engines(*, forbid_neural=False):
     original_import = builtins.__import__
     forbidden = (
         "spacy",
-        "cognitive_castle.soar_bridge",
-        "cognitive_castle.quality_rerank",
-        "cognitive_castle.understanding",
-        "cognitive_castle.sue",
-        "cognitive_castle.sue_worker",
-        "cognitive_castle.judge",
-        "cognitive_castle.llm_client",
+        "prosaic_castle.soar_bridge",
+        "prosaic_castle.quality_rerank",
+        "prosaic_castle.understanding",
+        "prosaic_castle.sue",
+        "prosaic_castle.sue_worker",
+        "prosaic_castle.judge",
+        "prosaic_castle.llm_client",
     )
     if forbid_neural:
         forbidden += (
             "torch",
             "sentence_transformers",
-            "cognitive_castle.embedding",
-            "cognitive_castle.reranker",
+            "prosaic_castle.embedding",
+            "prosaic_castle.reranker",
         )
 
     def forbidden_name(name):
@@ -149,7 +149,7 @@ def _forbid_network_and_optional_engines(*, forbid_neural=False):
 
 
 def _configuration(root):
-    from cognitive_castle.config import CognitiveCastleConfig
+    from prosaic_castle.config import CognitiveCastleConfig
 
     cfg = CognitiveCastleConfig(config_dir=root / ".benchmark-config")
     cfg._file_config = {
@@ -195,8 +195,8 @@ def _configuration_values(config):
 
 
 def _prepare(root, fixture):
-    from cognitive_castle.backends.lancedb_backend import LanceDBBackend
-    from cognitive_castle.embedding import embed_texts
+    from prosaic_castle.backends.lancedb_backend import LanceDBBackend
+    from prosaic_castle.embedding import embed_texts
 
     cfg = _configuration(root)
     docs = fixture["documents"]
@@ -232,8 +232,8 @@ def _prepare(root, fixture):
 
 
 def _evaluate(root, fixture, method, warm_repeats):
-    from cognitive_castle.context import CastleContext, PalacePaths
-    from cognitive_castle.memory import MemoryService
+    from prosaic_castle.context import CastleContext, PalacePaths
+    from prosaic_castle.memory import MemoryService
 
     cfg = _configuration(root)
     context = CastleContext.open(PalacePaths.resolve(root), config=cfg, read_only=True)
@@ -312,7 +312,7 @@ def _evaluate(root, fixture, method, warm_repeats):
         cold = query(fixture["questions"][0])
         warm = [query(question) for _ in range(warm_repeats) for question in fixture["questions"]]
         # Exact fetch must have the same scope boundary as both recall paths.
-        from cognitive_castle.memory_types import MemoryError
+        from prosaic_castle.memory_types import MemoryError
 
         for doc in fixture["documents"]:
             if doc.get("wing", "atlas") in allowed:
@@ -326,7 +326,7 @@ def _evaluate(root, fixture, method, warm_repeats):
                 failures.append({"gate": "scope_fetch_disclosure", "record": doc["id"]})
         devices = []
         if method == "memory-v1":
-            from cognitive_castle import reranker
+            from prosaic_castle import reranker
 
             devices = sorted({device for _, device in reranker._model_cache})
         if method == "memory-v1" and devices != ["cpu"]:
@@ -385,19 +385,19 @@ def _child(args):
             name == prefix or name.startswith(prefix + ".")
             for prefix in (
                 "spacy",
-                "cognitive_castle.soar_bridge",
-                "cognitive_castle.quality_rerank",
-                "cognitive_castle.understanding",
-                "cognitive_castle.sue",
-                "cognitive_castle.judge",
-                "cognitive_castle.llm_client",
+                "prosaic_castle.soar_bridge",
+                "prosaic_castle.quality_rerank",
+                "prosaic_castle.understanding",
+                "prosaic_castle.sue",
+                "prosaic_castle.judge",
+                "prosaic_castle.llm_client",
             )
             + (
                 (
                     "torch",
                     "sentence_transformers",
-                    "cognitive_castle.embedding",
-                    "cognitive_castle.reranker",
+                    "prosaic_castle.embedding",
+                    "prosaic_castle.reranker",
                 )
                 if forbid_neural
                 else ()
@@ -459,7 +459,7 @@ def _summarize(runs):
 
 def _source_hashes():
     paths = [Path(__file__)] + [
-        ROOT / "cognitive_castle" / name
+        ROOT / "prosaic_castle" / name
         for name in (
             "searcher.py",
             "embedding.py",

@@ -23,14 +23,14 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from cognitive_castle.fact_checker import (
+from prosaic_castle.fact_checker import (
     _check_entity_confusion,
     _edit_distance,
     _extract_claims,
     _flatten_names,
     check_text,
 )
-from cognitive_castle.knowledge_graph import KnowledgeGraph
+from prosaic_castle.knowledge_graph import KnowledgeGraph
 
 
 # ── claim extraction ─────────────────────────────────────────────────
@@ -120,7 +120,7 @@ class TestEditDistance:
         from unittest.mock import Mock
 
         compare = Mock(wraps=_edit_distance)
-        monkeypatch.setattr("cognitive_castle.fact_checker._edit_distance", compare)
+        monkeypatch.setattr("prosaic_castle.fact_checker._edit_distance", compare)
 
         # 500 random names, none of which appear in the text.
         registry = {"people": [f"Zelda{i:03d}" for i in range(500)]}
@@ -248,7 +248,7 @@ class TestCheckTextContract:
         # Bypass the real registry by pointing cache at a temp file.
         registry = tmp_path / "known_entities.json"
         registry.write_text(json.dumps({"people": ["Milla", "Mila"]}))
-        from cognitive_castle import miner
+        from prosaic_castle import miner
 
         monkeypatch.setattr(miner, "_ENTITY_REGISTRY_PATH", str(registry))
         miner._ENTITY_REGISTRY_CACHE.update({"mtime": None, "names": frozenset(), "raw": {}})
@@ -266,7 +266,7 @@ class TestCLI:
         pin it explicitly."""
         registry = tmp_path / "known_entities.json"
         registry.write_text(json.dumps({"people": ["Milla", "Mila"]}))
-        from cognitive_castle import fact_checker, miner
+        from prosaic_castle import fact_checker, miner
 
         monkeypatch.setattr(miner, "_ENTITY_REGISTRY_PATH", str(registry))
         miner._ENTITY_REGISTRY_CACHE.update({"mtime": None, "names": frozenset(), "raw": {}})
@@ -280,7 +280,7 @@ class TestCLI:
             # Re-exec the __main__ block via runpy.
             import runpy
 
-            runpy.run_module("cognitive_castle.fact_checker", run_name="__main__")
+            runpy.run_module("prosaic_castle.fact_checker", run_name="__main__")
         # Issues found → exit code 1.
         assert excinfo.value.code == 1
         out = capsys.readouterr().out

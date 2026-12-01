@@ -10,13 +10,13 @@ import pytest
 
 
 def assess(text, **kwargs):
-    from cognitive_castle.understanding import analyze_article_quality
+    from prosaic_castle.understanding import analyze_article_quality
 
     return analyze_article_quality(text, **kwargs)
 
 
 def test_article_keeps_surrounding_prose_and_reports_only_measurements():
-    from cognitive_castle.understanding.article_metrics import _extract_prose
+    from prosaic_castle.understanding.article_metrics import _extract_prose
 
     text = "Before the list.\n\n- First item.\n- Second item.\n\nAfter the list."
     prose, counts, _ = _extract_prose(text)
@@ -35,7 +35,7 @@ def test_article_keeps_surrounding_prose_and_reports_only_measurements():
 
 
 def test_markdown_extraction_policy_distinguishes_excluded_content():
-    from cognitive_castle.understanding.article_metrics import _extract_prose
+    from prosaic_castle.understanding.article_metrics import _extract_prose
 
     text = (
         "# Heading\n\nA [link label](https://example.org/path) stays.\n"
@@ -60,7 +60,7 @@ def test_markdown_extraction_policy_distinguishes_excluded_content():
 
 
 def test_decimal_abbreviation_url_and_unicode_boundaries():
-    from cognitive_castle.understanding.article_metrics import _sentences, _words
+    from prosaic_castle.understanding.article_metrics import _sentences, _words
 
     text = "Dr. Smith paid 2.5 dollars, e.g. today. Visit https://example.org/a?q=2. Done!"
     assert _sentences(text) == [
@@ -147,7 +147,7 @@ def test_excerpt_identity_and_provenance_do_not_imply_whole_article():
     ],
 )
 def test_standalone_input_rejected_before_worker_admission(kwargs, monkeypatch):
-    from cognitive_castle.understanding import article_metrics
+    from prosaic_castle.understanding import article_metrics
 
     def forbidden(*args, **kwargs):
         pytest.fail("invalid standalone input reached worker")
@@ -178,7 +178,7 @@ def test_maximum_unbroken_unicode_input_has_bounded_result():
 
 
 def test_isolated_compute_deadline_reaps_its_worker(monkeypatch):
-    from cognitive_castle.understanding import article_metrics
+    from prosaic_castle.understanding import article_metrics
 
     popen = subprocess.Popen
     workers = []
@@ -197,7 +197,7 @@ def test_isolated_compute_deadline_reaps_its_worker(monkeypatch):
 
 
 def test_nested_list_prose_is_not_mistaken_for_indented_code():
-    from cognitive_castle.understanding.article_metrics import _extract_prose
+    from prosaic_castle.understanding.article_metrics import _extract_prose
 
     prose, counts, _ = _extract_prose("Opening.\n- Parent item.\n    - Nested item.\n\nClosing.")
     assert prose == "Opening.\nParent item.\nNested item.\n\nClosing."
@@ -206,7 +206,7 @@ def test_nested_list_prose_is_not_mistaken_for_indented_code():
 
 
 def test_reference_links_keep_labels_and_exclude_destinations():
-    from cognitive_castle.understanding.article_metrics import _extract_prose
+    from prosaic_castle.understanding.article_metrics import _extract_prose
 
     prose, counts, _ = _extract_prose("Read [this label][ref].\n\n[ref]: https://example.com")
     assert prose == "Read this label."
@@ -230,7 +230,7 @@ def test_article_worker_never_reexecutes_host_top_level(tmp_path):
         f"sys.path.insert(0, {str(root)!r})\n"
         f"with Path({str(marker)!r}).open('a') as output:\n"
         "    output.write('host started\\n')\n"
-        "from cognitive_castle.understanding import analyze_article_quality\n"
+        "from prosaic_castle.understanding import analyze_article_quality\n"
         "if __name__ == '__main__':\n"
         "    print(json.dumps(analyze_article_quality('A small article.', language='en')))\n"
     )

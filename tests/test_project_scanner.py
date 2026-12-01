@@ -1,4 +1,4 @@
-"""Tests for cognitive_castle.project_scanner."""
+"""Tests for prosaic_castle.project_scanner."""
 
 import json
 import os
@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from cognitive_castle.project_scanner import (
+from prosaic_castle.project_scanner import (
     PersonInfo,
     ProjectInfo,
     _dedupe_people,

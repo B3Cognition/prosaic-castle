@@ -1,6 +1,6 @@
 import json
 
-from cognitive_castle.config import CognitiveCastleConfig
+from prosaic_castle.config import CognitiveCastleConfig
 
 
 def test_selected_llm_settings_survive_new_config_without_project_secrets(tmp_path):

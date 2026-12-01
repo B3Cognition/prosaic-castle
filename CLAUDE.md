@@ -4,7 +4,7 @@
 
 Memory is identity. When an AI forgets everything between conversations, it cannot build real understanding — of you, your work, your people, your life.
 
-Cognitive Castle exists to solve this. It is a memory system — not a search engine, not a RAG pipeline, not a vector database wrapper. It treats every word you have shared as sacred, stores it verbatim, and makes it instantly available. Core memory stays on your machine; optional external LLM processing sends input only to a provider you explicitly configure. We never summarize. We never paraphrase. We return your exact words.
+Prosaic Castle exists to solve this. It is a memory system — not a search engine, not a RAG pipeline, not a vector database wrapper. It treats every word you have shared as sacred, stores it verbatim, and makes it instantly available. Core memory stays on your machine; optional external LLM processing sends input only to a provider you explicitly configure. We never summarize. We never paraphrase. We return your exact words.
 
 100% recall is the design requirement — the target every search path is measured against. Anything less means forgetting, and forgetting means starting over.
 
@@ -39,18 +39,19 @@ We do not accept summarization of user content, cloud storage/sync features, tel
 pip install -e ".[dev]"
 ```
 
-After install, the `castle` and `castle-mcp` commands are on `$PATH`.
+After install, the `prosaic-castle`, `prosaic-castle-mcp`, and
+`prosaic-castle-provider` commands are on `$PATH`.
 
 ### Plugin install (optional)
 
 To use Castle as a Claude Code plugin (auto-registers MCP server + Stop/PreCompact hooks):
 
 ```
-/plugin marketplace add /path/to/cognitive-castle
-/plugin install castle@cognitive-castle
+/plugin marketplace add /path/to/prosaic-castle
+/plugin install prosaic-castle@prosaic-castle
 ```
 
-Then fully quit and reopen Claude Code. Run `/castle:init` once to complete palace setup.
+Then fully quit and reopen Claude Code. Run `/prosaic-castle:init` once to complete palace setup.
 
 ## Commands
 
@@ -59,7 +60,7 @@ Then fully quit and reopen Claude Code. Run `/castle:init` once to complete pala
 python -m pytest tests/ -v --ignore=tests/benchmarks
 
 # Run tests with coverage
-python -m pytest tests/ -v --ignore=tests/benchmarks --cov=cognitive_castle --cov-report=term-missing
+python -m pytest tests/ -v --ignore=tests/benchmarks --cov=prosaic_castle --cov-report=term-missing
 
 # Lint
 ruff check .
@@ -74,9 +75,9 @@ ruff format --check .
 ## Project Structure
 
 ```
-cognitive_castle/
+prosaic_castle/
 ├── mcp_server.py           # MCP server — all read/write tools
-├── cli.py                  # CLI dispatcher (`castle` entry point)
+├── cli.py                  # CLI dispatcher (`prosaic-castle` entry point)
 ├── config.py               # Configuration + input validation (CognitiveCastleConfig)
 ├── miner.py                # Project file miner
 ├── convo_miner.py          # Conversation transcript miner
@@ -103,7 +104,7 @@ cognitive_castle/
 ├── layers.py               # L0-L3 memory wake-up stack
 ├── onboarding.py           # Interactive first-run setup
 ├── repair.py               # Palace repair and consistency checks
-├── optimize.py             # Palace maintenance: FTS rebuild + fragment compaction (`castle optimize`)
+├── optimize.py             # Palace maintenance: FTS rebuild + fragment compaction (`prosaic-castle optimize`)
 ├── dedup.py                # Deduplication
 ├── spellcheck.py           # Auto-correct user messages
 ├── exporter.py             # Palace data export
@@ -130,21 +131,21 @@ The Claude Code plugin lives at `.claude-plugin/`:
 
 ```
 .claude-plugin/
-├── plugin.json             # plugin manifest (name: castle, mcpServers.castle)
-├── marketplace.json        # marketplace listing (name: cognitive-castle)
+├── plugin.json             # plugin manifest (name: prosaic-castle, mcpServers.prosaic-castle)
+├── marketplace.json        # marketplace listing (name: prosaic-castle)
 ├── .mcp.json               # MCP server registration
 ├── hooks/
 │   ├── hooks.json          # Stop + PreCompact registration
-│   ├── castle-stop-hook.sh        # thin wrapper → `castle hook run`
+│   ├── castle-stop-hook.sh        # thin wrapper → `prosaic-castle hook run`
 │   └── castle-precompact-hook.sh
-├── skills/castle/
+├── skills/prosaic-castle/
 │   └── SKILL.md            # skill manifest
 ├── commands/
-│   └── {help,init,mine,search,status}.md  # /castle:* slash commands
+│   └── {help,init,mine,search,status}.md  # /prosaic-castle:* slash commands
 └── README.md               # plugin install docs
 ```
 
-Install with `/plugin marketplace add . && /plugin install castle@cognitive-castle` inside Claude Code.
+Install with `/plugin marketplace add . && /plugin install prosaic-castle@prosaic-castle` inside Claude Code.
 
 ## Conventions
 
@@ -172,9 +173,9 @@ Index layer (AAAK):
 
 Knowledge Graph:
   ENTITY → PREDICATE → ENTITY (with valid_from / valid_to dates)
-  (KG enrichment Phase 2 of `castle mine` / `reindex`: `kg_enricher.py` walks un-indexed drawers, auto-detects entity candidates via `entity_detector`, promotes high-confidence ones to `entity_registry.json`, writes `(entity, mentioned_in, drawer_id)` triples to `knowledge_graph.sqlite3`; unblocks the `entity-match` SOAR production. Runs in bounded increments of `kg_enrich_max_drawers` (default 20k) per mine, progress kept in the `enrich_scanned` table; `castle mine --skip-kg` / `CASTLE_SKIP_KG_ENRICH=1` skip it)
+  (KG enrichment Phase 2 of `prosaic-castle mine` / `reindex`: `kg_enricher.py` walks un-indexed drawers, auto-detects entity candidates via `entity_detector`, promotes high-confidence ones to `entity_registry.json`, writes `(entity, mentioned_in, drawer_id)` triples to `knowledge_graph.sqlite3`; unblocks the `entity-match` SOAR production. Runs in bounded increments of `kg_enrich_max_drawers` (default 20k) per mine, progress kept in the `enrich_scanned` table; `prosaic-castle mine --skip-kg` / `CASTLE_SKIP_KG_ENRICH=1` skip it)
 
-Retrieval pipeline (3 core stages plus mode-dependent stages, used by both `castle search` and `search_memories`):
+Retrieval pipeline (3 core stages plus mode-dependent stages, used by both `prosaic-castle search` and `search_memories`):
   Query
     ├── Stage 1 (parallel recall, ~top-100 each):
     │     ├── Dense vector search (BAAI/bge-m3 default 1024-dim, paraphrase-multilingual-MiniLM-L12-v2 384-dim legacy via env var — see README)
@@ -226,7 +227,7 @@ platform/resource limits and current integration limits.
 Stored words are evidence of what a source said, not automatic proof that its
 claims are true. The five-layer quality analyzer, novelty scoring, and the
 local fact checker have different scopes; none certifies all palace content.
-SUE examines explicitly selected requirement drawers through `castle sue review`
+SUE examines explicitly selected requirement drawers through `prosaic-castle sue review`
 or `castle_sue_review`. State the decision, retain relevant context and revisions,
 then retrieve the background run with `castle_sue_status`. Local Ollama is the
 default; selecting Codex requires authorization to send that bundle externally.
@@ -240,14 +241,14 @@ independently checked evidence.
 
 ## Key Files for Common Tasks
 
-- **Adding an MCP tool**: `cognitive_castle/mcp_server.py` — add handler function + TOOLS dict entry
-- **Changing search**: `cognitive_castle/searcher.py` (3-stage pipeline orchestration)
-- **Tuning retrieval weights or recency**: `cognitive_castle/config.py` (`weight_dense`, `weight_sparse`, `weight_kg`, `recency_tau_days`, `recency_max_boost`) + `cognitive_castle/fusion.py`
-- **Cross-encoder rerank tweaks**: `cognitive_castle/reranker.py`
-- **Modifying mining**: `cognitive_castle/miner.py` (project files) or `cognitive_castle/convo_miner.py` (transcripts)
-- **Adding a storage backend**: subclass `cognitive_castle/backends/base.py`, register in `backends/__init__.py`
-- **Input validation**: `cognitive_castle/config.py` — `sanitize_name()` / `sanitize_content()`
-- **Rebuilding palace after embedder change**: `castle reindex --palace <path>` rebuilds from stored records and retains unique backups; `--recover` resumes interrupted promotion. Import new sources separately with `castle mine`; reindex `--sources` performs existence checks only. See `docs/shared-hardening.md` and `cognitive_castle/cli.py` `cmd_reindex`.
-- **Slow search after months of hook filing**: `castle optimize` (FTS rebuild + fragment compaction, drawers untouched). See `cognitive_castle/optimize.py`.
+- **Adding an MCP tool**: `prosaic_castle/mcp_server.py` — add handler function + TOOLS dict entry
+- **Changing search**: `prosaic_castle/searcher.py` (3-stage pipeline orchestration)
+- **Tuning retrieval weights or recency**: `prosaic_castle/config.py` (`weight_dense`, `weight_sparse`, `weight_kg`, `recency_tau_days`, `recency_max_boost`) + `prosaic_castle/fusion.py`
+- **Cross-encoder rerank tweaks**: `prosaic_castle/reranker.py`
+- **Modifying mining**: `prosaic_castle/miner.py` (project files) or `prosaic_castle/convo_miner.py` (transcripts)
+- **Adding a storage backend**: subclass `prosaic_castle/backends/base.py`, register in `backends/__init__.py`
+- **Input validation**: `prosaic_castle/config.py` — `sanitize_name()` / `sanitize_content()`
+- **Rebuilding palace after embedder change**: `prosaic-castle reindex --palace <path>` rebuilds from stored records and retains unique backups; `--recover` resumes interrupted promotion. Import new sources separately with `prosaic-castle mine`; reindex `--sources` performs existence checks only. See `docs/shared-hardening.md` and `prosaic_castle/cli.py` `cmd_reindex`.
+- **Slow search after months of hook filing**: `prosaic-castle optimize` (FTS rebuild + fragment compaction, drawers untouched). See `prosaic_castle/optimize.py`.
 - **Plugin install / packaging**: `.claude-plugin/README.md` + plugin manifest files
 - **Tests**: mirror source structure in `tests/test_<module>.py`

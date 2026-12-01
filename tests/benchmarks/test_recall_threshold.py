@@ -47,7 +47,7 @@ def _populate_single_room(palace_path, n_drawers, n_needles=10):
     """Pack all drawers into one wing+room, plant needles, return queries."""
     gen = PalaceDataGenerator(seed=42, scale="small")
     os.makedirs(palace_path, exist_ok=True)
-    from cognitive_castle.palace import get_collection
+    from prosaic_castle.palace import get_collection
 
     col = get_collection(palace_path, collection_name="castle_drawers", create=True)
     client = col  # kept for API compat
@@ -117,7 +117,7 @@ class TestRecallThresholdSingleRoom:
         palace_path = str(tmp_path / "palace")
         _populate_single_room(palace_path, n_drawers, n_needles=10)
 
-        from cognitive_castle.searcher import search_memories
+        from prosaic_castle.searcher import search_memories
 
         hits_at_5 = 0
         hits_at_10 = 0
@@ -157,7 +157,7 @@ class TestRecallThresholdSingleRoom:
         palace_path = str(tmp_path / "palace")
         _populate_single_room(palace_path, n_drawers, n_needles=10)
 
-        from cognitive_castle.searcher import search_memories
+        from prosaic_castle.searcher import search_memories
 
         hits_at_5 = 0
         hits_at_10 = 0

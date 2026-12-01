@@ -8,7 +8,7 @@ Tests cover all 4 pipeline stages:
   Step 4: tail truncation (fallback)
 """
 
-from cognitive_castle.query_sanitizer import (
+from prosaic_castle.query_sanitizer import (
     MAX_QUERY_LENGTH,
     MIN_QUERY_LENGTH,
     SAFE_QUERY_LENGTH,

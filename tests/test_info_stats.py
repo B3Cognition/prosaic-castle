@@ -6,7 +6,7 @@ import json
 import math
 from unittest.mock import patch
 
-from cognitive_castle import info_stats
+from prosaic_castle import info_stats
 
 
 def _dim(collection) -> int:
@@ -152,7 +152,7 @@ def test_format_report_mentions_every_wing():
 
 
 def test_cli_info_stats_exports_a_file(tmp_path, capsys):
-    from cognitive_castle import cli
+    from prosaic_castle import cli
 
     fake = {
         "schema": info_stats.SCHEMA,
@@ -162,7 +162,7 @@ def test_cli_info_stats_exports_a_file(tmp_path, capsys):
         "heterogeneity": None,
     }
     out = tmp_path / "stats.json"
-    with patch("cognitive_castle.info_stats.collect_stats", return_value=fake) as run:
+    with patch("prosaic_castle.info_stats.collect_stats", return_value=fake) as run:
         with patch(
             "sys.argv",
             [

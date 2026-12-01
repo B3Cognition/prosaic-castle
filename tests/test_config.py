@@ -3,7 +3,7 @@ import json
 import tempfile
 
 import pytest
-from cognitive_castle.config import (
+from prosaic_castle.config import (
     CognitiveCastleConfig,
     normalize_wing_name,
     sanitize_kg_value,
@@ -220,7 +220,7 @@ def test_kg_value_rejects_over_length():
 
 
 def test_config_has_retrieval_upgrade_keys():
-    from cognitive_castle.config import CognitiveCastleConfig
+    from prosaic_castle.config import CognitiveCastleConfig
 
     cfg = CognitiveCastleConfig()
     # Cutover: defaults are now the new stack.
@@ -261,7 +261,7 @@ def test_embedder_dim_rejects_negative_in_config_json(tmp_path):
 
 def test_cognitive_castle_config_is_canonical_name():
     """CognitiveCastleConfig is the new canonical class name."""
-    from cognitive_castle.config import CognitiveCastleConfig
+    from prosaic_castle.config import CognitiveCastleConfig
 
     cfg = CognitiveCastleConfig()
     # Sanity check: an existing property still works.
@@ -270,7 +270,7 @@ def test_cognitive_castle_config_is_canonical_name():
 
 def test_mempalace_config_is_backward_compat_alias():
     """MempalaceConfig still importable as an alias to CognitiveCastleConfig."""
-    from cognitive_castle.config import MempalaceConfig, CognitiveCastleConfig
+    from prosaic_castle.config import MempalaceConfig, CognitiveCastleConfig
 
     # Same class object (alias, not a separate class).
     assert MempalaceConfig is CognitiveCastleConfig
@@ -326,7 +326,7 @@ def test_llm_model_default_matches_cmd_init_default():
 
     This test verifies the config-driven and CLI-driven paths stay in
     sync; if a future change drifts them apart, users would get
-    different LLM defaults via `castle init` vs in-process config
+    different LLM defaults via `prosaic-castle init` vs in-process config
     loading. Both must match.
     """
     cfg = _make_config_with_file_config({})
@@ -379,7 +379,7 @@ def test_soar_rules_path_default_points_at_package():
     # '\' but the assertion should hold everywhere.
     normalized = cfg.soar_rules_path.replace("\\", "/")
     assert normalized.endswith("rules/castle-boost.soar")
-    assert "cognitive_castle" in normalized
+    assert "prosaic_castle" in normalized
 
 
 def test_soar_rules_path_env_override(monkeypatch, tmp_path):
@@ -392,7 +392,7 @@ def test_soar_rules_path_env_override(monkeypatch, tmp_path):
 
 def test_embedder_identity_auto_derives_from_model(monkeypatch):
     """When CASTLE_EMBEDDER_IDENTITY is unset, identity derives from the model path."""
-    from cognitive_castle.config import CognitiveCastleConfig
+    from prosaic_castle.config import CognitiveCastleConfig
 
     # Clear any existing override
     monkeypatch.delenv("CASTLE_EMBEDDER_IDENTITY", raising=False)

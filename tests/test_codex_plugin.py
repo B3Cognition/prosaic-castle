@@ -7,19 +7,19 @@ from unittest.mock import Mock
 
 import pytest
 
-from cognitive_castle.codex_hooks import handle_hook, session_wing
-from cognitive_castle.convo_miner import scan_convos
-from cognitive_castle.normalize import normalize
+from prosaic_castle.codex_hooks import handle_hook, session_wing
+from prosaic_castle.convo_miner import scan_convos
+from prosaic_castle.normalize import normalize
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_manifest_resolves_mcp_skills_and_background_hooks():
     manifest = json.loads((ROOT / ".codex-plugin/plugin.json").read_text())
-    assert manifest["name"] == "cognitive-castle"
-    assert (ROOT / manifest["skills"] / "castle/SKILL.md").is_file()
+    assert manifest["name"] == "prosaic-castle"
+    assert (ROOT / manifest["skills"] / "prosaic-castle/SKILL.md").is_file()
     mcp = json.loads((ROOT / manifest["mcpServers"]).read_text())
-    assert mcp["mcpServers"]["castle"]["command"] == "castle-mcp"
+    assert mcp["mcpServers"]["prosaic-castle"]["command"] == "prosaic-castle-mcp"
     hooks = json.loads((ROOT / "hooks/hooks.json").read_text())["hooks"]
     for event in ("Stop", "PreCompact"):
         handler = hooks[event][0]["hooks"][0]
@@ -29,7 +29,7 @@ def test_manifest_resolves_mcp_skills_and_background_hooks():
 
 def test_startup_returns_codex_context_without_loading_storage(monkeypatch):
     mine = Mock(side_effect=AssertionError("startup must not mine"))
-    monkeypatch.setattr("cognitive_castle.convo_miner.mine_convos", mine)
+    monkeypatch.setattr("prosaic_castle.convo_miner.mine_convos", mine)
     result = handle_hook("session-start", {"session_id": "test"})
     assert result["hookSpecificOutput"]["hookEventName"] == "SessionStart"
     assert result["hookSpecificOutput"]["additionalContext"]
@@ -42,7 +42,7 @@ def test_capture_selects_only_current_transcript(tmp_path, monkeypatch, capsys, 
     current.write_text("{}")
     (tmp_path / "unrelated.jsonl").write_text("{}")
     mine = Mock(side_effect=lambda **kwargs: print("mining progress"))
-    monkeypatch.setattr("cognitive_castle.convo_miner.mine_convos", mine)
+    monkeypatch.setattr("prosaic_castle.convo_miner.mine_convos", mine)
     result = handle_hook(event, {"transcript_path": str(current), "cwd": "/work/My Project"})
     assert result == {}
     args = mine.call_args.kwargs
@@ -61,11 +61,11 @@ def test_missing_transcript_is_nonblocking(transcript):
 
 
 def test_codex_dispatch_reports_failure_without_blocking(monkeypatch, capsys):
-    from cognitive_castle import hooks_cli
+    from prosaic_castle import hooks_cli
 
     monkeypatch.setattr("sys.stdin", io.StringIO('{"transcript_path":"test.jsonl"}'))
     monkeypatch.setattr(
-        "cognitive_castle.codex_hooks.handle_hook", Mock(side_effect=OSError("disk full"))
+        "prosaic_castle.codex_hooks.handle_hook", Mock(side_effect=OSError("disk full"))
     )
     output = Mock()
     monkeypatch.setattr(hooks_cli, "_output", output)

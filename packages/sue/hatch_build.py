@@ -14,11 +14,15 @@ class CanonicalSourcesHook(BuildHookInterface):
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         # An sdist is self-contained. Never reach out to a neighboring checkout
         # when rebuilding one, even if a Castle checkout happens to be present.
-        source_root = root / "_canonical"
-        if not source_root.is_dir():
-            source_root = root.parents[1]
+        archive_root = root / "_canonical"
+        from_archive = archive_root.is_dir()
+        source_root = archive_root if from_archive else root.parents[1]
         for item in manifest["files"]:
-            source = source_root / item["source"]
+            source_name = item["source"]
+            # Keep the canonical manifest bytes and logical archive paths stable.
+            if not from_archive and source_name.startswith("cognitive_castle/"):
+                source_name = "prosaic_castle/" + source_name.removeprefix("cognitive_castle/")
+            source = source_root / source_name
             if hashlib.sha256(source.read_bytes()).hexdigest() != item["sha256"]:
                 raise ValueError(f"source hash mismatch: {item['source']}")
             destination = (

@@ -18,7 +18,7 @@ requires_private_storage = pytest.mark.skipif(
 @pytest.mark.parametrize("missing", ["getuid", "O_NOFOLLOW", "O_NONBLOCK"])
 def test_missing_private_file_primitives_prevent_store_creation(tmp_path, monkeypatch, missing):
     from types import SimpleNamespace
-    from cognitive_castle import brain_loop
+    from prosaic_castle import brain_loop
 
     unsupported_os = SimpleNamespace(
         **{name: value for name, value in vars(brain_loop.os).items() if name != missing}
@@ -53,7 +53,7 @@ def begin(loop, request_id="begin", **kw):
 
 @pytest.fixture
 def loop(tmp_path):
-    from cognitive_castle.brain_loop import BrainLoop
+    from prosaic_castle.brain_loop import BrainLoop
 
     if os.name != "posix":
         pytest.skip("Controller persistence requires POSIX private-file guarantees")
@@ -61,7 +61,7 @@ def loop(tmp_path):
 
 
 def test_begin_returns_action_and_restart_pages(tmp_path, loop):
-    from cognitive_castle.brain_loop import BrainLoop
+    from prosaic_castle.brain_loop import BrainLoop
 
     state = begin(loop)
     assert state["execution_state"] == "awaiting_response"
@@ -167,7 +167,7 @@ def test_successor_keeps_obligations_and_slots_correction_invalidates(loop):
 
 @requires_private_storage
 def test_revocation_and_purge_block_all_source_bearing_pages(tmp_path):
-    from cognitive_castle.brain_loop import BrainLoop
+    from prosaic_castle.brain_loop import BrainLoop
 
     policy = {"allow_local_sources": True, "policy_epoch": "one"}
     loop = BrainLoop(tmp_path / "state", exposure_policy=lambda: policy)
@@ -311,9 +311,9 @@ def test_old_page_cursor_cannot_cross_revision_or_exposure_epoch(loop):
 
 @requires_private_storage
 def test_selected_grant_does_not_authorize_successor_expansion(tmp_path):
-    from cognitive_castle.brain_loop import BrainLoop
+    from prosaic_castle.brain_loop import BrainLoop
 
-    from cognitive_castle.brain_loop import source_exposure_hash
+    from prosaic_castle.brain_loop import source_exposure_hash
 
     permitted_hash = source_exposure_hash(
         {"id": "local", "text": "allowed", "provenance": {"local_only": True}}
@@ -345,7 +345,7 @@ def test_selected_grant_does_not_authorize_successor_expansion(tmp_path):
 
 @requires_private_storage
 def test_expiry_and_backward_clock_resume_retains_budgets(tmp_path):
-    from cognitive_castle.brain_loop import BrainLoop
+    from prosaic_castle.brain_loop import BrainLoop
 
     now = [10000.0]
     loop = BrainLoop(tmp_path / "state", clock=lambda: now[0])
@@ -374,7 +374,7 @@ def test_version_change_allows_bounded_inspection_but_no_response(loop, tmp_path
 
 @requires_private_storage
 def test_symlink_store_fails_without_touching_target(tmp_path):
-    from cognitive_castle.brain_loop import BrainLoop
+    from prosaic_castle.brain_loop import BrainLoop
 
     target = tmp_path / "target"
     target.mkdir()
@@ -395,7 +395,7 @@ def test_committed_receipts_contain_no_response_or_source_text(loop, tmp_path):
 
 
 def test_prospective_artifact_exhaustion_stops_before_accepting(loop, monkeypatch):
-    from cognitive_castle import brain_loop
+    from prosaic_castle import brain_loop
 
     state = begin(loop)
     monkeypatch.setattr(brain_loop, "MAX_SESSION_BYTES", 17000)
@@ -424,7 +424,7 @@ def test_successor_freezes_original_request_and_keeps_original_spans(loop):
 
 
 def test_unrepresented_request_remains_visible_despite_resolved_engine(loop):
-    from cognitive_castle._vendor.sue import sue_dialectic
+    from prosaic_castle._vendor.sue import sue_dialectic
 
     state = begin(loop)
     for number, op in enumerate(sue_dialectic.LENSES["euthyphro"]["path"]):
@@ -445,7 +445,7 @@ def test_unrepresented_request_remains_visible_despite_resolved_engine(loop):
 
 
 def test_full_represented_request_resolves_with_explicit_limits(loop):
-    from cognitive_castle._vendor.sue import sue_dialectic
+    from prosaic_castle._vendor.sue import sue_dialectic
 
     state = loop.begin(
         "b",
@@ -590,7 +590,7 @@ def deny(*a, **k):
 socket.socket.connect = deny
 socket.create_connection = deny
 sys.path.insert(0, sys.argv[1])
-from cognitive_castle.brain_loop import BrainLoop
+from prosaic_castle.brain_loop import BrainLoop
 loop = BrainLoop(sys.argv[2])
 if sys.argv[3] == 'receipt':
     original = loop._receipt
@@ -646,7 +646,7 @@ def test_purge_problem_hash_prevents_reintroduction_as_a_new_root(loop):
 
 
 def test_many_quoted_unicode_pages_fit_actual_mcp_envelope(loop):
-    from cognitive_castle import brain_loop
+    from prosaic_castle import brain_loop
 
     source = '\\"😀' * 3000
     state = loop.begin("b", "Request", "Claim", [{"id": "s", "text": source, "provenance": {}}], [])
@@ -767,7 +767,7 @@ def test_incompatible_engine_cannot_regenerate_historical_prompt(loop, tmp_path,
 
 
 def test_same_exact_task_cannot_mint_new_root_budget_after_restart(loop, tmp_path):
-    from cognitive_castle.brain_loop import BrainLoop
+    from prosaic_castle.brain_loop import BrainLoop
 
     first = begin(loop)
     child = begin(
@@ -788,7 +788,7 @@ def test_same_exact_task_cannot_mint_new_root_budget_after_restart(loop, tmp_pat
 
 
 def test_native_json_bounds_reject_aggregate_before_serializing(monkeypatch):
-    from cognitive_castle import brain_loop
+    from prosaic_castle import brain_loop
 
     payload = {"repeated": ["x" * 1024] * 8}
 
@@ -801,7 +801,7 @@ def test_native_json_bounds_reject_aggregate_before_serializing(monkeypatch):
 
 
 def test_native_json_bounds_reject_cycles_and_shared_graph_expansion():
-    from cognitive_castle import brain_loop
+    from prosaic_castle import brain_loop
 
     cycle = []
     cycle.append(cycle)
@@ -839,7 +839,7 @@ def test_trusted_wire_fingerprint_replays_without_resnapshotting(loop):
 @requires_private_storage
 def test_trusted_wire_replay_uses_current_revocation_cancel_and_purge(tmp_path):
     import hashlib
-    from cognitive_castle.brain_loop import BrainLoop
+    from prosaic_castle.brain_loop import BrainLoop
 
     policy = {"allow_local_sources": True, "policy_epoch": "1"}
     loop = BrainLoop(tmp_path / "state", exposure_policy=lambda: policy)
@@ -903,7 +903,7 @@ def test_concurrent_same_wire_fingerprint_commits_one_snapshot(loop):
 
 
 def test_successor_carries_exact_correction_and_cannot_ignore_it(loop):
-    from cognitive_castle._vendor.sue import sue_dialectic
+    from prosaic_castle._vendor.sue import sue_dialectic
 
     correction = "Consent expires after 24 hours.\r\nRevoked consent prohibits export."
     obligations = [
@@ -984,7 +984,7 @@ def test_successor_proposed_problem_is_immediately_a_purge_dependency(loop):
 @pytest.mark.parametrize("change", ["id", "provenance"])
 @requires_private_storage
 def test_exposure_grant_binds_source_identity_and_metadata(tmp_path, change):
-    from cognitive_castle.brain_loop import BrainLoop, source_exposure_hash
+    from prosaic_castle.brain_loop import BrainLoop, source_exposure_hash
 
     source = {
         "id": "archive1",
@@ -1151,7 +1151,7 @@ def test_archive_begin_preflight_reuses_exact_task_and_allows_admissible_success
 
 @requires_private_storage
 def test_archive_begin_preflight_obeys_current_exposure_expiry_and_request_cap(tmp_path):
-    from cognitive_castle.brain_loop import BrainLoop
+    from prosaic_castle.brain_loop import BrainLoop
 
     now = [1000.0]
     policy = {"allow_local_sources": True, "policy_epoch": "1"}
@@ -1185,7 +1185,7 @@ def test_archive_begin_preflight_obeys_current_exposure_expiry_and_request_cap(t
 @pytest.mark.parametrize("change", ["expiry", "revocation"])
 @requires_private_storage
 def test_successor_rechecks_admission_after_preflight(tmp_path, change):
-    from cognitive_castle.brain_loop import BrainLoop
+    from prosaic_castle.brain_loop import BrainLoop
 
     now = [1000.0]
     policy = {"allow_local_sources": True, "policy_epoch": "1"}

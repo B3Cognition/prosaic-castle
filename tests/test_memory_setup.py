@@ -3,9 +3,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from cognitive_castle.context import PalacePaths
-from cognitive_castle.memory_types import MemoryError
-from cognitive_castle.provider_setup import prepare_provider
+from prosaic_castle.context import PalacePaths
+from prosaic_castle.memory_types import MemoryError
+from prosaic_castle.provider_setup import prepare_provider
 
 
 def test_prepare_is_explicit_idempotent_and_refuses_rebinding(synthetic_palace):

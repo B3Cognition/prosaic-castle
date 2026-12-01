@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from cognitive_castle.memory import MemoryService
-from cognitive_castle.memory_types import MemoryError, SourceExpectation
+from prosaic_castle.memory import MemoryService
+from prosaic_castle.memory_types import MemoryError, SourceExpectation
 
 
 @pytest.fixture
@@ -112,7 +112,7 @@ def test_search_postvalidates_scope_and_uses_exact_record(service, monkeypatch):
             "diagnostics": {"failed_signals": ["kg"]},
         }
 
-    monkeypatch.setattr("cognitive_castle.searcher.search_memories", search)
+    monkeypatch.setattr("prosaic_castle.searcher.search_memories", search)
     result = provider.search("decision")
     assert [hit.record_id for hit in result.hits] == ["own"]
     assert result.hits[0].text_sha256 == hashlib.sha256(text.encode()).hexdigest()
@@ -144,7 +144,7 @@ def test_search_batches_authoritative_reads_without_trusting_recall_provenance(
         ],
     )
     monkeypatch.setattr(
-        "cognitive_castle.searcher.search_memories",
+        "prosaic_castle.searcher.search_memories",
         lambda **kw: {
             "results": [
                 {
@@ -189,7 +189,7 @@ def test_search_batches_authoritative_reads_without_trusting_recall_provenance(
 def test_search_rejects_malformed_authoritative_batches(service, monkeypatch, data):
     provider, _ = service
     monkeypatch.setattr(
-        "cognitive_castle.searcher.search_memories",
+        "prosaic_castle.searcher.search_memories",
         lambda **kw: {"results": [{"id": "own", "score": 1.0}]},
     )
     monkeypatch.setattr(provider.context.get_collection(), "get", lambda **kwargs: data)
@@ -217,7 +217,7 @@ def test_invalid_unicode_inputs_have_domain_errors(service, operation):
 
 def test_fetch_rejects_partial_record_borrowing_completed_revision(service, synthetic_palace):
     import os
-    from cognitive_castle.revisions import RevisionIdentity, RevisionManifest, publish_revision
+    from prosaic_castle.revisions import RevisionIdentity, RevisionManifest, publish_revision
 
     provider, _ = service
     source_file = os.path.realpath("/source/chat")

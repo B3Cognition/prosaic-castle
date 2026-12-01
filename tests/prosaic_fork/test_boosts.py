@@ -15,15 +15,15 @@ import pytest
 
 
 NOW = datetime(2026, 10, 23, tzinfo=timezone.utc).timestamp()
-RULES = Path(__file__).parents[2] / "cognitive_castle/rules/castle-boost.soar"
+RULES = Path(__file__).parents[2] / "prosaic_castle/rules/castle-boost.soar"
 
 
 def api():
     # Keep missing implementation as an ordinary assertion failure for watched RED.
-    from cognitive_castle import __path__
+    from prosaic_castle import __path__
 
     assert (Path(next(iter(__path__))) / "prosaic_boosts.py").exists(), "shipped policy absent"
-    return importlib.import_module("cognitive_castle.prosaic_boosts")
+    return importlib.import_module("prosaic_castle.prosaic_boosts")
 
 
 def test_four_shipped_rules_compound_without_mutation_or_environment(monkeypatch):
@@ -231,7 +231,7 @@ class OracleAgent:
 
 @pytest.mark.parametrize("scores", [[0.8, 0.7, 0.6], [0, -0.1, -0.2]])
 def test_frozen_rule_output_oracle_matches_retained_bridge(monkeypatch, scores):
-    from cognitive_castle import soar_bridge as legacy
+    from prosaic_castle import soar_bridge as legacy
 
     boost = api()
     legacy._reset_for_test()
@@ -271,7 +271,7 @@ def test_frozen_rule_output_oracle_matches_retained_bridge(monkeypatch, scores):
     "zone,want", [("UTC", 1.0), ("Europe/Prague", 1.0), ("America/New_York", 1.25)]
 )
 def test_naive_timestamp_preserves_legacy_local_timezone(monkeypatch, zone, want):
-    from cognitive_castle import soar_bridge as legacy
+    from prosaic_castle import soar_bridge as legacy
 
     boost = api()
     tzset = getattr(time, "tzset", None)
@@ -352,7 +352,7 @@ def test_inventory_reports_rule_hashes_and_config_locations_without_values(tmp_p
 def test_real_sml_gate_matches_shipped_policy_when_installed(monkeypatch):
     """Qualifies native SML only when this test executes rather than skips."""
     pytest.importorskip("Python_sml_ClientInterface", reason="real SML gate unavailable")
-    from cognitive_castle import soar_bridge as legacy
+    from prosaic_castle import soar_bridge as legacy
 
     boost = api()
     legacy._reset_for_test()

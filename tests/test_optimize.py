@@ -1,4 +1,4 @@
-"""Tests for cognitive_castle.optimize — palace compaction and FTS rebuild."""
+"""Tests for prosaic_castle.optimize — palace compaction and FTS rebuild."""
 
 import argparse
 import json
@@ -11,8 +11,8 @@ import numpy as np
 import pyarrow as pa
 import pytest
 
-from cognitive_castle import optimize as opt
-from cognitive_castle.cli import cmd_optimize
+from prosaic_castle import optimize as opt
+from prosaic_castle.cli import cmd_optimize
 
 ROWS = 6
 
@@ -288,14 +288,14 @@ def _cli_args(**overrides) -> argparse.Namespace:
     return argparse.Namespace(**defaults)
 
 
-@patch("cognitive_castle.cli.CognitiveCastleConfig")
+@patch("prosaic_castle.cli.CognitiveCastleConfig")
 def test_cmd_optimize_uses_config_palace_and_passes_flags(mock_config_cls):
     mock_config_cls.return_value.palace_path = "/fake/palace"
     args = _cli_args(
         dry_run=True, prune_older_than=3, prune_unverified=True, fts_heap_mb=256, skip_fts=True
     )
 
-    with patch("cognitive_castle.optimize.optimize_palace") as mock_opt:
+    with patch("prosaic_castle.optimize.optimize_palace") as mock_opt:
         mock_opt.return_value = {"status": "dry-run", "palace": "/fake/palace", "tables": {}}
         cmd_optimize(args)
 
@@ -311,11 +311,11 @@ def test_cmd_optimize_uses_config_palace_and_passes_flags(mock_config_cls):
     )
 
 
-@patch("cognitive_castle.cli.CognitiveCastleConfig")
+@patch("prosaic_castle.cli.CognitiveCastleConfig")
 def test_cmd_optimize_json_output(mock_config_cls, capsys):
     args = _cli_args(palace="~/p", json=True)
 
-    with patch("cognitive_castle.optimize.optimize_palace") as mock_opt:
+    with patch("prosaic_castle.optimize.optimize_palace") as mock_opt:
         mock_opt.return_value = {"status": "ok", "palace": "x", "tables": {}}
         cmd_optimize(args)
 
@@ -332,12 +332,12 @@ def test_cmd_optimize_json_output(mock_config_cls, capsys):
     assert json.loads(capsys.readouterr().out) == {"status": "ok", "palace": "x", "tables": {}}
 
 
-@patch("cognitive_castle.cli.CognitiveCastleConfig")
+@patch("prosaic_castle.cli.CognitiveCastleConfig")
 def test_cmd_optimize_exits_nonzero_on_error(mock_config_cls):
     mock_config_cls.return_value.palace_path = "/fake/palace"
     args = _cli_args()
 
-    with patch("cognitive_castle.optimize.optimize_palace") as mock_opt:
+    with patch("prosaic_castle.optimize.optimize_palace") as mock_opt:
         mock_opt.return_value = {"status": "error", "palace": "/fake/palace", "tables": {}}
         with pytest.raises(SystemExit) as exc:
             cmd_optimize(args)

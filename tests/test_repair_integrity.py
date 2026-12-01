@@ -4,7 +4,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from cognitive_castle import repair
+from prosaic_castle import repair
 
 
 @pytest.fixture

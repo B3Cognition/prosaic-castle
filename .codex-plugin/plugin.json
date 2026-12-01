@@ -1,5 +1,5 @@
 {
-  "name": "cognitive-castle",
+  "name": "prosaic-castle",
   "version": "3.4.2",
   "description": "Persistent verbatim memory for Codex: local MCP search, exact recall, and background conversation capture.",
   "author": {
@@ -7,7 +7,7 @@
   },
   "skills": "./skills/",
   "interface": {
-    "displayName": "Cognitive Castle",
+    "displayName": "Prosaic Castle",
     "shortDescription": "Local verbatim memory for Codex",
     "longDescription": "Recall original words from earlier sessions, search project history, and preserve Codex conversations in a local LanceDB palace.",
     "developerName": "Ladislav Bihari",
@@ -21,7 +21,7 @@
   },
   "mcpServers": "./.mcp.json",
   "license": "MIT",
-  "repository": "https://github.com/B3Cognition/cognitive-castle",
+  "repository": "https://github.com/B3Cognition/prosaic-castle",
   "keywords": [
     "memory",
     "mcp",

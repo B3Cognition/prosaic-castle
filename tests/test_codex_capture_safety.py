@@ -5,10 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from cognitive_castle.codex_hooks import handle_hook
-from cognitive_castle.config import CognitiveCastleConfig
-from cognitive_castle.convo_miner import mine_convos
-from cognitive_castle.palace import mine_palace_lock
+from prosaic_castle.codex_hooks import handle_hook
+from prosaic_castle.config import CognitiveCastleConfig
+from prosaic_castle.convo_miner import mine_convos
+from prosaic_castle.palace import mine_palace_lock
 
 
 @pytest.mark.parametrize("event", ["stop", "precompact"])
@@ -42,7 +42,7 @@ def test_capture_skips_busy_palace_then_can_retry(tmp_path, monkeypatch):
     transcript.write_text("> Exact words.\nAnswer.\n")
     data = {"transcript_path": str(transcript)}
     calls = []
-    monkeypatch.setattr("cognitive_castle.convo_miner.mine_convos", lambda **kw: calls.append(kw))
+    monkeypatch.setattr("prosaic_castle.convo_miner.mine_convos", lambda **kw: calls.append(kw))
     with mine_palace_lock(CognitiveCastleConfig().palace_path):
         assert handle_hook("stop", data) == {}
         assert handle_hook("precompact", data) == {}
@@ -64,7 +64,7 @@ def test_capture_holds_lock_during_mining_and_releases_after_failure(tmp_path, m
             handle_hook("precompact", data)
             raise OSError("test storage failure")
 
-    monkeypatch.setattr("cognitive_castle.convo_miner.mine_convos", failing_mine)
+    monkeypatch.setattr("prosaic_castle.convo_miner.mine_convos", failing_mine)
     with pytest.raises(OSError, match="test storage failure"):
         handle_hook("stop", data)
     assert len(calls) == 1
@@ -76,7 +76,7 @@ def test_dry_run_does_not_enrich_archive(tmp_path, monkeypatch, capsys):
     transcript = tmp_path / "current.txt"
     transcript.write_text("> Preserve these exact words.\nAnswer.\n")
     touched = []
-    monkeypatch.setattr("cognitive_castle.kg_enricher.enrich_palace", lambda *a: touched.append(a))
+    monkeypatch.setattr("prosaic_castle.kg_enricher.enrich_palace", lambda *a: touched.append(a))
     mine_convos(str(transcript), str(tmp_path / "palace"), dry_run=True)
     assert "current.txt" in capsys.readouterr().out
     assert touched == []
@@ -85,16 +85,16 @@ def test_dry_run_does_not_enrich_archive(tmp_path, monkeypatch, capsys):
 @pytest.mark.parametrize("newline", ["\n", "\r\n"])
 def test_capture_stores_verbatim_and_retries_without_kg_or_models(tmp_path, monkeypatch, newline):
     """Exercise real normalization, storage and dedup with synthetic embeddings."""
-    from cognitive_castle.palace import get_collection
+    from prosaic_castle.palace import get_collection
 
     transcript = tmp_path / "current.txt"
     original = f"> Preserve these exact words.{newline}  Answer with spacing.{newline}"
     transcript.write_bytes(original.encode("utf-8"))
     touched = []
-    monkeypatch.setattr("cognitive_castle.kg_enricher.enrich_palace", lambda *a: touched.append(a))
+    monkeypatch.setattr("prosaic_castle.kg_enricher.enrich_palace", lambda *a: touched.append(a))
     dimension = CognitiveCastleConfig().embedder_dim
     monkeypatch.setattr(
-        "cognitive_castle.embedding.embed_texts",
+        "prosaic_castle.embedding.embed_texts",
         lambda texts, *a, **kw: [[1.0] + [0.0] * (dimension - 1) for _ in texts],
     )
     original_import = builtins.__import__

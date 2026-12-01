@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from cognitive_castle import embedding
+from prosaic_castle import embedding
 
 
 def test_explicit_config_selects_model_cpu_and_keeps_contexts_separate(monkeypatch):

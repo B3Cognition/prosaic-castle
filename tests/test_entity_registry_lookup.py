@@ -2,7 +2,7 @@
 
 import pytest
 
-from cognitive_castle.entity_registry import EntityRegistry, EntityMatch  # noqa: F401
+from prosaic_castle.entity_registry import EntityRegistry, EntityMatch  # noqa: F401
 
 
 @pytest.fixture

@@ -6,7 +6,7 @@ import os
 
 import pytest
 
-from cognitive_castle.revisions import (
+from prosaic_castle.revisions import (
     RevisionIdentity,
     RevisionManifest,
     publish_revision,
@@ -101,7 +101,7 @@ def test_external_collection_uses_legacy_completion_without_get():
 
 @pytest.mark.parametrize("table_name", ["castle_drawers", "castle_closets"])
 def test_derived_pruning_rejects_hints_without_published_completion(synthetic_palace, table_name):
-    from cognitive_castle.prune_revisions import plan_table
+    from prosaic_castle.prune_revisions import plan_table
 
     store = synthetic_palace
     identity = RevisionIdentity(SOURCE, "allowed", "general")
@@ -147,7 +147,7 @@ def test_completed_source_remains_readable_after_original_symlink_disappears(
 
 
 def test_completion_and_reuse_respect_bounded_backend_requests(synthetic_palace, monkeypatch):
-    from cognitive_castle import revisions
+    from prosaic_castle import revisions
 
     ids = tuple(f"member-{i}" for i in range(6))
     collection = synthetic_palace.drawers

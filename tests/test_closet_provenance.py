@@ -1,4 +1,4 @@
-from cognitive_castle.palace import build_closet_lines
+from prosaic_castle.palace import build_closet_lines
 
 
 def test_topic_points_to_its_actual_span_beyond_first_three_drawers():

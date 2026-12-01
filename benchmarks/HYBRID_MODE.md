@@ -196,8 +196,8 @@ python benchmarks/longmemeval_bench.py data/longmemeval_s_cleaned.json --mode hy
 
 ```bash
 # Setup
-git clone https://github.com/B3Cognition/cognitive-castle.git
-cd cognitive-castle
+git clone https://github.com/B3Cognition/prosaic-castle.git
+cd prosaic-castle
 pip install -e ".[dev]"
 
 # Download data

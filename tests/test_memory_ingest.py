@@ -3,8 +3,8 @@ import os
 
 import pytest
 
-from cognitive_castle.fast_memory import MemoryStore
-from cognitive_castle import memory_ingest as ingest
+from prosaic_castle.fast_memory import MemoryStore
+from prosaic_castle import memory_ingest as ingest
 
 
 requires_posix_storage = pytest.mark.skipif(

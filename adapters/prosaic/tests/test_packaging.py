@@ -6,7 +6,7 @@ def test_import_and_construction_never_load_castle_models_or_spawn(monkeypatch, 
     actual_import = builtins.__import__
 
     def guarded(name, *args, **kwargs):
-        assert name.split(".")[0] not in {"cognitive_castle", "torch", "spacy"}
+        assert name.split(".")[0] not in {"cognitive_castle", "prosaic_castle", "torch", "spacy"}
         return actual_import(name, *args, **kwargs)
 
     def forbidden(*args, **kwargs):
@@ -17,7 +17,7 @@ def test_import_and_construction_never_load_castle_models_or_spawn(monkeypatch, 
     from prosaic_memory_castle import CastleMemoryProvider, WorkerCommand, memory_tools
 
     provider = CastleMemoryProvider(
-        WorkerCommand(("/usr/bin/python3", "-m", "cognitive_castle.provider_worker")),
+        WorkerCommand(("/usr/bin/python3", "-m", "prosaic_castle.provider_worker")),
         palace_path=tmp_path,
         namespace="tenant",
         config_path=tmp_path / "cfg",

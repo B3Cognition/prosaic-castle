@@ -14,10 +14,10 @@ from __future__ import annotations
 import multiprocessing
 import pytest  # noqa: F401  # used in test function decorators
 
-from cognitive_castle.backends import EmbedderIdentityMismatchError  # noqa: F401  # used in Tasks 5 & 6
-from cognitive_castle.backends.base import PalaceRef
-from cognitive_castle.backends.lancedb_backend import LanceDBBackend
-from cognitive_castle.config import CognitiveCastleConfig
+from prosaic_castle.backends import EmbedderIdentityMismatchError  # noqa: F401  # used in Tasks 5 & 6
+from prosaic_castle.backends.base import PalaceRef
+from prosaic_castle.backends.lancedb_backend import LanceDBBackend
+from prosaic_castle.config import CognitiveCastleConfig
 
 
 def _make_palace_ref(palace_path):
@@ -97,7 +97,7 @@ def test_dim_mismatch_raises_with_migration_prompt(tmp_path, monkeypatch):
             create=False,
         )
     msg = str(exc_info.value)
-    assert "castle reindex" in msg
+    assert "prosaic-castle reindex" in msg
     assert "--embedder-dim 1024" in msg
     assert "CASTLE_EMBEDDER_MODEL" in msg
     assert "paraphrase-ml-MiniLM-L12-v2" in msg  # legacy identity in opt-out block
@@ -255,9 +255,9 @@ def test_legacy_palace_raises_when_dim_mismatches(tmp_path, monkeypatch):
 def _grandfather_worker(palace_path_str, result_queue):
     """Worker process: opens a backend against the palace, captures result/exception."""
     try:
-        from cognitive_castle.backends.lancedb_backend import LanceDBBackend
-        from cognitive_castle.backends.base import PalaceRef
-        from cognitive_castle.config import CognitiveCastleConfig
+        from prosaic_castle.backends.lancedb_backend import LanceDBBackend
+        from prosaic_castle.backends.base import PalaceRef
+        from prosaic_castle.config import CognitiveCastleConfig
 
         cfg = CognitiveCastleConfig()
         backend = LanceDBBackend(cfg=cfg)
@@ -347,11 +347,11 @@ def test_searcher_surfaces_embedder_mismatch(tmp_path, monkeypatch):
     monkeypatch.delenv("CASTLE_EMBEDDER_DIM", raising=False)
     monkeypatch.delenv("CASTLE_EMBEDDER_IDENTITY", raising=False)
 
-    from cognitive_castle.searcher import search_memories
+    from prosaic_castle.searcher import search_memories
 
     with pytest.raises(EmbedderIdentityMismatchError) as exc_info:
         search_memories(query="test", palace_path=str(palace_path), n_results=1)
 
     msg = str(exc_info.value)
-    assert "castle reindex" in msg
+    assert "prosaic-castle reindex" in msg
     assert "--embedder-dim 1024" in msg

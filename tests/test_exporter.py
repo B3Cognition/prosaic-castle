@@ -5,8 +5,8 @@ from pathlib import Path
 
 import yaml
 
-from cognitive_castle.miner import mine
-from cognitive_castle.exporter import export_palace
+from prosaic_castle.miner import mine
+from prosaic_castle.exporter import export_palace
 
 
 def write_file(path: Path, content: str):

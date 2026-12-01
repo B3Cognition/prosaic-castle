@@ -1,4 +1,4 @@
-"""Tests for cognitive_castle.llm_client.
+"""Tests for prosaic_castle.llm_client.
 
 HTTP is mocked throughout — these tests do not require a running Ollama
 or network access. Live-provider smoke tests live outside the unit-test
@@ -10,7 +10,7 @@ from unittest.mock import patch, MagicMock
 
 import pytest
 
-from cognitive_castle.llm_client import (
+from prosaic_castle.llm_client import (
     AnthropicProvider,
     ClaudeCliProvider,
     LLMError,
@@ -61,7 +61,7 @@ def test_http_post_json_success():
     mock_resp.read.return_value = b'{"ok": true}'
     mock_resp.__enter__.return_value = mock_resp
     mock_resp.__exit__.return_value = False
-    with patch("cognitive_castle.llm_client.urlopen", return_value=mock_resp):
+    with patch("prosaic_castle.llm_client.urlopen", return_value=mock_resp):
         result = _http_post_json("http://x/y", {"a": 1}, {}, timeout=5)
     assert result == {"ok": True}
 
@@ -71,7 +71,7 @@ def test_http_post_json_http_error_wraps_as_llm_error():
     import io
 
     err = HTTPError("http://x", 404, "Not Found", {}, io.BytesIO(b"model missing"))
-    with patch("cognitive_castle.llm_client.urlopen", side_effect=err):
+    with patch("prosaic_castle.llm_client.urlopen", side_effect=err):
         with pytest.raises(LLMError, match="HTTP 404"):
             _http_post_json("http://x", {}, {}, timeout=5)
 
@@ -79,7 +79,7 @@ def test_http_post_json_http_error_wraps_as_llm_error():
 def test_http_post_json_url_error_wraps_as_llm_error():
     from urllib.error import URLError
 
-    with patch("cognitive_castle.llm_client.urlopen", side_effect=URLError("conn refused")):
+    with patch("prosaic_castle.llm_client.urlopen", side_effect=URLError("conn refused")):
         with pytest.raises(LLMError, match="Cannot reach"):
             _http_post_json("http://x", {}, {}, timeout=5)
 
@@ -89,7 +89,7 @@ def test_http_post_json_malformed_response():
     mock_resp.read.return_value = b"not json"
     mock_resp.__enter__.return_value = mock_resp
     mock_resp.__exit__.return_value = False
-    with patch("cognitive_castle.llm_client.urlopen", return_value=mock_resp):
+    with patch("prosaic_castle.llm_client.urlopen", return_value=mock_resp):
         with pytest.raises(LLMError, match="Malformed"):
             _http_post_json("http://x", {}, {}, timeout=5)
 
@@ -111,7 +111,7 @@ def test_ollama_check_available_finds_model():
     mock.read.return_value = json.dumps(tags).encode()
     mock.__enter__.return_value = mock
     mock.__exit__.return_value = False
-    with patch("cognitive_castle.llm_client.urlopen", return_value=mock):
+    with patch("prosaic_castle.llm_client.urlopen", return_value=mock):
         p = OllamaProvider(model="gemma3:e4b")
         ok, msg = p.check_available()
     assert ok
@@ -124,7 +124,7 @@ def test_ollama_check_available_accepts_latest_suffix():
     mock.read.return_value = json.dumps(tags).encode()
     mock.__enter__.return_value = mock
     mock.__exit__.return_value = False
-    with patch("cognitive_castle.llm_client.urlopen", return_value=mock):
+    with patch("prosaic_castle.llm_client.urlopen", return_value=mock):
         p = OllamaProvider(model="mymodel")
         ok, _ = p.check_available()
     assert ok
@@ -136,7 +136,7 @@ def test_ollama_check_available_missing_model():
     mock.read.return_value = json.dumps(tags).encode()
     mock.__enter__.return_value = mock
     mock.__exit__.return_value = False
-    with patch("cognitive_castle.llm_client.urlopen", return_value=mock):
+    with patch("prosaic_castle.llm_client.urlopen", return_value=mock):
         p = OllamaProvider(model="absent")
         ok, msg = p.check_available()
     assert not ok
@@ -146,7 +146,7 @@ def test_ollama_check_available_missing_model():
 def test_ollama_check_available_unreachable():
     from urllib.error import URLError
 
-    with patch("cognitive_castle.llm_client.urlopen", side_effect=URLError("refused")):
+    with patch("prosaic_castle.llm_client.urlopen", side_effect=URLError("refused")):
         p = OllamaProvider(model="gemma3:e4b")
         ok, msg = p.check_available()
     assert not ok
@@ -161,7 +161,7 @@ def test_ollama_classify_sends_json_format():
         captured["body"] = json.loads(req.data.decode())
         return _mock_ollama_chat_response('{"classifications": []}')
 
-    with patch("cognitive_castle.llm_client.urlopen", side_effect=fake_urlopen):
+    with patch("prosaic_castle.llm_client.urlopen", side_effect=fake_urlopen):
         p = OllamaProvider(model="gemma3:e4b")
         resp = p.classify("sys", "user", json_mode=True)
 
@@ -173,7 +173,7 @@ def test_ollama_classify_sends_json_format():
 
 
 def test_ollama_classify_empty_content_raises():
-    with patch("cognitive_castle.llm_client.urlopen", return_value=_mock_ollama_chat_response("")):
+    with patch("prosaic_castle.llm_client.urlopen", return_value=_mock_ollama_chat_response("")):
         p = OllamaProvider(model="x")
         with pytest.raises(LLMError, match="Empty response"):
             p.classify("s", "u")
@@ -198,7 +198,7 @@ def test_openai_compat_resolves_url_with_v1_suffix():
         captured["url"] = req.full_url
         return _mock_openai_response('{"ok": true}')
 
-    with patch("cognitive_castle.llm_client.urlopen", side_effect=fake_urlopen):
+    with patch("prosaic_castle.llm_client.urlopen", side_effect=fake_urlopen):
         p = OpenAICompatProvider(model="x", endpoint="http://h:1234")
         p.classify("s", "u")
     assert captured["url"] == "http://h:1234/v1/chat/completions"
@@ -211,7 +211,7 @@ def test_openai_compat_resolves_url_with_existing_v1():
         captured["url"] = req.full_url
         return _mock_openai_response('{"ok": true}')
 
-    with patch("cognitive_castle.llm_client.urlopen", side_effect=fake_urlopen):
+    with patch("prosaic_castle.llm_client.urlopen", side_effect=fake_urlopen):
         p = OpenAICompatProvider(model="x", endpoint="http://h:1234/v1")
         p.classify("s", "u")
     assert captured["url"] == "http://h:1234/v1/chat/completions"
@@ -230,7 +230,7 @@ def test_openai_compat_sends_authorization_when_key_present():
         captured["auth"] = req.get_header("Authorization")
         return _mock_openai_response('{"ok": true}')
 
-    with patch("cognitive_castle.llm_client.urlopen", side_effect=fake_urlopen):
+    with patch("prosaic_castle.llm_client.urlopen", side_effect=fake_urlopen):
         p = OpenAICompatProvider(model="x", endpoint="http://h", api_key="sk-aaa")
         p.classify("s", "u")
     assert captured["auth"] == "Bearer sk-aaa"
@@ -249,7 +249,7 @@ def test_openai_compat_sends_response_format_json():
         captured["body"] = json.loads(req.data.decode())
         return _mock_openai_response('{"ok": true}')
 
-    with patch("cognitive_castle.llm_client.urlopen", side_effect=fake_urlopen):
+    with patch("prosaic_castle.llm_client.urlopen", side_effect=fake_urlopen):
         p = OpenAICompatProvider(model="x", endpoint="http://h")
         p.classify("s", "u", json_mode=True)
     assert captured["body"]["response_format"] == {"type": "json_object"}
@@ -260,7 +260,7 @@ def test_openai_compat_unexpected_shape_raises():
     mock.read.return_value = b'{"nothing": "here"}'
     mock.__enter__.return_value = mock
     mock.__exit__.return_value = False
-    with patch("cognitive_castle.llm_client.urlopen", return_value=mock):
+    with patch("prosaic_castle.llm_client.urlopen", return_value=mock):
         p = OpenAICompatProvider(model="x", endpoint="http://h")
         with pytest.raises(LLMError, match="Unexpected response shape"):
             p.classify("s", "u")
@@ -302,7 +302,7 @@ def test_anthropic_classify_sends_version_and_key():
         captured["version"] = req.get_header("Anthropic-version")
         return _mock_anthropic_response('{"ok": true}')
 
-    with patch("cognitive_castle.llm_client.urlopen", side_effect=fake_urlopen):
+    with patch("prosaic_castle.llm_client.urlopen", side_effect=fake_urlopen):
         p = AnthropicProvider(model="claude-haiku", api_key="sk-ant-abc")
         resp = p.classify("s", "u")
     assert captured["api_key"] == "sk-ant-abc"
@@ -321,7 +321,7 @@ def test_anthropic_joins_multiple_text_blocks():
     mock.read.return_value = json.dumps(payload).encode()
     mock.__enter__.return_value = mock
     mock.__exit__.return_value = False
-    with patch("cognitive_castle.llm_client.urlopen", return_value=mock):
+    with patch("prosaic_castle.llm_client.urlopen", return_value=mock):
         p = AnthropicProvider(model="claude-haiku", api_key="sk-ant")
         resp = p.classify("s", "u")
     assert resp.text == "part one. part two."
@@ -348,7 +348,7 @@ def test_anthropic_no_key_raises_on_classify(monkeypatch):
     ],
 )
 def test_public_hostname_prefix_is_external(hostname):
-    from cognitive_castle.llm_client import _endpoint_is_local
+    from prosaic_castle.llm_client import _endpoint_is_local
 
     assert _endpoint_is_local(f"https://{hostname}") is False
 
@@ -532,7 +532,7 @@ def _ok_payload(text: str) -> str:
 
 
 def test_claude_cli_check_available_missing_binary():
-    with patch("cognitive_castle.llm_client.shutil.which", return_value=None):
+    with patch("prosaic_castle.llm_client.shutil.which", return_value=None):
         p = ClaudeCliProvider(model="haiku")
         ok, msg = p.check_available()
     assert not ok
@@ -540,7 +540,7 @@ def test_claude_cli_check_available_missing_binary():
 
 
 def test_claude_cli_check_available_ok():
-    with patch("cognitive_castle.llm_client.shutil.which", return_value="/usr/local/bin/claude"):
+    with patch("prosaic_castle.llm_client.shutil.which", return_value="/usr/local/bin/claude"):
         p = ClaudeCliProvider(model="haiku")
         ok, msg = p.check_available()
     assert ok
@@ -557,7 +557,7 @@ def test_claude_cli_is_external_service():
 
 def test_claude_cli_classify_success():
     fake = _fake_completed_process(_ok_payload('{"ranked_indices": [0, 1]}'))
-    with patch("cognitive_castle.llm_client.subprocess.run", return_value=fake):
+    with patch("prosaic_castle.llm_client.subprocess.run", return_value=fake):
         p = ClaudeCliProvider(model="haiku")
         resp = p.classify("system prompt", "user prompt")
     assert resp.text == '{"ranked_indices": [0, 1]}'
@@ -571,7 +571,7 @@ def test_claude_cli_classify_strips_markdown_fences():
     directly."""
     fenced = '```json\n{"ok": true}\n```'
     fake = _fake_completed_process(_ok_payload(fenced))
-    with patch("cognitive_castle.llm_client.subprocess.run", return_value=fake):
+    with patch("prosaic_castle.llm_client.subprocess.run", return_value=fake):
         p = ClaudeCliProvider(model="haiku")
         resp = p.classify("s", "u")
     assert resp.text == '{"ok": true}'
@@ -590,7 +590,7 @@ def test_claude_cli_classify_passes_expected_args():
         captured["timeout"] = kwargs.get("timeout")
         return _fake_completed_process(_ok_payload('{"ok": true}'))
 
-    with patch("cognitive_castle.llm_client.subprocess.run", side_effect=fake_run):
+    with patch("prosaic_castle.llm_client.subprocess.run", side_effect=fake_run):
         p = ClaudeCliProvider(model="haiku", timeout=42)
         p.classify("sys", "usr")
     cmd = captured["cmd"]
@@ -617,7 +617,7 @@ def test_claude_cli_classify_json_mode_appends_json_instruction():
         captured["sys"] = cmd[i + 1]
         return _fake_completed_process(_ok_payload('{"ok": true}'))
 
-    with patch("cognitive_castle.llm_client.subprocess.run", side_effect=fake_run):
+    with patch("prosaic_castle.llm_client.subprocess.run", side_effect=fake_run):
         p = ClaudeCliProvider(model="haiku")
         p.classify("base system", "u", json_mode=True)
     assert "base system" in captured["sys"]
@@ -632,7 +632,7 @@ def test_claude_cli_classify_json_mode_false_omits_json_instruction():
         captured["sys"] = cmd[i + 1]
         return _fake_completed_process(_ok_payload("free-form text"))
 
-    with patch("cognitive_castle.llm_client.subprocess.run", side_effect=fake_run):
+    with patch("prosaic_castle.llm_client.subprocess.run", side_effect=fake_run):
         p = ClaudeCliProvider(model="haiku")
         p.classify("base system", "u", json_mode=False)
     assert captured["sys"] == "base system"
@@ -643,7 +643,7 @@ def test_claude_cli_classify_is_error_raises():
     as LLMError, not be returned as a successful response."""
     payload = json.dumps({"is_error": True, "result": "Not logged in · Please run /login"})
     fake = _fake_completed_process(payload)
-    with patch("cognitive_castle.llm_client.subprocess.run", return_value=fake):
+    with patch("prosaic_castle.llm_client.subprocess.run", return_value=fake):
         p = ClaudeCliProvider(model="haiku")
         with pytest.raises(LLMError, match="claude CLI returned error"):
             p.classify("s", "u")
@@ -651,7 +651,7 @@ def test_claude_cli_classify_is_error_raises():
 
 def test_claude_cli_classify_nonzero_returncode_raises():
     fake = _fake_completed_process("", returncode=2, stderr="boom")
-    with patch("cognitive_castle.llm_client.subprocess.run", return_value=fake):
+    with patch("prosaic_castle.llm_client.subprocess.run", return_value=fake):
         p = ClaudeCliProvider(model="haiku")
         with pytest.raises(LLMError, match="exited 2"):
             p.classify("s", "u")
@@ -659,7 +659,7 @@ def test_claude_cli_classify_nonzero_returncode_raises():
 
 def test_claude_cli_classify_malformed_json_raises():
     fake = _fake_completed_process("not json at all")
-    with patch("cognitive_castle.llm_client.subprocess.run", return_value=fake):
+    with patch("prosaic_castle.llm_client.subprocess.run", return_value=fake):
         p = ClaudeCliProvider(model="haiku")
         with pytest.raises(LLMError, match="Malformed JSON"):
             p.classify("s", "u")
@@ -667,7 +667,7 @@ def test_claude_cli_classify_malformed_json_raises():
 
 def test_claude_cli_classify_empty_result_raises():
     fake = _fake_completed_process(json.dumps({"is_error": False, "result": ""}))
-    with patch("cognitive_castle.llm_client.subprocess.run", return_value=fake):
+    with patch("prosaic_castle.llm_client.subprocess.run", return_value=fake):
         p = ClaudeCliProvider(model="haiku")
         with pytest.raises(LLMError, match="Empty result"):
             p.classify("s", "u")
@@ -679,7 +679,7 @@ def test_claude_cli_classify_timeout_raises():
     def fake_run(cmd, **kwargs):
         raise real_subprocess.TimeoutExpired(cmd=cmd, timeout=kwargs.get("timeout", 60))
 
-    with patch("cognitive_castle.llm_client.subprocess.run", side_effect=fake_run):
+    with patch("prosaic_castle.llm_client.subprocess.run", side_effect=fake_run):
         p = ClaudeCliProvider(model="haiku", timeout=5)
         with pytest.raises(LLMError, match="timed out"):
             p.classify("s", "u")
@@ -688,7 +688,7 @@ def test_claude_cli_classify_timeout_raises():
 def test_claude_cli_classify_oserror_raises():
     """OSError on spawn (e.g. binary deleted between check_available and
     classify) must surface as LLMError, not bubble up raw."""
-    with patch("cognitive_castle.llm_client.subprocess.run", side_effect=OSError("no exec")):
+    with patch("prosaic_castle.llm_client.subprocess.run", side_effect=OSError("no exec")):
         p = ClaudeCliProvider(model="haiku")
         with pytest.raises(LLMError, match="Failed to spawn"):
             p.classify("s", "u")

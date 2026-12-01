@@ -10,7 +10,7 @@ import pytest
 def stored_palace(tmp_path, monkeypatch):
     import lancedb
     import pyarrow as pa
-    from cognitive_castle import palace
+    from prosaic_castle import palace
 
     monkeypatch.setattr(palace, "mutation_session", lambda path: nullcontext(), raising=False)
     root = tmp_path / "palace"
@@ -64,7 +64,7 @@ def stored_palace(tmp_path, monkeypatch):
         embedding_device="cpu",
     )
     monkeypatch.setattr(
-        "cognitive_castle.embedding.embed_texts",
+        "prosaic_castle.embedding.embed_texts",
         lambda texts, **kw: [[1.0, 0.0, 0.0] for _ in texts],
     )
     return root, cfg, original
@@ -89,7 +89,7 @@ def test_reindex_preserves_evidence_when_windows_cannot_open_directory_handles(
     stored_palace, monkeypatch
 ):
     import os
-    from cognitive_castle import reindex
+    from prosaic_castle import reindex
 
     def windows_open(path, flags):
         raise PermissionError("Windows CRT cannot open a directory")
@@ -109,7 +109,7 @@ def test_reindex_preserves_evidence_when_windows_cannot_open_directory_handles(
 
 
 def test_reindex_preserves_stored_historical_and_manual_records(stored_palace):
-    from cognitive_castle.reindex import reindex_palace
+    from prosaic_castle.reindex import reindex_palace
 
     root, cfg, original = stored_palace
     result = reindex_palace(root, config=cfg)
@@ -130,7 +130,7 @@ def test_reindex_preserves_stored_historical_and_manual_records(stored_palace):
     "checkpoint", ["before_staging", "before_move", "after_move", "after_promotion"]
 )
 def test_reindex_interruption_is_recoverable(stored_palace, monkeypatch, checkpoint):
-    from cognitive_castle import reindex
+    from prosaic_castle import reindex
 
     root, cfg, original = stored_palace
 
@@ -148,7 +148,7 @@ def test_reindex_interruption_is_recoverable(stored_palace, monkeypatch, checkpo
 
 
 def test_missing_source_fails_before_mutation(stored_palace):
-    from cognitive_castle.reindex import reindex_palace
+    from prosaic_castle.reindex import reindex_palace
 
     root, cfg, original = stored_palace
     before = set(root.iterdir())
@@ -159,7 +159,7 @@ def test_missing_source_fails_before_mutation(stored_palace):
 
 
 def test_cancelled_reindex_keeps_active_evidence(stored_palace):
-    from cognitive_castle.reindex import ReindexCancelled, reindex_palace
+    from prosaic_castle.reindex import ReindexCancelled, reindex_palace
 
     root, cfg, original = stored_palace
     with pytest.raises(ReindexCancelled):
@@ -169,7 +169,7 @@ def test_cancelled_reindex_keeps_active_evidence(stored_palace):
 
 def test_recovery_rejects_tampered_intent(stored_palace, monkeypatch):
     import json
-    from cognitive_castle import reindex
+    from prosaic_castle import reindex
 
     root, cfg, original = stored_palace
     monkeypatch.setattr(
@@ -190,7 +190,7 @@ def test_recovery_rejects_tampered_intent(stored_palace, monkeypatch):
 
 def test_corrupt_stage_restores_original_and_retains_backup(stored_palace, monkeypatch):
     import shutil
-    from cognitive_castle import reindex
+    from prosaic_castle import reindex
 
     root, cfg, original = stored_palace
 
@@ -210,7 +210,7 @@ def test_corrupt_stage_restores_original_and_retains_backup(stored_palace, monke
 
 
 def test_second_reindex_retains_every_previous_backup(stored_palace):
-    from cognitive_castle.reindex import reindex_palace
+    from prosaic_castle.reindex import reindex_palace
 
     root, cfg, original = stored_palace
     first = reindex_palace(root, config=cfg)
@@ -223,17 +223,17 @@ def test_second_reindex_retains_every_previous_backup(stored_palace):
 
 def test_reindex_embedding_receives_explicit_config(stored_palace, monkeypatch):
     from unittest.mock import Mock
-    from cognitive_castle.reindex import reindex_palace
+    from prosaic_castle.reindex import reindex_palace
 
     root, cfg, _ = stored_palace
     embed = Mock(side_effect=lambda texts, **kw: [[0.0, 1.0, 0.0] for _ in texts])
-    monkeypatch.setattr("cognitive_castle.embedding.embed_texts", embed)
+    monkeypatch.setattr("prosaic_castle.embedding.embed_texts", embed)
     reindex_palace(root, config=cfg)
     assert all(call.kwargs["cfg"] is cfg for call in embed.call_args_list)
 
 
 def test_existing_backup_collision_is_never_overwritten(stored_palace, monkeypatch):
-    from cognitive_castle import reindex
+    from prosaic_castle import reindex
 
     root, cfg, original = stored_palace
     operation = "a" * 32

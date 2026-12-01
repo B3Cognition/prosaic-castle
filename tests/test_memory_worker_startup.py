@@ -3,11 +3,11 @@ import json
 
 import pytest
 
-from cognitive_castle.config import CognitiveCastleConfig
-from cognitive_castle.context import PalacePaths
-from cognitive_castle.memory_types import MemoryError
-from cognitive_castle.provider_setup import prepare_provider
-from cognitive_castle.provider_worker import _open_service, _UnavailableService
+from prosaic_castle.config import CognitiveCastleConfig
+from prosaic_castle.context import PalacePaths
+from prosaic_castle.memory_types import MemoryError
+from prosaic_castle.provider_setup import prepare_provider
+from prosaic_castle.provider_worker import _open_service, _UnavailableService
 
 
 @pytest.fixture
@@ -50,8 +50,8 @@ def test_worker_prewarms_only_bound_offline_cpu_models(prepared, monkeypatch):
         assert query == "local preflight" and candidates == ["local preflight"]
         return [1.0]
 
-    monkeypatch.setattr("cognitive_castle.embedding._get_model", encoder)
-    monkeypatch.setattr("cognitive_castle.reranker.rerank", reranker)
+    monkeypatch.setattr("prosaic_castle.embedding._get_model", encoder)
+    monkeypatch.setattr("prosaic_castle.reranker.rerank", reranker)
     context, service = _open_service(prepared)
     try:
         assert service.health().status == "ready"
@@ -62,7 +62,7 @@ def test_worker_prewarms_only_bound_offline_cpu_models(prepared, monkeypatch):
 
 def test_missing_model_is_safe_unavailable_and_context_is_closed(prepared, monkeypatch):
     closed = []
-    from cognitive_castle.context import CastleContext
+    from prosaic_castle.context import CastleContext
 
     original = CastleContext.close
 
@@ -74,7 +74,7 @@ def test_missing_model_is_safe_unavailable_and_context_is_closed(prepared, monke
         raise OSError("private local path model failure")
 
     monkeypatch.setattr(CastleContext, "close", close)
-    monkeypatch.setattr("cognitive_castle.embedding._get_model", missing)
+    monkeypatch.setattr("prosaic_castle.embedding._get_model", missing)
     with pytest.raises(MemoryError, match="^unavailable$"):
         _open_service(prepared)
     assert closed == [True]
@@ -87,7 +87,7 @@ def test_bad_worker_binding_fails_before_loading_models(prepared, monkeypatch, c
     for name, value in change.items():
         setattr(prepared, name, value)
     monkeypatch.setattr(
-        "cognitive_castle.embedding._get_model",
+        "prosaic_castle.embedding._get_model",
         lambda *a, **kw: pytest.fail("model loaded for invalid grant"),
     )
     with pytest.raises(MemoryError, match="incompatible_store"):

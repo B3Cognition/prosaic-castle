@@ -6,9 +6,9 @@ from pathlib import Path
 
 import yaml
 
-from cognitive_castle.backends.lancedb_backend import LanceDBBackend
-from cognitive_castle.miner import load_config, mine, scan_project, status
-from cognitive_castle.palace import NORMALIZE_VERSION, file_already_mined
+from prosaic_castle.backends.lancedb_backend import LanceDBBackend
+from prosaic_castle.miner import load_config, mine, scan_project, status
+from prosaic_castle.palace import NORMALIZE_VERSION, file_already_mined
 
 
 def write_file(path: Path, content: str):
@@ -254,13 +254,13 @@ def test_scan_project_skip_dirs_still_apply_without_override():
 
 def test_entity_metadata_finds_cyrillic_names(monkeypatch):
     """Entity extraction must find non-Latin names when entity_languages includes the locale."""
-    import cognitive_castle.palace as palace_mod
-    from cognitive_castle.miner import _extract_entities_for_metadata
+    import prosaic_castle.palace as palace_mod
+    from prosaic_castle.miner import _extract_entities_for_metadata
 
     # Reset cached patterns so they reload with the monkeypatched languages
     monkeypatch.setattr(palace_mod, "_CANDIDATE_RX_CACHE", None)
     monkeypatch.setattr(
-        "cognitive_castle.config.CognitiveCastleConfig.entity_languages",
+        "prosaic_castle.config.CognitiveCastleConfig.entity_languages",
         property(lambda self: ("en", "ru")),
     )
 
@@ -387,7 +387,7 @@ def test_status_handles_none_metadata_without_crash(tmp_path, capsys):
                 "metadatas": [{"wing": "proj", "room": "r"}, None],
             }
 
-    with patch("cognitive_castle.miner.get_collection", return_value=FakeCol()):
+    with patch("prosaic_castle.miner.get_collection", return_value=FakeCol()):
         status(str(tmp_path))
 
     out = capsys.readouterr().out
@@ -398,7 +398,7 @@ def test_status_handles_none_metadata_without_crash(tmp_path, capsys):
 
 
 def test_process_file_uses_bounded_upsert_batches(tmp_path, monkeypatch):
-    from cognitive_castle import miner
+    from prosaic_castle import miner
 
     class FakeCol:
         def __init__(self):
@@ -422,7 +422,7 @@ def test_process_file_uses_bounded_upsert_batches(tmp_path, monkeypatch):
     monkeypatch.setattr(miner, "detect_hall", lambda content: "code")
     monkeypatch.setattr(miner, "_extract_entities_for_metadata", lambda content: "")
     monkeypatch.setattr(
-        "cognitive_castle.embedding.embed_texts",
+        "prosaic_castle.embedding.embed_texts",
         lambda texts: [[0.1] * 4 for _ in texts],
     )
     monkeypatch.setattr(miner, "compute_novelty", lambda *a, **k: 0.5)
@@ -492,7 +492,7 @@ def test_file_already_mined_returns_false_for_stale_normalize_version():
 
 def test_add_drawer_stamps_normalize_version(tmp_path):
     """Fresh drawers carry the current schema version so future upgrades work."""
-    from cognitive_castle.miner import add_drawer
+    from prosaic_castle.miner import add_drawer
 
     palace_path = tmp_path / "palace"
     palace_path.mkdir()
@@ -521,7 +521,7 @@ def test_mine_creates_topic_tunnels_for_shared_topics(tmp_path, monkeypatch):
 
     Issue #1180.
     """
-    from cognitive_castle import miner, palace_graph
+    from prosaic_castle import miner, palace_graph
 
     # Redirect both the registry and tunnel-storage paths into tmp_path
     # so we never touch the developer's real ~/.mempalace directory.
@@ -564,7 +564,7 @@ def test_mine_creates_topic_tunnels_for_shared_topics(tmp_path, monkeypatch):
 def test_mine_no_tunnel_when_threshold_blocks_overlap(tmp_path, monkeypatch):
     """Bumping ``CASTLE_TOPIC_TUNNEL_MIN_COUNT`` above the actual overlap
     suppresses tunnel creation."""
-    from cognitive_castle import miner, palace_graph
+    from prosaic_castle import miner, palace_graph
 
     registry = tmp_path / "known_entities.json"
     monkeypatch.setattr(miner, "_ENTITY_REGISTRY_PATH", str(registry))
@@ -594,7 +594,7 @@ def test_mine_no_tunnel_when_threshold_blocks_overlap(tmp_path, monkeypatch):
 
 def test_mine_no_tunnel_when_only_one_wing_has_topics(tmp_path, monkeypatch):
     """A wing in isolation (no other wing has confirmed topics) creates no tunnels."""
-    from cognitive_castle import miner, palace_graph
+    from prosaic_castle import miner, palace_graph
 
     registry = tmp_path / "known_entities.json"
     monkeypatch.setattr(miner, "_ENTITY_REGISTRY_PATH", str(registry))
@@ -657,7 +657,7 @@ def test_mine_keyboard_interrupt_prints_summary_and_exits_130(tmp_path, capsys):
             raise KeyboardInterrupt
         return (1, "general")
 
-    with patch("cognitive_castle.miner.process_file", side_effect=fake_process_file):
+    with patch("prosaic_castle.miner.process_file", side_effect=fake_process_file):
         with pytest.raises(SystemExit) as exc_info:
             mine(str(project_root), str(palace_path))
 
@@ -672,7 +672,7 @@ def test_mine_keyboard_interrupt_prints_summary_and_exits_130(tmp_path, capsys):
 
 def test_mine_keyboard_interrupt_quotes_path_with_spaces_in_resume_hint(tmp_path, capsys):
     """Resume hint must shell-quote the project dir so a path containing
-    spaces / metacharacters yields a copy-paste-safe `castle mine ...`
+    spaces / metacharacters yields a copy-paste-safe `prosaic-castle mine ...`
     command. Otherwise users on a path like "My Project" hit a broken
     invocation when they re-run after Ctrl-C."""
     import pytest
@@ -686,7 +686,7 @@ def test_mine_keyboard_interrupt_quotes_path_with_spaces_in_resume_hint(tmp_path
     def fake_process_file(*args, **kwargs):
         raise KeyboardInterrupt
 
-    with patch("cognitive_castle.miner.process_file", side_effect=fake_process_file):
+    with patch("prosaic_castle.miner.process_file", side_effect=fake_process_file):
         with pytest.raises(SystemExit):
             mine(str(project_root), str(palace_path))
 
@@ -694,7 +694,7 @@ def test_mine_keyboard_interrupt_quotes_path_with_spaces_in_resume_hint(tmp_path
     # Use shlex.quote so the assertion matches whatever the production
     # code emits on this platform (POSIX paths with spaces vs Windows
     # paths with backslashes both end up wrapped in single quotes).
-    assert f"castle mine {shlex.quote(str(project_root))}" in out
+    assert f"prosaic-castle mine {shlex.quote(str(project_root))}" in out
 
 
 def test_mine_cleans_up_pid_file_on_interrupt(tmp_path):
@@ -714,8 +714,8 @@ def test_mine_cleans_up_pid_file_on_interrupt(tmp_path):
         raise KeyboardInterrupt
 
     with (
-        patch("cognitive_castle.hooks_cli._MINE_PID_FILE", pid_file),
-        patch("cognitive_castle.miner.process_file", side_effect=fake_process_file),
+        patch("prosaic_castle.hooks_cli._MINE_PID_FILE", pid_file),
+        patch("prosaic_castle.miner.process_file", side_effect=fake_process_file),
     ):
         with pytest.raises(SystemExit):
             mine(str(project_root), str(palace_path))
@@ -735,7 +735,7 @@ def test_mine_cleans_up_pid_file_on_clean_exit(tmp_path):
     pid_file = tmp_path / "mine.pid"
     pid_file.write_text(str(os.getpid()))
 
-    with patch("cognitive_castle.hooks_cli._MINE_PID_FILE", pid_file):
+    with patch("prosaic_castle.hooks_cli._MINE_PID_FILE", pid_file):
         mine(str(project_root), str(palace_path))
 
     assert not pid_file.exists()
@@ -754,7 +754,7 @@ def test_mine_does_not_remove_other_processes_pid_file(tmp_path):
     pid_file = tmp_path / "mine.pid"
     pid_file.write_text(str(other_pid))
 
-    with patch("cognitive_castle.hooks_cli._MINE_PID_FILE", pid_file):
+    with patch("prosaic_castle.hooks_cli._MINE_PID_FILE", pid_file):
         mine(str(project_root), str(palace_path))
 
     assert pid_file.exists(), "Foreign PID entries must not be removed"
@@ -778,7 +778,7 @@ def test_progress_line_flushed(tmp_path, capsys):
     def fake_process_file(*args, **kwargs):
         return (3, "general")
 
-    with patch("cognitive_castle.miner.process_file", side_effect=fake_process_file):
+    with patch("prosaic_castle.miner.process_file", side_effect=fake_process_file):
         mine(str(project_root), str(palace_path))
 
     out = capsys.readouterr().out
@@ -799,7 +799,7 @@ def test_progress_line_already_filed(tmp_path, capsys):
     def fake_process_file(*args, **kwargs):
         return (0, "general")
 
-    with patch("cognitive_castle.miner.process_file", side_effect=fake_process_file):
+    with patch("prosaic_castle.miner.process_file", side_effect=fake_process_file):
         mine(str(project_root), str(palace_path))
 
     out = capsys.readouterr().out
@@ -827,7 +827,7 @@ def test_progress_mixed_filed_and_skipped(tmp_path, capsys):
             return (0, "general")
         return (2, "general")
 
-    with patch("cognitive_castle.miner.process_file", side_effect=fake_process_file):
+    with patch("prosaic_castle.miner.process_file", side_effect=fake_process_file):
         mine(str(project_root), str(palace_path))
 
     out = capsys.readouterr().out
@@ -854,7 +854,7 @@ def test_mine_invokes_enrich_palace(tmp_path, monkeypatch):
             "elapsed_s": 0.01,
         }
 
-    monkeypatch.setattr("cognitive_castle.kg_enricher.enrich_palace", stub_enrich)
+    monkeypatch.setattr("prosaic_castle.kg_enricher.enrich_palace", stub_enrich)
 
     project = tmp_path / "proj"
     project.mkdir()
@@ -876,7 +876,7 @@ def test_mine_continues_when_enrich_palace_raises(tmp_path, monkeypatch, capsys)
     def stub_enrich(palace_path, cfg):
         raise RuntimeError("simulated enrich failure")
 
-    monkeypatch.setattr("cognitive_castle.kg_enricher.enrich_palace", stub_enrich)
+    monkeypatch.setattr("prosaic_castle.kg_enricher.enrich_palace", stub_enrich)
 
     project = tmp_path / "proj"
     project.mkdir()
@@ -916,11 +916,11 @@ class TestMineTimeNoveltyTagging:
     """Info-aware filing (2026-07-26 spec): every mine path tags novelty."""
 
     def _mine_one(self, tmp_dir, collection, monkeypatch, novelty_fn):
-        import cognitive_castle.miner as miner_mod
+        import prosaic_castle.miner as miner_mod
 
         monkeypatch.setattr(miner_mod, "compute_novelty", novelty_fn)
         monkeypatch.setattr(
-            "cognitive_castle.embedding.embed_texts",
+            "prosaic_castle.embedding.embed_texts",
             lambda texts: [[0.1] * 1024 for _ in texts],
         )
         f = Path(tmp_dir) / "doc.md"
@@ -969,7 +969,7 @@ class TestStatusInfoHealth:
     def test_status_prints_info_line_when_tagged(
         self, seeded_collection, capsys, monkeypatch, tmp_dir
     ):
-        import cognitive_castle.miner as miner_mod
+        import prosaic_castle.miner as miner_mod
 
         # Tag the seeded drawers with novelty via metadata update.
         got = seeded_collection.get(include=["metadatas"])
@@ -978,7 +978,7 @@ class TestStatusInfoHealth:
             metadatas=[{"novelty": 0.05} for _ in got.ids],
         )
         monkeypatch.setattr(
-            "cognitive_castle.miner.get_collection",
+            "prosaic_castle.miner.get_collection",
             lambda *a, **k: seeded_collection,
         )
         miner_mod.status(palace_path=tmp_dir)
@@ -989,10 +989,10 @@ class TestStatusInfoHealth:
     def test_status_omits_info_line_when_untagged(
         self, seeded_collection, capsys, monkeypatch, tmp_dir
     ):
-        import cognitive_castle.miner as miner_mod
+        import prosaic_castle.miner as miner_mod
 
         monkeypatch.setattr(
-            "cognitive_castle.miner.get_collection",
+            "prosaic_castle.miner.get_collection",
             lambda *a, **k: seeded_collection,
         )
         miner_mod.status(palace_path=tmp_dir)
@@ -1006,7 +1006,7 @@ def test_mine_skip_kg_env_leaves_enricher_alone(tmp_path, monkeypatch, capsys):
     def stub_enrich(palace_path, cfg):
         raise AssertionError("enrich_palace must not run when disabled by env")
 
-    monkeypatch.setattr("cognitive_castle.kg_enricher.enrich_palace", stub_enrich)
+    monkeypatch.setattr("prosaic_castle.kg_enricher.enrich_palace", stub_enrich)
     monkeypatch.setenv("CASTLE_SKIP_KG_ENRICH", "1")
     project = tmp_path / "project"
     project.mkdir()

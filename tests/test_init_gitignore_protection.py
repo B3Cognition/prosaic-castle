@@ -8,7 +8,7 @@ the two filenames to `.gitignore` when `<dir>` is a git repository.
 
 from pathlib import Path
 
-from cognitive_castle.cli import _ensure_castle_files_gitignored
+from prosaic_castle.cli import _ensure_castle_files_gitignored
 
 
 def _git_init(path: Path) -> None:

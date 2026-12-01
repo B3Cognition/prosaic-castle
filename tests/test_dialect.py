@@ -5,7 +5,7 @@ Covers plain text compression, entity detection, emotion detection,
 topic extraction, key sentence extraction, zettel encoding, and stats.
 """
 
-from cognitive_castle.dialect import Dialect
+from prosaic_castle.dialect import Dialect
 
 
 class TestPlainTextCompression:

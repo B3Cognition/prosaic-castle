@@ -9,8 +9,8 @@ import pytest
 
 @pytest.fixture
 def pipeline(monkeypatch, tmp_path):
-    from cognitive_castle.config import CognitiveCastleConfig
-    from cognitive_castle.searcher import search_memories
+    from prosaic_castle.config import CognitiveCastleConfig
+    from prosaic_castle.searcher import search_memories
 
     def run(rows, *, cap=2, mode=None, profile="memory-v1"):
         cfg = CognitiveCastleConfig(config_dir=tmp_path / "configuration")
@@ -20,14 +20,14 @@ def pipeline(monkeypatch, tmp_path):
         col.vector_search.return_value = rows
         col.fts_search.return_value = []
         col.get_by_ids.side_effect = lambda ids, **kw: [by_id[i].copy() for i in ids]
-        monkeypatch.setattr("cognitive_castle.palace.get_collection", lambda *a, **kw: col)
-        monkeypatch.setattr("cognitive_castle.embedding.embed_texts", lambda *a, **kw: [[0.0]])
+        monkeypatch.setattr("prosaic_castle.palace.get_collection", lambda *a, **kw: col)
+        monkeypatch.setattr("prosaic_castle.embedding.embed_texts", lambda *a, **kw: [[0.0]])
         reranker = Mock(
             side_effect=lambda q, docs, **kw: [
                 10.0 if doc == "Same exact passage." else 1.0 for doc in docs
             ]
         )
-        monkeypatch.setattr("cognitive_castle.reranker.rerank", reranker)
+        monkeypatch.setattr("prosaic_castle.reranker.rerank", reranker)
         result = search_memories(
             "query",
             str(tmp_path / "palace"),
@@ -109,8 +109,8 @@ def test_legacy_fast_keeps_duplicate_versions(pipeline):
 
 
 def test_group_retains_best_fusion_score_without_summing_copies():
-    from cognitive_castle.fusion import ScoredCandidate
-    from cognitive_castle.searcher import _group_memory_candidates
+    from prosaic_castle.fusion import ScoredCandidate
+    from prosaic_castle.searcher import _group_memory_candidates
 
     rows = [
         row("old", captured="2026-10-22T00:00:00Z"),
@@ -137,7 +137,7 @@ def test_profile_ignores_internal_registry_records(pipeline, metadata):
 
 @pytest.fixture
 def service(synthetic_palace, monkeypatch):
-    from cognitive_castle.memory import MemoryService
+    from prosaic_castle.memory import MemoryService
 
     root = synthetic_palace.root
     (root / ".provider").mkdir()
@@ -165,7 +165,7 @@ def service(synthetic_palace, monkeypatch):
 
     def results(rows):
         monkeypatch.setattr(
-            "cognitive_castle.searcher.search_memories", lambda **kw: {"results": rows}
+            "prosaic_castle.searcher.search_memories", lambda **kw: {"results": rows}
         )
 
     return provider, results
@@ -226,7 +226,7 @@ def test_service_exposes_pipeline_alternate_truncation(service):
 
 
 def test_alternate_provenance_still_obeys_public_payload_limit(service, synthetic_palace):
-    from cognitive_castle.memory_types import MemoryError
+    from prosaic_castle.memory_types import MemoryError
 
     provider, results = service
     ids, documents, metadata, hits = [], [], [], []

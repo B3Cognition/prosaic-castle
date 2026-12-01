@@ -1,8 +1,8 @@
 ---
-name: castle
-description: Use when recalling or preserving conversations, decisions and project history in Cognitive Castle, or examining a substantive problem with its bounded brain tools.
+name: prosaic-castle
+description: Use when recalling or preserving conversations, decisions and project history in Prosaic Castle, or examining a substantive problem with its bounded brain tools.
 version: 3.4.1
-homepage: https://github.com/B3Cognition/cognitive-castle
+homepage: https://github.com/B3Cognition/prosaic-castle
 user-invocable: true
 metadata:
   openclaw:
@@ -13,22 +13,15 @@ metadata:
       - win32
     requires:
       anyBins:
-        - castle
+        - prosaic-castle
         - python3
-    install:
-      - id: castle-pip
-        kind: uv
-        label: "Install Cognitive Castle (Python, local LanceDB)"
-        package: cognitive-castle
-        bins:
-          - castle
 ---
 
-# Cognitive Castle
+# Prosaic Castle
 
 The palace stores original text in wings, rooms and drawers; its graph records attributed relationships. Stored assertions are evidence of what a source said, not automatic proof of truth. Core storage is local; configured providers and responses delivered to a cloud host have separate exposure implications.
 
-Discover available MCP tools and inspect `castle_status`. A skill version or existing search tool does not prove that the bounded brain runtime is installed or active. Installation metadata is not permission to install, start providers or activate hooks.
+Discover the MCP tools from the `prosaic-castle` registration and inspect `castle_status`. Check runtime capabilities before starting the bounded brain workflow. The [installation guide](../../PROSAIC_CASTLE.md#install-and-run) describes setup from a local build.
 
 ## Bounded understanding workflow
 
@@ -51,6 +44,6 @@ Unknown/cloud hosts cannot receive local-only archive material by default. Trust
 
 For ordinary recall, use available configured search/graph tools within the authorized model/exposure scope. Quote originals and retain conflicting revisions; empty search is not proof an event never happened. `castle_list_wings`, `castle_list_rooms`, and `castle_get_drawer` help locate exact records.
 
-When asked to remember text, call `castle_add_drawer` with the original bytes and chosen wing/room; confirm only a successful result. Do not automatically write diary summaries, invalidate graph records or delete drawers. Preserve existing capture settings and paused hooks. Requested setup/import uses `castle --version` and `castle instructions help`; never silently configure an external provider.
+When asked to remember text, call `castle_add_drawer` with the original bytes and chosen wing/room; confirm only a successful result. Do not automatically write diary summaries, invalidate graph records or delete drawers. Preserve existing capture settings and paused hooks. Requested setup/import uses `prosaic-castle --version` and `prosaic-castle instructions help`; never silently configure an external provider.
 
 See [bounded workflow and operator reference](../../docs/brain-loop.md). Hosts that lack these tools or ignore this workflow are unsupported/inactive for this integration; a skill file cannot enforce host behavior.
